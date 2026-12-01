@@ -162,6 +162,29 @@ describe("Materiales screen: the order of the sections", () => {
     expect(countOf("Catálogo")).toBe("99");
   });
 
+  it("gives the studio and the catalog searches the same field and width", () => {
+    view();
+    const fieldOf = (section: string, search: string, label: string) =>
+      within(
+        within(screen.getByRole("region", { name: section })).getByRole(
+          "search",
+          { name: search },
+        ),
+      )
+        .getByLabelText(label)
+        .closest("label");
+    const studio = fieldOf(
+      "En el estudio",
+      "Buscar en el estudio",
+      "Buscar material en el estudio",
+    );
+    const catalog = fieldOf("Catálogo", "Buscar", "Buscar material");
+    expect(studio?.className).toBe(catalog?.className);
+    expect(studio?.querySelector("input")?.className).toBe(
+      catalog?.querySelector("input")?.className,
+    );
+  });
+
   it("has no Todos, Hay or Sin stock filter any more", () => {
     view();
     expect(

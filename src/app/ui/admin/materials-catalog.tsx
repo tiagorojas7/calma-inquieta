@@ -3,7 +3,11 @@ import { AdminButtonLink } from "./admin-button-link";
 import { ADMIN_CARD_GRID } from "./admin-sections";
 import { adminCopy } from "./copy";
 import { ReturnToFields } from "./form-fields";
-import { MaterialsSectionTitle } from "./materials-section-title";
+import {
+  MATERIALS_SEARCH_INPUT,
+  MATERIALS_SEARCH_LABEL,
+  MaterialsSectionTitle,
+} from "./materials-section-title";
 import { StatusChip } from "./status-chip";
 
 const copy = adminCopy.materiales.catalog;
@@ -125,14 +129,14 @@ export function CatalogSection({
         {estado === "activos" ? null : (
           <input type="hidden" name="estado" value={estado} />
         )}
-        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 font-semibold text-ink-900 lg:max-w-xl">
+        <label className={MATERIALS_SEARCH_LABEL}>
           {copy.search}
           <input
             type="search"
             name="q"
             defaultValue={query}
             autoComplete="off"
-            className="min-h-14 rounded-md border border-admin-line bg-surface px-4 text-xl font-normal text-ink-900"
+            className={MATERIALS_SEARCH_INPUT}
           />
         </label>
         <Button type="submit" variant="outline">

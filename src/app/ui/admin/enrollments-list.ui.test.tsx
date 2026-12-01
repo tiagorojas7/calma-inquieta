@@ -282,28 +282,27 @@ describe("EnrollmentsList Por cobrar", () => {
 });
 
 describe("EnrollmentsList Pagadas and Canceladas", () => {
-  it("lists them as cards below lg and a table from lg, with a status chip", () => {
+  it("lists them as cards below xl and a table from xl, with a status chip", () => {
     render(<EnrollmentsList {...paidProps} />);
 
     const list = screen.getByRole("list", { name: "Inscripciones" });
     const table = screen.getByRole("table", { name: "Inscripciones" });
-    expect(list.closest(".lg\\:hidden")).not.toBeNull();
-    expect(table.closest(".hidden.lg\\:block")).not.toBeNull();
+    expect(list.closest(".xl\\:hidden")).not.toBeNull();
+    expect(table.closest(".hidden.xl\\:block")).not.toBeNull();
     expect(
       within(table)
         .getAllByRole("columnheader")
         .map((header) => header.textContent),
-    ).toEqual([
-      "Pedido",
-      "Alumno",
-      "Taller",
-      "Mes",
-      "Turno",
-      "Estado",
-      "Total",
-      "Solicitado",
-    ]);
+    ).toEqual(["Pedido", "Alumna", "Taller", "Mes y turno", "Estado", "Total"]);
     const row = within(table).getAllByRole("row")[2] as HTMLElement;
+    const cells = within(row).getAllByRole("cell");
+    // An order number, an amount and a date never break across lines.
+    for (const index of [0, 3, 5])
+      expect(cells[index]).toHaveClass("whitespace-nowrap");
+    expect(cells[5]).toHaveClass("text-right");
+    // The order date reads under its number; the turno under its month.
+    expect(cells[0]).toHaveTextContent(/CI-2026-0008.*\d{2}\/\d{2}\/\d{4}/);
+    expect(cells[3]?.children).toHaveLength(2);
     expect(within(row).getByText("Solicitado al proveedor")).toHaveAttribute(
       "data-status",
       "materials_requested",

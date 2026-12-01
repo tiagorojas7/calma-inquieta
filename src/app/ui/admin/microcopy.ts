@@ -84,13 +84,11 @@ export const adminMicrocopy = {
     },
     columns: {
       number: "Pedido",
-      student: "Alumno",
+      student: "Alumna",
       workshop: "Taller",
-      month: "Mes",
-      turno: "Turno",
+      monthTurno: "Mes y turno",
       status: "Estado",
       total: "Total",
-      requestedOn: "Solicitado",
     },
     pagination: {
       label: "Paginación",

@@ -4,7 +4,8 @@ import { DataTable, type DataTableColumn } from "./data-table";
 import { AdminEmptyState } from "./empty-state";
 
 /**
- * Long admin lists: cards below the `lg` breakpoint, a real table from `lg`.
+ * Long admin lists: cards below the `xl` breakpoint, a real table from `xl`
+ * (next to the side menu a table only fits from there without squeezing).
  * Each copy sits in a wrapper that is display-none outside its own breakpoint,
  * so only the visible one is in the accessibility tree. With no rows the empty
  * state renders once.
@@ -38,7 +39,7 @@ export function ResponsiveList<Row>({
   if (rows.length === 0) return <AdminEmptyState {...empty} />;
   return (
     <>
-      <div className="lg:hidden">
+      <div className="xl:hidden">
         <AdminCardList
           label={label}
           rows={rows}
@@ -47,7 +48,7 @@ export function ResponsiveList<Row>({
           empty={empty}
         />
       </div>
-      <div className="hidden lg:block">
+      <div className="hidden xl:block">
         <DataTable
           caption={label}
           columns={columns}

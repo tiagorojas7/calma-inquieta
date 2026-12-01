@@ -332,11 +332,11 @@ describe("StatisticsScreen", () => {
     ).toHaveAttribute("href", "/admin/estadisticas/planilla?mes=2026-10");
   });
 
-  it("shows the main table from lg with the spreadsheet columns and a bold totals row", () => {
+  it("shows the main table from xl with the spreadsheet columns and a bold totals row", () => {
     render(<StatisticsScreen {...props} />);
 
     const table = screen.getByRole("table", { name: "Por taller y workshop" });
-    expect(table.closest(".hidden.lg\\:block")).not.toBeNull();
+    expect(table.closest(".hidden.xl\\:block")).not.toBeNull();
     expect(
       within(table)
         .getAllByRole("columnheader")
@@ -358,11 +358,11 @@ describe("StatisticsScreen", () => {
     expect(rows[2]?.querySelectorAll("strong").length).toBeGreaterThan(0);
   });
 
-  it("shows the same rows as cards below lg", () => {
+  it("shows the same rows as cards below xl", () => {
     render(<StatisticsScreen {...props} />);
 
     const list = screen.getByRole("list", { name: "Por taller y workshop" });
-    expect(list.closest(".lg\\:hidden")).not.toBeNull();
+    expect(list.closest(".xl\\:hidden")).not.toBeNull();
     const cards = within(list).getAllByRole("listitem");
     expect(cards).toHaveLength(2);
     expect(cards[0]).toHaveTextContent("Cerámica");

@@ -1043,7 +1043,7 @@ export const adminMicrocopy = {
       descriptionHint:
         "Detalle completo: se ve en la página del taller y antes de completar los datos de inscripción.",
       technique: "Técnica",
-      defaultFee: "Arancel mensual (en pesos)",
+      defaultFee: "Arancel mensual",
       defaultFeeHint:
         "Solo pesos enteros, sin puntos ni centavos. Ejemplo: 12000.",
       teacher: "Profesor",

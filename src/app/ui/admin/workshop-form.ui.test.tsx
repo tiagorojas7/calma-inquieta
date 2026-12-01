@@ -38,7 +38,7 @@ describe("short fields on a wide form", () => {
     );
 
     expect(screen.getByLabelText("Nombre")).toBeVisible();
-    expect(screen.getByLabelText("Arancel mensual (en pesos)")).toBeVisible();
+    expect(screen.getByLabelText("Arancel mensual")).toBeVisible();
     const more = screen.getByText("Más opciones").closest("details");
     expect(more).not.toHaveAttribute("open");
     expect(more).toContainElement(screen.getByLabelText("Enlace"));
@@ -183,6 +183,22 @@ describe("WorkshopForm", () => {
 });
 
 describe("WorkshopStatePanel", () => {
+  it("reads the status and its actions on one row on a desktop", () => {
+    stub(
+      <WorkshopStatePanel
+        status="published"
+        activeTurnos={1}
+        error={undefined}
+      />,
+    );
+
+    const row = screen.getByText("Publicado").closest("[data-state-row]");
+    expect(row).toHaveClass("lg:flex-row", "lg:justify-between");
+    expect(row).toContainElement(
+      screen.getByRole("button", { name: "Pausar" }),
+    );
+  });
+
   it("confirms before archiving and then posts the archive intent as a document", async () => {
     stub(
       <WorkshopStatePanel
@@ -372,9 +388,7 @@ describe("workshop form on a wide screen", () => {
       HTMLElement,
     ];
     expect(within(start).getByLabelText("Nombre")).toBeVisible();
-    expect(
-      within(start).getByLabelText("Arancel mensual (en pesos)"),
-    ).toBeVisible();
+    expect(within(start).getByLabelText("Arancel mensual")).toBeVisible();
     expect(within(end).queryByLabelText("Nombre")).toBeNull();
     expect(within(end).getByText("Más opciones")).toBeVisible();
     expect(columns).not.toContainElement(

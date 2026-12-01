@@ -82,7 +82,9 @@ export function AttendanceIndex({
           <>
             <p className="text-xl font-semibold text-ink-900">{row.workshop}</p>
             <p className="text-lg text-ink-700">
-              {row.turno} · {row.schedule}
+              {row.schedule === ""
+                ? row.turno
+                : `${row.turno} · ${row.schedule}`}
             </p>
             <p className="text-lg text-ink-700">{t.sessions(row.sessions)}</p>
             <div>

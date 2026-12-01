@@ -1,6 +1,6 @@
 import { data, useLoaderData } from "react-router";
 import { servicesContext } from "~/app/context";
-import { formatTimeRange } from "~/app/catalog/format";
+import { turnoWithTime } from "~/app/catalog/format";
 import { monthLabel, ORDER_STATUS_LABELS } from "~/app/enrollment/order-labels";
 import { OrderPage } from "~/app/ui/templates/order-page";
 import type { AppServices } from "~/composition/request-services";
@@ -30,7 +30,7 @@ export async function loader({ context, params }: RouteArgs) {
     statusLabel: ORDER_STATUS_LABELS[order.status],
     workshopName: order.workshopName,
     month: monthLabel(order.period),
-    turno: `${order.turnoLabel} · ${formatTimeRange(order.startsAt, order.endsAt)}`,
+    turno: turnoWithTime(order.turnoLabel, order.startsAt, order.endsAt),
     lines: order.lines.map((line) => ({
       label: `${line.materialName} ${line.variantLabel}`,
       quantity: line.quantity,

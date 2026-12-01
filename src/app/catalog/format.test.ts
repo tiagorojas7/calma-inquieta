@@ -6,6 +6,8 @@ import {
   formatEventDate,
   formatPesos,
   formatTimeRange,
+  turnoTime,
+  turnoWithTime,
   weekdayName,
 } from "./format";
 
@@ -49,6 +51,22 @@ describe("formatTimeRange", () => {
 
   it("drops the seconds the database adds to a stored time", () => {
     expect(formatTimeRange("14:00:00", "17:00:00")).toBe("14:00 a 17:00 h");
+  });
+});
+
+describe("turnoWithTime", () => {
+  it("says the time once when the turno name already carries it", () => {
+    expect(turnoWithTime("Lunes 15:00 a 18:30", "15:00:00", "18:30:00")).toBe(
+      "Lunes 15:00 a 18:30",
+    );
+    expect(turnoTime("Lunes 15:00 a 18:30", "15:00", "18:30")).toBe("");
+  });
+
+  it("adds the time to a turno named without it", () => {
+    expect(turnoWithTime("Mañana", "09:00", "11:00")).toBe(
+      "Mañana · 09:00 a 11:00 h",
+    );
+    expect(turnoTime("Mañana", "09:00", "11:00")).toBe("09:00 a 11:00 h");
   });
 });
 

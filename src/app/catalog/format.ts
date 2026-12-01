@@ -93,6 +93,29 @@ export function formatTimeRange(startsAt: string, endsAt: string): string {
   return `${hourAndMinute(startsAt)} a ${hourAndMinute(endsAt)} h`;
 }
 
+/**
+ * The time a turno line still needs: empty when the turno's name already
+ * carries it (names are generated as "Lunes 15:00 a 18:30").
+ */
+export function turnoTime(
+  label: string,
+  startsAt: string,
+  endsAt: string,
+): string {
+  const range = `${hourAndMinute(startsAt)} a ${hourAndMinute(endsAt)}`;
+  return label.includes(range) ? "" : formatTimeRange(startsAt, endsAt);
+}
+
+/** A turno's name with its time, saying the time once. */
+export function turnoWithTime(
+  label: string,
+  startsAt: string,
+  endsAt: string,
+): string {
+  const time = turnoTime(label, startsAt, endsAt);
+  return time === "" ? label : `${label} · ${time}`;
+}
+
 export function formatDuration(minutes: number): string {
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
   const rest = String(minutes % MINUTES_PER_HOUR);

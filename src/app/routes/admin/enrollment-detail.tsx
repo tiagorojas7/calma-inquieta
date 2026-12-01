@@ -27,7 +27,7 @@ import {
   refusalResponse,
 } from "~/app/admin/enrollment-action-data";
 import { markOpened } from "~/app/admin/notifications-view";
-import { formatTimeRange } from "~/app/catalog/format";
+import { turnoWithTime } from "~/app/catalog/format";
 import {
   dateLabel,
   dateTimeLabel,
@@ -121,7 +121,7 @@ async function loadCorrectionOptions(services: AppServices, actor: Actor) {
 const summaryOf = (snapshot: CorrectionSnapshot): CorrectionSummary => ({
   workshop: snapshot.workshopName,
   month: monthLabel(snapshot.period),
-  turno: `${snapshot.turnoLabel} · ${formatTimeRange(snapshot.startsAt, snapshot.endsAt)}`,
+  turno: turnoWithTime(snapshot.turnoLabel, snapshot.startsAt, snapshot.endsAt),
   fee: formatPesos(snapshot.fee),
   total: formatPesos(snapshot.total),
 });
@@ -224,7 +224,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     phone: order.phoneDigits,
     workshopName: order.workshopName,
     month: monthLabel(order.period),
-    turno: `${order.turnoLabel} · ${formatTimeRange(order.startsAt, order.endsAt)}`,
+    turno: turnoWithTime(order.turnoLabel, order.startsAt, order.endsAt),
     requestedAt: dateTimeLabel(order.requestedAt),
     policyVersion: legacyPolicyVersion(order),
     acceptance: acceptanceLabel(order.acceptance),

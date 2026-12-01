@@ -142,6 +142,20 @@ describe("attendanceIndexView", () => {
   });
 });
 
+describe("a turno named with its time", () => {
+  it("does not repeat the time on the list or the sessions title", () => {
+    const named = turno({ turnoLabel: "Lunes 18:00 a 20:00" });
+    const [row] = attendanceIndexView([named], {
+      mes: "2026-10",
+      taller: "",
+    }).rows;
+    expect(row).toMatchObject({ turno: "Lunes 18:00 a 20:00", schedule: "" });
+    expect(sessionsView({ turno: named, sessions: [] }).subtitle).toBe(
+      "octubre 2026",
+    );
+  });
+});
+
 describe("sessionsView", () => {
   const data: TurnoSessions = {
     turno: turno(),

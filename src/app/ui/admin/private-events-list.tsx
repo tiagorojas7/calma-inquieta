@@ -1,8 +1,10 @@
 import { Text } from "../atoms/heading";
+import { AdminButton } from "./admin-button";
 import { AdminPageHeader } from "./admin-page";
 import { ADMIN_CARD_TITLE, AdminCardList } from "./admin-sections";
 import { SelectField } from "./form-fields";
 import { adminMicrocopy } from "./microcopy";
+import { MoreOptions } from "./more-options";
 import { PrivateEventStatusBadge } from "./private-event-status-badge";
 
 export interface PrivateEventRow {
@@ -43,36 +45,34 @@ export function PrivateEventsList({
           { label: copy.title },
         ]}
       />
-      <details
-        open={filter !== ""}
-        className="rounded-md bg-surface p-4 shadow-card"
-      >
-        <summary className="min-h-11 cursor-pointer font-semibold text-ink-900">
-          {copy.filters.summary}
-        </summary>
-        <form
-          role="search"
-          method="get"
-          action="/admin/eventos"
-          aria-label={copy.filterLabel}
-          className="mt-3 grid gap-3 md:grid-cols-2"
-        >
-          <SelectField
-            label={copy.filters.status}
-            name="estado"
-            defaultValue={filter}
-            options={[{ value: "", label: copy.filters.all }, ...statusOptions]}
-          />
-          <div className="flex items-end">
-            <button
-              type="submit"
-              className="inline-flex min-h-11 items-center rounded-md bg-clay-600 px-6 py-3 font-sans text-white hover:bg-clay-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-800"
-            >
-              {copy.filters.apply}
-            </button>
-          </div>
-        </form>
-      </details>
+      <div className="rounded-md bg-surface p-5 shadow-card lg:p-6">
+        <MoreOptions label={copy.filters.summary} defaultOpen={filter !== ""}>
+          <form
+            role="search"
+            method="get"
+            action="/admin/eventos"
+            aria-label={copy.filterLabel}
+            className="flex flex-col gap-4"
+          >
+            <div className="grid gap-4 lg:grid-cols-3">
+              <SelectField
+                label={copy.filters.status}
+                name="estado"
+                defaultValue={filter}
+                options={[
+                  { value: "", label: copy.filters.all },
+                  ...statusOptions,
+                ]}
+              />
+            </div>
+            <div>
+              <AdminButton type="submit" variant="outline">
+                {copy.filters.apply}
+              </AdminButton>
+            </div>
+          </form>
+        </MoreOptions>
+      </div>
       <Text tone="muted">{copy.count(rows.length)}</Text>
       <AdminCardList
         label={copy.title}

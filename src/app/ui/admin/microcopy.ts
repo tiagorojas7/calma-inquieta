@@ -972,6 +972,7 @@ export const adminMicrocopy = {
         updatedBy: "Actualizado por",
         updatedAt: "Última actualización",
         images: "Imágenes históricas",
+        noImages: "Sin imágenes cargadas.",
         notApplicable: "No corresponde",
       },
     },

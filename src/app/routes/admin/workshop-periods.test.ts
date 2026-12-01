@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createUnavailableService } from "~/composition/unavailable-service";
-import { err, ok } from "~/modules/_shared";
+import { err, Money, ok } from "~/modules/_shared";
 import type {
   MonthlyWorkshopsService,
   WorkshopPeriodsService,
@@ -155,6 +155,38 @@ describe("admin workshop periods route", () => {
       openable: ["2026-11", "2026-12"],
     });
     expect(calls).toBe(1);
+    const listed = periodService({
+      list: () =>
+        Promise.resolve(
+          ok({
+            periods: [
+              {
+                id: "p1",
+                period: "2026-10",
+                status: "open",
+                fee: Money.zero(),
+                totalCapacity: 14,
+              },
+            ],
+            suggestedNext: "2026-11",
+          }),
+        ) as never,
+    });
+    expect(
+      await route.loader({
+        request: getRequest(`/admin/talleres/${id}/periodos`),
+        params: { id },
+        context: context(listed, fixture.service),
+      } as never),
+    ).toMatchObject({
+      periods: [
+        {
+          period: "2026-10",
+          label: "octubre 2026",
+          href: `/admin/talleres/${id}/periodos/2026-10`,
+        },
+      ],
+    });
     await expect(
       thrownStatus(() =>
         route.loader({

@@ -10,6 +10,7 @@ function stub({
     {
       id: "p1",
       period: "2026-10",
+      label: "octubre 2026",
       href: "/admin/talleres/w1/periodos/2026-10",
       status: "open",
       fee: "40000",
@@ -21,6 +22,7 @@ function stub({
   rows?: {
     id: string;
     period: string;
+    label: string;
     href: string;
     status: "open";
     fee: string;
@@ -65,7 +67,9 @@ describe("workshop periods admin screen", () => {
       name: "Períodos del taller",
     });
     expect(screen.queryByRole("table")).toBeNull();
-    const periodLink = within(table).getByRole("link", { name: "2026-10" });
+    const periodLink = within(table).getByRole("link", {
+      name: "octubre 2026",
+    });
     expect(periodLink).toBeVisible();
     const seen = { prevented: false };
     const observe = (event: Event) => {
@@ -130,6 +134,7 @@ function detailStub(
     title: "Tazas",
     description: "Esmaltes",
   },
+  images: readonly { alt: string }[] = [{ alt: "Taza terminada" }],
 ) {
   const Stub = createRoutesStub([
     {
@@ -157,7 +162,7 @@ function detailStub(
               capacities: [{ turnoId: "t1", label: "Mañana", capacity: "8" }],
               snapshotPercentage: "35",
             },
-            images: [{ alt: "Taza terminada" }],
+            images,
             snapshot: {
               teacherName: "Cami",
               modality: "third_party",
@@ -175,14 +180,15 @@ function detailStub(
 }
 
 describe("workshop period detail admin screen", () => {
-  it("shows the fee as money and says when no project was loaded", async () => {
-    render(detailStub("closed", undefined, { title: "", description: "" }));
+  it("shows the fee as money and says when no project or image was loaded", async () => {
+    render(detailStub("closed", undefined, { title: "", description: "" }, []));
     expect(
       await screen.findByRole("heading", { name: "Período noviembre 2026" }),
     ).toBeVisible();
     expect(screen.getByText(/^\$\s40\.000$/)).toBeVisible();
     expect(screen.getByText("Sin proyecto cargado.")).toBeVisible();
     expect(screen.queryByText("Título")).toBeNull();
+    expect(screen.getByText("Sin imágenes cargadas.")).toBeVisible();
   });
 
   it("explains the public consequence, confirms the last change and offers back paths", async () => {

@@ -310,10 +310,11 @@ export function createInsightsService(
   function toBeOrdered(
     materials: Awaited<ReturnType<EnrollmentInsightsReader["materials"]>>,
   ): MaterialsToOrder {
+    // Units the studio already took from its own stock need no supplier order.
     const paid = materials.filter((row) => row.status === "paid");
     return {
-      orders: paid.reduce((sum, row) => sum + row.orders, 0),
-      units: paid.reduce((sum, row) => sum + row.units, 0),
+      orders: paid.reduce((sum, row) => sum + row.supplierOrders, 0),
+      units: paid.reduce((sum, row) => sum + row.supplierUnits, 0),
     };
   }
 
@@ -595,7 +596,7 @@ export function createInsightsService(
           suppliersToOrder: [
             ...new Set(
               materials
-                .filter((row) => row.status === "paid")
+                .filter((row) => row.status === "paid" && row.supplierUnits > 0)
                 .map((row) => row.supplierName),
             ),
           ].sort((a, b) => a.localeCompare(b, "es")),

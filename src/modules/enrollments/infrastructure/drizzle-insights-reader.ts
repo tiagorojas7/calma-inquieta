@@ -180,6 +180,14 @@ export function createDrizzleEnrollmentInsightsReader(
               sql`count(*) filter (where ${orderLine.unitCostCentavos} is null)`.mapWith(
                 Number,
               ),
+            supplierOrders:
+              sql`count(distinct ${orders.id}) filter (where ${orderLine.source} = 'supplier')`.mapWith(
+                Number,
+              ),
+            supplierUnits:
+              sql`coalesce(sum(${orderLine.quantity}) filter (where ${orderLine.source} = 'supplier'), 0)`.mapWith(
+                Number,
+              ),
           })
           .from(orderLine)
           .innerJoin(orders, eq(orderLine.orderId, orders.id))

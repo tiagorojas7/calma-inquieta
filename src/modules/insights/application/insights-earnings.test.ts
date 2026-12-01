@@ -48,6 +48,8 @@ const material = (overrides: Partial<MaterialRow>): MaterialRow => ({
   // No cost loaded: the price counts as the cost.
   costCentavos: overrides.amountCentavos ?? 4_000_00,
   uncostedLines: 1,
+  supplierOrders: overrides.orders ?? 1,
+  supplierUnits: overrides.units ?? 2,
   ...overrides,
 });
 

@@ -342,12 +342,15 @@ function RecordBlock({
   today,
   materials,
   form,
+  wide,
 }: {
   record: StudentRecordCard;
   path: string;
   today: string;
   materials: readonly EnrollmentMaterialChoice[];
   form: StudentFileForm | undefined;
+  /** The only record: it takes the whole row, details and actions side by side. */
+  wide: boolean;
 }) {
   const titleId = `${record.anchor}-title`;
   return (
@@ -356,24 +359,67 @@ function RecordBlock({
       aria-labelledby={titleId}
       className="flex scroll-mt-20 flex-col gap-4 rounded-md bg-surface p-5 shadow-card target:ring-4 target:ring-clay-800"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <Heading level={3} size="h4" id={titleId}>
-            {record.workshop}
-          </Heading>
-        </div>
-        <StatusChip
-          status={stateStatus[record.state]}
-          label={stateLabel(record, true)}
-        />
-      </div>
-      <p
-        className={`text-2xl font-bold tabular-nums ${record.state === "owes" ? "text-admin-warning-fg" : record.state === "paid" ? "text-admin-positive-fg" : "text-admin-neutral-fg"}`}
+      <div
+        data-record-columns=""
+        className={
+          wide
+            ? "grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-x-8"
+            : "flex flex-col gap-4"
+        }
       >
-        {record.total}
-      </p>
-      <p className="text-lg text-ink-700">{`${record.month} · ${record.turno}`}</p>
-      <Materials card={record} />
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-1">
+              <Heading level={3} size="h4" id={titleId}>
+                {record.workshop}
+              </Heading>
+            </div>
+            <StatusChip
+              status={stateStatus[record.state]}
+              label={stateLabel(record, true)}
+            />
+          </div>
+          <p
+            className={`text-2xl font-bold tabular-nums ${record.state === "owes" ? "text-admin-warning-fg" : record.state === "paid" ? "text-admin-positive-fg" : "text-admin-neutral-fg"}`}
+          >
+            {record.total}
+          </p>
+          <p className="text-lg text-ink-700">{`${record.month} · ${record.turno}`}</p>
+          <Materials card={record} />
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <RecordActions
+            record={record}
+            path={path}
+            today={today}
+            materials={materials}
+            form={form}
+            wide={wide}
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** What the owner can do on a record: collect, sell, its sales and cancelling. */
+function RecordActions({
+  record,
+  path,
+  today,
+  materials,
+  form,
+  wide,
+}: {
+  record: StudentRecordCard;
+  path: string;
+  today: string;
+  materials: readonly EnrollmentMaterialChoice[];
+  form: StudentFileForm | undefined;
+  wide: boolean;
+}) {
+  return (
+    <>
       <ErrorFor form={form} orderId={record.id} />
       {record.canPay ? (
         <PayForm card={record} path={path} today={today} />
@@ -389,7 +435,12 @@ function RecordBlock({
       {record.sales.length > 0 ? (
         <ul
           aria-label={`${copy.sale} · ${record.workshop}`}
-          className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start"
+          className={
+            // In a wide record the sales already sit in their own column.
+            wide
+              ? "grid grid-cols-1 gap-3"
+              : "grid grid-cols-1 gap-3 lg:grid-cols-2 lg:items-start"
+          }
         >
           {record.sales.map((sale) => (
             <SaleBlock
@@ -413,7 +464,7 @@ function RecordBlock({
           />
         </MoreOptions>
       ) : null}
-    </article>
+    </>
   );
 }
 
@@ -446,6 +497,11 @@ export function StudentDetail({
       <AdminPageHeader
         title={student.name}
         back={{ href: "/admin/alumnas", label: copy.back }}
+        actions={
+          <AdminButtonLink href={enrollHref}>
+            {copy.enrollAgain}
+          </AdminButtonLink>
+        }
       />
       <SavedBanner message={saved} />
 
@@ -527,10 +583,6 @@ export function StudentDetail({
         </MoreOptions>
       </div>
 
-      <div>
-        <AdminButtonLink href={enrollHref}>{copy.enrollAgain}</AdminButtonLink>
-      </div>
-
       <Section title={copy.records}>
         {student.records.length === 0 ? (
           <p className="text-lg text-ink-700">{copy.noRecords}</p>
@@ -550,6 +602,7 @@ export function StudentDetail({
                 today={today}
                 materials={materials}
                 form={form}
+                wide={student.records.length === 1}
               />
             ))}
           </div>

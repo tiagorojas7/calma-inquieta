@@ -248,6 +248,33 @@ describe("StudentDetail", () => {
     expect(grid?.className).not.toMatch(/grid-cols-2/);
   });
 
+  it("splits a single wide record: its details on one side, its actions on the other", () => {
+    render(
+      <StudentDetail
+        {...props}
+        student={{ ...props.student, records: [owed] }}
+      />,
+    );
+
+    const columns = card("Acuarela").querySelector("[data-record-columns]");
+    expect(columns).toHaveClass("lg:grid-cols-2");
+    const [details, actions] = Array.from(columns?.children ?? []);
+    expect(details).toHaveTextContent(owed.total);
+    expect(actions).toContainElement(
+      within(card("Acuarela")).getAllByRole("button")[0] ?? null,
+    );
+  });
+
+  it("offers Inscribir en otro mes from the page header", () => {
+    render(<StudentDetail {...props} />);
+
+    expect(
+      screen
+        .getByRole("link", { name: "Inscribir en otro mes" })
+        .closest("header"),
+    ).not.toBeNull();
+  });
+
   it("sets the sales of a record side by side on a desktop", () => {
     render(<StudentDetail {...props} />);
 

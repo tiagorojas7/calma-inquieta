@@ -913,7 +913,8 @@ export const adminMicrocopy = {
         conflict: "Ya existe un período para ese mes.",
       },
       detail: {
-        title: (period: string) => `Período ${period}`,
+        /** `month` reads like "noviembre 2026". */
+        title: (month: string) => `Período ${month}`,
         backToMonths: "Volver a inscripciones del taller",
         feedback: {
           opened: "Mes abierto. Ahora revisá los cupos.",
@@ -942,6 +943,7 @@ export const adminMicrocopy = {
         project: "Proyecto",
         projectTitle: "Título",
         projectDescription: "Descripción",
+        noProject: "Sin proyecto cargado.",
         capacities: "Cupos por turno",
         capacity: (label: string, amount: string) => `${label}: ${amount}`,
         history: "Historial del período",

@@ -126,6 +126,10 @@ describe("workshop periods admin screen", () => {
 function detailStub(
   status: "draft" | "open" | "closed" = "draft",
   feedback?: string,
+  project: { title: string; description: string } = {
+    title: "Tazas",
+    description: "Esmaltes",
+  },
 ) {
   const Stub = createRoutesStub([
     {
@@ -148,8 +152,8 @@ function detailStub(
             status,
             values: {
               fee: "40000",
-              projectTitle: "Tazas",
-              projectDescription: "Esmaltes",
+              projectTitle: project.title,
+              projectDescription: project.description,
               capacities: [{ turnoId: "t1", label: "Mañana", capacity: "8" }],
               snapshotPercentage: "35",
             },
@@ -171,6 +175,16 @@ function detailStub(
 }
 
 describe("workshop period detail admin screen", () => {
+  it("shows the fee as money and says when no project was loaded", async () => {
+    render(detailStub("closed", undefined, { title: "", description: "" }));
+    expect(
+      await screen.findByRole("heading", { name: "Período noviembre 2026" }),
+    ).toBeVisible();
+    expect(screen.getByText(/^\$\s40\.000$/)).toBeVisible();
+    expect(screen.getByText("Sin proyecto cargado.")).toBeVisible();
+    expect(screen.queryByText("Título")).toBeNull();
+  });
+
   it("explains the public consequence, confirms the last change and offers back paths", async () => {
     const { container } = render(detailStub("draft", "opened"));
     expect((await screen.findAllByRole("status")).length).toBe(2);
@@ -190,7 +204,7 @@ describe("workshop period detail admin screen", () => {
   it("renders draft editing plus native publish and confirmed delete controls", async () => {
     const { container } = render(detailStub());
     expect(
-      await screen.findByRole("heading", { name: "Período 2026-11" }),
+      await screen.findByRole("heading", { name: "Período noviembre 2026" }),
     ).toBeVisible();
     expect(
       screen.getByRole("textbox", { name: "Arancel mensual" }),

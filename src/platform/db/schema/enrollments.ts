@@ -118,6 +118,14 @@ export const enrollmentOrder = pgTable(
      */
     conditionsVersion: integer("conditions_version"),
     privacyVersion: integer("privacy_version"),
+    /**
+     * When the owner marked the supplier lines of a still unpaid order as
+     * ordered. The status keeps meaning the payment state; paying such an
+     * order ends it as `materials_requested`. Null while not marked.
+     */
+    materialsRequestedAt: timestamp("materials_requested_at", {
+      withTimezone: true,
+    }),
   },
   (table) => [
     unique("enrollment_order_public_id_unique").on(table.publicId),

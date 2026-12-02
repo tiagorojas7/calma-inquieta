@@ -582,7 +582,7 @@ export function runAdminEnrollmentStoreContract(
       });
     });
 
-    it("lists consolidation lines of paid and requested orders by stored period", async () => {
+    it("lists the supplier lines still to order, from any month: paid ones and unpaid ones not marked as ordered", async () => {
       const harness = await setup();
       const materialLine = (materialName: string, quantity: number) => ({
         materialId: "m-1",
@@ -616,11 +616,12 @@ export function runAdminEnrollmentStoreContract(
       const received = await withLines("2026-11", "Pincel", 1, {
         turnoId: "t-2",
       });
-      await withLines("2026-11", "Torno", 1);
+      const unpaid = await withLines("2026-11", "Torno", 1);
       const cancelled = await withLines("2026-11", "Horno", 1);
-      const otherPeriod = await withLines("2026-10", "Arcilla", 5, {
+      const otherPeriod = await withLines("2026-10", "Lija", 5, {
         requestedAt: new Date("2026-11-01T01:00:00Z"),
       });
+      const otherUnpaid = await withLines("2026-12", "Barniz", 3);
       for (const order of [paid, requested, received, otherPeriod])
         await confirm(harness.store, order);
       for (const [order, to] of [
@@ -636,10 +637,41 @@ export function runAdminEnrollmentStoreContract(
         });
       await cancel(harness.store, cancelled);
 
-      const november = await harness.store.consolidationLines("2026-11");
+      const { lines } = await harness.store.consolidationLines();
 
+      const expected = [
+        { order: paid, status: "paid", materialName: "Arcilla", quantity: 2 },
+        {
+          order: otherPeriod,
+          status: "paid",
+          materialName: "Lija",
+          quantity: 5,
+        },
+        {
+          order: unpaid,
+          status: "pending_confirmation",
+          materialName: "Torno",
+          quantity: 1,
+        },
+        {
+          order: otherUnpaid,
+          status: "pending_confirmation",
+          materialName: "Barniz",
+          quantity: 3,
+        },
+      ].map(({ order, ...rest }) => ({
+        orderId: order.id,
+        supplierName: "Papelería Sur",
+        variantLabel: "Grande",
+        unitPrice: 100_000,
+        ...rest,
+      }));
+      const byName = (
+        a: { materialName: string },
+        b: { materialName: string },
+      ) => a.materialName.localeCompare(b.materialName);
       expect(
-        november.lines
+        lines
           .map((item) => ({
             orderId: item.orderId,
             status: item.status,
@@ -649,35 +681,16 @@ export function runAdminEnrollmentStoreContract(
             quantity: item.quantity,
             unitPrice: item.unitPrice.toCentavos(),
           }))
-          .sort((a, b) => a.materialName.localeCompare(b.materialName)),
-      ).toEqual([
-        {
-          orderId: paid.id,
-          status: "paid",
-          supplierName: "Papelería Sur",
-          materialName: "Arcilla",
-          variantLabel: "Grande",
-          quantity: 2,
-          unitPrice: 100_000,
-        },
-        {
-          orderId: requested.id,
-          status: "materials_requested",
-          supplierName: "Papelería Sur",
-          materialName: "Esmalte",
-          variantLabel: "Grande",
-          quantity: 1,
-          unitPrice: 100_000,
-        },
-      ]);
-      expect(november.pendingOrders).toBe(1);
-      const october = await harness.store.consolidationLines("2026-10");
-      expect(october.lines.map((item) => item.orderId)).toEqual([
-        otherPeriod.id,
-      ]);
-      await expect(
-        harness.store.consolidationLines("2026-12"),
-      ).resolves.toEqual({ lines: [], pendingOrders: 0 });
+          .sort(byName),
+      ).toEqual(expected.sort(byName));
+    });
+
+    it("answers no lines to order when nothing is left to ask for", async () => {
+      const harness = await setup();
+
+      await expect(harness.store.consolidationLines()).resolves.toEqual({
+        lines: [],
+      });
     });
 
     it("names the student, workshop and turno of each line to order, for the owner", async () => {
@@ -709,7 +722,7 @@ export function runAdminEnrollmentStoreContract(
       });
       await confirm(harness.store, order);
 
-      const { lines } = await harness.store.consolidationLines("2026-11");
+      const { lines } = await harness.store.consolidationLines();
 
       expect(
         lines.map((item) => ({
@@ -989,9 +1002,11 @@ export function runAdminEnrollmentStoreContract(
         expect(detail.value.lines.map((line) => line.source)).toEqual([
           "stock",
         ]);
-        await expect(
-          harness.store.consolidationLines("2026-10"),
-        ).resolves.toMatchObject({ lines: [] });
+        await expect(harness.store.consolidationLines()).resolves.toMatchObject(
+          {
+            lines: [],
+          },
+        );
       });
 
       it("consolidates only the supplier lines but delivers every line, with its source", async () => {
@@ -1003,7 +1018,7 @@ export function runAdminEnrollmentStoreContract(
         ]);
         await confirm(harness.store, order);
 
-        const consolidated = await harness.store.consolidationLines("2026-10");
+        const consolidated = await harness.store.consolidationLines();
         expect(
           consolidated.lines.map((item) => [item.variantLabel, item.quantity]),
         ).toEqual([["Ordered", 1]]);
@@ -1043,6 +1058,245 @@ export function runAdminEnrollmentStoreContract(
         await expect(receive(mixed)).resolves.toMatchObject({
           ok: false,
           error: { kind: "illegal-transition", from: "paid" },
+        });
+      });
+    });
+
+    describe("materials asked for before the order is paid", () => {
+      let harness0: AdminEnrollmentStoreContractHarness;
+      // The owner orders before she collects, so the mark predates the payment.
+      const markedAt = new Date("2026-10-31T14:00:00Z");
+      const markRequested = (order: StoredOrder) =>
+        harness0.store.markMaterials({
+          orderId: order.id,
+          to: "materials_requested",
+          actor,
+          now: markedAt,
+        });
+
+      it("marks an unpaid order with supplier lines as ordered, without touching its payment state", async () => {
+        harness0 = await setup();
+        await harness0.fixtureStock.seed(5);
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 2),
+        ]);
+
+        await expect(markRequested(order)).resolves.toEqual({
+          ok: true,
+          value: undefined,
+        });
+
+        const detail = await harness0.store.detail(order.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value.status).toBe("pending_confirmation");
+        expect(detail.value.materialsRequestedAt).toEqual(markedAt);
+        expect(detail.value.paidAt).toBeUndefined();
+        await expect(harness0.seatCount(order)).resolves.toBe(0);
+        await expect(harness0.fixtureStock.onHand()).resolves.toBe(5);
+        await expect(harness0.audit(order)).resolves.toEqual([
+          expect.objectContaining({ to: "pending_confirmation" }),
+          {
+            at: markedAt,
+            actor: actor.email,
+            from: "pending_confirmation",
+            to: "pending_confirmation",
+            note: "Materiales pedidos antes del cobro",
+          },
+        ]);
+      });
+
+      it("takes a marked unpaid order out of the lines to order, and never offers it again", async () => {
+        harness0 = await setup();
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 1),
+        ]);
+        await expect(
+          harness0.store.consolidationLines(),
+        ).resolves.toMatchObject({
+          lines: [expect.objectContaining({ orderId: order.id })],
+        });
+        await markRequested(order);
+        const audit = await harness0.audit(order);
+
+        await expect(harness0.store.consolidationLines()).resolves.toEqual({
+          lines: [],
+        });
+        await expect(markRequested(order)).resolves.toEqual({
+          ok: false,
+          error: {
+            kind: "illegal-transition",
+            from: "pending_confirmation",
+            to: "materials_requested",
+          },
+        });
+        await expect(harness0.audit(order)).resolves.toEqual(audit);
+      });
+
+      it("refuses to mark an unpaid order whose lines all come from the stock, and still refuses to receive an unpaid order", async () => {
+        harness0 = await setup();
+        await harness0.fixtureStock.seed(5);
+        const stockOnly = await withMaterials(harness0, [
+          materialLine("stock", 1),
+        ]);
+
+        await expect(markRequested(stockOnly)).resolves.toMatchObject({
+          ok: false,
+          error: { kind: "illegal-transition", from: "pending_confirmation" },
+        });
+        await expect(
+          harness0.store.markMaterials({
+            orderId: stockOnly.id,
+            to: "materials_received",
+            actor,
+            now,
+          }),
+        ).resolves.toMatchObject({
+          ok: false,
+          error: { kind: "illegal-transition", from: "pending_confirmation" },
+        });
+        const detail = await harness0.store.detail(stockOnly.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value.materialsRequestedAt).toBeUndefined();
+        await expect(harness0.audit(stockOnly)).resolves.toHaveLength(1);
+      });
+
+      it("leaves a marked order as requested once it is paid, with both steps in the audit", async () => {
+        harness0 = await setup();
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 2),
+        ]);
+        await markRequested(order);
+
+        await expect(confirm(harness0.store, order)).resolves.toEqual({
+          ok: true,
+          value: { kind: "confirmed" },
+        });
+
+        const detail = await harness0.store.detail(order.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value).toMatchObject({
+          status: "materials_requested",
+          paidAt,
+          paidAmount: order.total,
+          confirmedBy: actor.email,
+        });
+        await expect(harness0.seatCount(order)).resolves.toBe(1);
+        await expect(harness0.audit(order)).resolves.toEqual([
+          expect.objectContaining({ to: "pending_confirmation" }),
+          expect.objectContaining({
+            from: "pending_confirmation",
+            to: "pending_confirmation",
+          }),
+          {
+            at: now,
+            actor: actor.email,
+            from: "pending_confirmation",
+            to: "paid",
+            note: "bank transfer",
+          },
+          // One millisecond later, so the two steps of the payment keep their order.
+          {
+            at: new Date(now.getTime() + 1),
+            actor: actor.email,
+            from: "paid",
+            to: "materials_requested",
+            note: null,
+          },
+        ]);
+        await expect(harness0.store.consolidationLines()).resolves.toEqual({
+          lines: [],
+        });
+      });
+
+      it("pays an order that was never marked as paid, as always", async () => {
+        harness0 = await setup();
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 2),
+        ]);
+
+        await confirm(harness0.store, order);
+
+        const detail = await harness0.store.detail(order.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value.status).toBe("paid");
+        expect(detail.value.materialsRequestedAt).toBeUndefined();
+        await expect(harness0.audit(order)).resolves.toHaveLength(2);
+        await expect(
+          harness0.store.consolidationLines(),
+        ).resolves.toMatchObject({
+          lines: [expect.objectContaining({ status: "paid" })],
+        });
+      });
+
+      it("keeps the order paid and clears the mark when paying turns a stock line into a supplier line, so that line is not missed", async () => {
+        harness0 = await setup();
+        await harness0.fixtureStock.seed(1);
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 1),
+          materialLine("stock", 2),
+        ]);
+        await markRequested(order);
+
+        await confirm(harness0.store, order);
+
+        const detail = await harness0.store.detail(order.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value.status).toBe("paid");
+        expect(detail.value.materialsRequestedAt).toBeUndefined();
+        expect(detail.value.lines.map((line) => line.source)).toEqual([
+          "supplier",
+          "supplier",
+        ]);
+        const { lines } = await harness0.store.consolidationLines();
+        expect(lines.map((line) => line.quantity).sort()).toEqual([1, 2]);
+        await expect(harness0.audit(order)).resolves.toHaveLength(3);
+      });
+
+      it("cancels a marked unpaid order as any unpaid one, with no refund and no seat", async () => {
+        harness0 = await setup();
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 1),
+        ]);
+        await markRequested(order);
+
+        await expect(cancel(harness0.store, order)).resolves.toEqual({
+          ok: true,
+          value: { kind: "cancelled" },
+        });
+
+        await expect(harness0.store.detail(order.id)).resolves.toMatchObject({
+          ok: true,
+          value: { status: "cancelled" },
+        });
+        await expect(harness0.seatCount(order)).resolves.toBe(0);
+        await expect(harness0.audit(order)).resolves.toEqual([
+          expect.objectContaining({ to: "pending_confirmation" }),
+          expect.objectContaining({ to: "pending_confirmation" }),
+          expect.objectContaining({
+            from: "pending_confirmation",
+            to: "cancelled",
+          }),
+        ]);
+      });
+
+      it("still moves a paid order to requested, as always", async () => {
+        harness0 = await setup();
+        const order = await withMaterials(harness0, [
+          materialLine("supplier", 1),
+        ]);
+        await confirm(harness0.store, order);
+
+        await expect(markRequested(order)).resolves.toEqual({
+          ok: true,
+          value: undefined,
+        });
+
+        const detail = await harness0.store.detail(order.id);
+        if (!detail.ok) throw new Error("expected detail");
+        expect(detail.value.status).toBe("materials_requested");
+        expect(detail.value.materialsRequestedAt).toBeUndefined();
+        await expect(harness0.store.consolidationLines()).resolves.toEqual({
+          lines: [],
         });
       });
     });

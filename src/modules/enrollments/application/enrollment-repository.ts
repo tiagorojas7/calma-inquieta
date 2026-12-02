@@ -89,6 +89,11 @@ export interface StoredOrder extends Omit<
   readonly confirmedBy?: string;
   readonly paymentNote?: string;
   readonly refund?: OrderRefund;
+  /**
+   * When the owner ordered the supplier lines of this order while it was still
+   * unpaid; the status keeps meaning the payment state. Absent while not marked.
+   */
+  readonly materialsRequestedAt?: Date;
 }
 
 /** What was returned to the student when a paid order was cancelled; the payment stays as history. */

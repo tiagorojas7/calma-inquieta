@@ -159,6 +159,9 @@ export function createDrizzleEnrollmentInsightsReader(
 
     materials: ({ period }) =>
       withDb(async (db) => {
+        // What the supplier still has to be asked for: its lines, except those
+        // of an unpaid order the owner already ordered. Every line stays in the totals.
+        const toAsk = sql`${orderLine.source} = 'supplier' and (${orders.status} <> 'pending_confirmation' or ${orders.materialsRequestedAt} is null)`;
         const rows = await db
           .select({
             status: orders.status,
@@ -181,11 +184,11 @@ export function createDrizzleEnrollmentInsightsReader(
                 Number,
               ),
             supplierOrders:
-              sql`count(distinct ${orders.id}) filter (where ${orderLine.source} = 'supplier')`.mapWith(
+              sql`count(distinct ${orders.id}) filter (where ${toAsk})`.mapWith(
                 Number,
               ),
             supplierUnits:
-              sql`coalesce(sum(${orderLine.quantity}) filter (where ${orderLine.source} = 'supplier'), 0)`.mapWith(
+              sql`coalesce(sum(${orderLine.quantity}) filter (where ${toAsk}), 0)`.mapWith(
                 Number,
               ),
           })

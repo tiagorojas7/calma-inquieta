@@ -26,11 +26,13 @@ export interface OrderSupplierView {
       /** Workshop and turno, or workshop and project. */
       place: string;
       quantity: number;
+      /** The order of these units is not paid yet. */
+      unpaid?: boolean | undefined;
     }[];
   }[];
   readonly total: string;
   readonly summary: string;
-  /** Paid orders that can still be marked as requested. */
+  /** Orders, paid or not, that can still be marked as requested. */
   readonly orderIds: readonly string[];
   /** The workshops with lines for this supplier, each once. */
   readonly workshops: readonly { id: string; name: string }[];
@@ -122,12 +124,22 @@ function SupplierCard({
                   className="flex w-full flex-col gap-1 border-l-4 border-admin-line pl-3 text-base text-ink-700"
                 >
                   {item.forWhom.map((who) => (
-                    <li key={`${who.student}|${who.place}`}>
+                    <li
+                      key={`${who.student}|${who.place}|${who.unpaid === true ? "unpaid" : "paid"}`}
+                    >
                       <span className="font-semibold text-ink-900">
                         {who.student}
                       </span>
                       {who.place === "" ? null : ` · ${who.place}`}
                       {` · ${copy.order.units(who.quantity)}`}
+                      {who.unpaid === true ? (
+                        <>
+                          {" · "}
+                          <span className="font-semibold text-status-orange-fg">
+                            {copy.order.unpaid}
+                          </span>
+                        </>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -188,12 +200,10 @@ function SupplierCard({
 /** What to ask each supplier for, with one "Ya lo pedí" per supplier. */
 export function OrderSection({
   suppliers,
-  pendingOrders,
   period,
   returnTo,
 }: {
   suppliers: readonly OrderSupplierView[];
-  pendingOrders: number;
   period: string;
   returnTo: string;
 }) {
@@ -208,11 +218,6 @@ export function OrderSection({
         title={copy.order.title}
         count={suppliers.length}
       />
-      {pendingOrders > 0 ? (
-        <p className="rounded-md bg-status-orange-bg px-4 py-3 text-lg font-semibold text-status-orange-fg">
-          {copy.order.unconfirmed(pendingOrders)}
-        </p>
-      ) : null}
       {suppliers.length === 0 ? (
         <p className="text-lg text-ink-700">{copy.order.empty}</p>
       ) : (

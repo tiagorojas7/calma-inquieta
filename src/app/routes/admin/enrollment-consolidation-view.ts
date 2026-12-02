@@ -82,7 +82,7 @@ export async function loadConsolidation({ request, context }: Args) {
   const code = feedbackCode(request, CONSOLIDATION_FEEDBACK);
   const services = context.get(servicesContext);
   const [found, delivered] = await Promise.all([
-    services.consolidation.consolidate(actor, period),
+    services.consolidation.consolidate(actor),
     services.consolidation.deliveries(actor, period),
   ]);
   for (const outcome of [found, delivered])
@@ -114,6 +114,7 @@ export async function loadConsolidation({ request, context }: Args) {
               .filter((part): part is string => part !== null && part !== "")
               .join(" · "),
             quantity: who.quantity,
+            ...(who.unpaid === true ? { unpaid: true } : {}),
           })),
           ...(item.origin === undefined || item.originId === undefined
             ? {}
@@ -140,14 +141,13 @@ export async function loadConsolidation({ request, context }: Args) {
     ),
   );
   return {
-    period: consolidation.period,
-    periodLabel: monthLabel(consolidation.period),
+    period,
+    periodLabel: monthLabel(period),
     counts: {
       pedir: requestable.size + workshopsToOrder.size,
       entregar: toDeliver.length,
     },
     grandTotal: formatPesos(consolidation.grandTotal),
-    pendingOrders: consolidation.pendingOrders,
     notice:
       code !== null &&
       Number.isInteger(count) &&

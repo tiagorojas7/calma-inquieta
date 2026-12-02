@@ -873,7 +873,7 @@ describe("DrizzleAdminEnrollmentStore stock movements", () => {
     ]);
     await confirm(harness.store, order);
 
-    const consolidated = await harness.store.consolidationLines("2026-10");
+    const consolidated = await harness.store.consolidationLines();
     expect(
       consolidated.lines.map((item) => [item.variantLabel, item.quantity]),
     ).toEqual([["500 g", 1]]);

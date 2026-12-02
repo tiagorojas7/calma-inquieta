@@ -231,6 +231,72 @@ export function runAdminEnrollmentCorrectionContract(
       ]);
     });
 
+    it("keeps the mark of an order whose materials were already ordered when a raise sends it back to pending, so they are never ordered twice", async () => {
+      const harness = await setup();
+      const order = await harness.createOrder({
+        lines: [materialLine],
+        materialsTotal: pesos(2_000),
+        total: pesos(60_000),
+      });
+      await confirm(harness.store, order);
+      await harness.store.markMaterials({
+        orderId: order.id,
+        to: "materials_requested",
+        actor,
+        now,
+      });
+
+      await correct(harness.store, order, {
+        fee: pesos(60_000),
+        now: later,
+      });
+
+      const detail = await detailOf(harness, order);
+      expect(detail.status).toBe("pending_confirmation");
+      expect(detail.materialsRequestedAt).toEqual(later);
+      await expect(harness.store.consolidationLines()).resolves.toEqual({
+        lines: [],
+      });
+      await expect(
+        harness.store.confirm({
+          orderId: order.id,
+          amount: pesos(62_000),
+          paidAt,
+          actor,
+          now: new Date("2026-10-31T17:00:00Z"),
+        }),
+      ).resolves.toEqual({ ok: true, value: { kind: "confirmed" } });
+      await expect(detailOf(harness, order)).resolves.toMatchObject({
+        status: "materials_requested",
+      });
+    });
+
+    it("lists the materials of a raised order that were never ordered as unpaid lines to order", async () => {
+      const harness = await setup();
+      const order = await harness.createOrder({
+        lines: [materialLine],
+        materialsTotal: pesos(2_000),
+        total: pesos(60_000),
+      });
+      await confirm(harness.store, order);
+
+      await correct(harness.store, order, {
+        fee: pesos(60_000),
+        now: later,
+      });
+
+      const detail = await detailOf(harness, order);
+      expect(detail.materialsRequestedAt).toBeUndefined();
+      await expect(harness.store.consolidationLines()).resolves.toMatchObject({
+        lines: [
+          expect.objectContaining({
+            orderId: order.id,
+            status: "pending_confirmation",
+          }),
+        ],
+      });
+    });
+
     it("asks for the new total after a raise and confirms it like any pending order", async () => {
       const harness = await setup();
       const order = await harness.createOrder();

@@ -39,7 +39,6 @@ export interface MaterialsScreenProps {
   /** What was just saved, in words; nothing when there is nothing to say. */
   readonly saved?: string | null | undefined;
   readonly suppliers: readonly OrderSupplierView[];
-  readonly pendingOrders: number;
   readonly toDeliver: readonly DeliveryCardView[];
   readonly delivered: readonly DeliveryCardView[];
   /** A refused post of "Para pedir" or "Para entregar". */
@@ -143,7 +142,6 @@ export function MaterialsScreen(props: MaterialsScreenProps) {
       />
       <OrderSection
         suppliers={props.suppliers}
-        pendingOrders={props.pendingOrders}
         period={props.period}
         returnTo={props.returnTo}
       />

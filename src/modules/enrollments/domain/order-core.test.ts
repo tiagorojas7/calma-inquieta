@@ -14,10 +14,13 @@ import {
   holdsSeat,
   isPublicId,
   lineSourceFor,
+  materialsAlreadyRequested,
   priceOrder,
   releasesSeat,
   seatClaim,
+  statusAfterPayment,
   transition,
+  unpaidRequestOutcome,
   type OrderStatus,
 } from "./order-core";
 
@@ -483,5 +486,96 @@ describe("holdsSeat", () => {
     expect(holdsSeat("enrollment")).toBe(true);
     expect(holdsSeat(undefined)).toBe(true);
     expect(holdsSeat("material_sale")).toBe(false);
+  });
+});
+
+describe("asking for the materials of an unpaid order", () => {
+  const supplier = { hasMaterialLines: true, hasSupplierLines: true };
+
+  it("lets the owner mark a pending order with supplier lines as ordered", () => {
+    expect(
+      unpaidRequestOutcome("pending_confirmation", {
+        ...supplier,
+        alreadyMarked: false,
+      }),
+    ).toEqual({ ok: true, value: undefined });
+  });
+
+  it("refuses to mark it twice, so it is never offered again", () => {
+    expect(
+      unpaidRequestOutcome("pending_confirmation", {
+        ...supplier,
+        alreadyMarked: true,
+      }),
+    ).toEqual({
+      ok: false,
+      error: {
+        kind: "illegal-transition",
+        from: "pending_confirmation",
+        to: "materials_requested",
+      },
+    });
+  });
+
+  it.each([
+    ["no material lines", { hasMaterialLines: false, hasSupplierLines: false }],
+    ["only stock lines", { hasMaterialLines: true, hasSupplierLines: false }],
+  ])("refuses a pending order with %s", (_name, lines) => {
+    expect(
+      unpaidRequestOutcome("pending_confirmation", {
+        ...lines,
+        alreadyMarked: false,
+      }),
+    ).toMatchObject({ ok: false, error: { kind: "illegal-transition" } });
+  });
+
+  it.each([
+    "paid",
+    "materials_requested",
+    "materials_received",
+    "cancelled",
+  ] as const)("leaves a %s order to the regular transitions", (status) => {
+    expect(
+      unpaidRequestOutcome(status, { ...supplier, alreadyMarked: false }),
+    ).toMatchObject({
+      ok: false,
+      error: { kind: "illegal-transition", from: status },
+    });
+  });
+});
+
+describe("materials already asked from the supplier", () => {
+  it.each(["materials_requested", "materials_received"] as const)(
+    "is true once the order is %s",
+    (status) => {
+      expect(materialsAlreadyRequested(status)).toBe(true);
+    },
+  );
+
+  it.each(["pending_confirmation", "paid", "cancelled"] as const)(
+    "is false while the order is %s",
+    (status) => {
+      expect(materialsAlreadyRequested(status)).toBe(false);
+    },
+  );
+});
+
+describe("where a payment leaves an order", () => {
+  it("leaves an unmarked order paid", () => {
+    expect(
+      statusAfterPayment({ markedRequested: false, stockRanOut: false }),
+    ).toBe("paid");
+  });
+
+  it("leaves an order marked as ordered before payment as requested", () => {
+    expect(
+      statusAfterPayment({ markedRequested: true, stockRanOut: false }),
+    ).toBe("materials_requested");
+  });
+
+  it("keeps it paid when a stock line turned into a supplier line, so that line is not missed", () => {
+    expect(
+      statusAfterPayment({ markedRequested: true, stockRanOut: true }),
+    ).toBe("paid");
   });
 });

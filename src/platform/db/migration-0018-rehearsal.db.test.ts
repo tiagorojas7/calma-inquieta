@@ -165,9 +165,10 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       "SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at",
     );
     expect(rows).toHaveLength(entries.length);
-    expect(entries.map((entry) => entry.tag).slice(-2)).toEqual([
+    expect(entries.map((entry) => entry.tag).slice(-3)).toEqual([
       "0018_durable_student_identity",
       "0019_project_description",
+      "0020_materials_requested_before_payment",
     ]);
     expect(rows.map((row) => Number(row.created_at))).toEqual(
       entries.map((entry) => entry.when),

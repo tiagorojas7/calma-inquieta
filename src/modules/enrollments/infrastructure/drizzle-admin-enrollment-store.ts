@@ -27,7 +27,11 @@ import {
   cordobaDateOf,
   cordobaDayStart,
   holdsSeat,
+  materialsAlreadyRequested,
+  REQUESTED_BEFORE_PAYMENT_NOTE,
+  statusAfterPayment,
   transition,
+  unpaidRequestOutcome,
   type LineSource,
   type OrderKind,
   type OrderStatus,
@@ -240,6 +244,9 @@ function toOrder(row: OrderRow, lines: readonly LineRow[]): StoredOrder {
       unitCost:
         line.unitCostCentavos === null ? null : money(line.unitCostCentavos),
     })),
+    ...(row.materialsRequestedAt === null
+      ? {}
+      : { materialsRequestedAt: row.materialsRequestedAt }),
     ...(row.paidAt
       ? {
           paidAt: row.paidAt,
@@ -340,6 +347,13 @@ export function createDrizzleAdminEnrollmentStore(
       to: input.to,
       note: input.note ?? null,
     });
+  }
+
+  /** How many lines of the order the supplier has to provide, stock lines left out. */
+  async function supplierLineCount(db: Db, orderId: string): Promise<number> {
+    return (await linesFor(db, orderId)).filter(
+      (line) => line.source === "supplier",
+    ).length;
   }
 
   return {
@@ -495,20 +509,34 @@ export function createDrizzleAdminEnrollmentStore(
               });
               if (!claimed) return err({ kind: "turno-full" });
             }
+            const marked = order.materialsRequestedAt !== null;
+            const suppliersBefore = marked
+              ? await supplierLineCount(tx, order.id)
+              : 0;
             // A line whose stock ran out becomes a supplier line; the payment stands.
             await takeStockLines(tx, stock, order.id, {
               by: input.actor.email,
               at: input.now,
             });
+            // An order whose supplier lines were ordered before it was paid ends
+            // as requested, unless this payment brought a line nobody ordered.
+            const stockRanOut =
+              marked &&
+              (await supplierLineCount(tx, order.id)) > suppliersBefore;
+            const status = statusAfterPayment({
+              markedRequested: marked,
+              stockRanOut,
+            });
 
             await tx
               .update(enrollmentOrder)
               .set({
-                status: "paid",
+                status,
                 paidAt: input.paidAt,
                 paidAmountCentavos: input.amount.toCentavos(),
                 confirmedBy: input.actor.email,
                 paymentNote: input.note ?? null,
+                ...(stockRanOut ? { materialsRequestedAt: null } : {}),
               })
               .where(eq(enrollmentOrder.id, order.id));
             await appendAudit(tx, {
@@ -519,6 +547,15 @@ export function createDrizzleAdminEnrollmentStore(
               to: "paid",
               ...(input.note === undefined ? {} : { note: input.note }),
             });
+            if (status === "materials_requested")
+              await appendAudit(tx, {
+                orderId: order.id,
+                // One millisecond after the payment row, so their order is stable.
+                at: new Date(input.now.getTime() + 1),
+                actor: input.actor.email,
+                from: "paid",
+                to: "materials_requested",
+              });
             return ok({ kind: "confirmed" });
           }),
         );
@@ -722,6 +759,14 @@ export function createDrizzleAdminEnrollmentStore(
                 at: input.now,
               });
 
+            // Supplier lines already ordered stay ordered while the order waits
+            // for its new payment, so they are never ordered twice.
+            const keepsOrdered =
+              decided.outcome === "returned-to-pending" &&
+              materialsAlreadyRequested(status) &&
+              (await linesFor(tx, order.id)).some(
+                (line) => line.source !== "stock",
+              );
             const location = retargeted ? target : undefined;
             await tx
               .update(enrollmentOrder)
@@ -753,6 +798,7 @@ export function createDrizzleAdminEnrollmentStore(
                 ...(decided.outcome === "lowered"
                   ? { paidAmountCentavos: decided.total.toCentavos() }
                   : {}),
+                ...(keepsOrdered ? { materialsRequestedAt: input.now } : {}),
               })
               .where(eq(enrollmentOrder.id, order.id));
 
@@ -892,10 +938,37 @@ export function createDrizzleAdminEnrollmentStore(
               })
               .from(orderLine)
               .where(eq(orderLine.orderId, order.id));
-            const moved = transition(order.status as OrderStatus, input.to, {
+            const fulfilment = {
               hasMaterialLines: (lines[0]?.count ?? 0) > 0,
               hasSupplierLines: (lines[0]?.fromSupplier ?? 0) > 0,
-            });
+            };
+            const status = order.status as OrderStatus;
+            if (
+              input.to === "materials_requested" &&
+              status === "pending_confirmation"
+            ) {
+              // An unpaid order is marked as ordered apart: its status keeps
+              // meaning the payment, and paying it later ends it as requested.
+              const marked = unpaidRequestOutcome(status, {
+                ...fulfilment,
+                alreadyMarked: order.materialsRequestedAt !== null,
+              });
+              if (!marked.ok) return marked;
+              await tx
+                .update(enrollmentOrder)
+                .set({ materialsRequestedAt: input.now })
+                .where(eq(enrollmentOrder.id, order.id));
+              await appendAudit(tx, {
+                orderId: order.id,
+                at: input.now,
+                actor: input.actor.email,
+                from: status,
+                to: status,
+                note: REQUESTED_BEFORE_PAYMENT_NOTE,
+              });
+              return ok(undefined);
+            }
+            const moved = transition(status, input.to, fulfilment);
             if (!moved.ok) return moved;
             await tx
               .update(enrollmentOrder)
@@ -916,7 +989,7 @@ export function createDrizzleAdminEnrollmentStore(
       }
     },
 
-    async consolidationLines(period: string) {
+    async consolidationLines() {
       return withSession(async (db) => {
         const rows = await db
           .select({
@@ -936,21 +1009,18 @@ export function createDrizzleAdminEnrollmentStore(
           .innerJoin(enrollmentOrder, eq(orderLine.orderId, enrollmentOrder.id))
           .where(
             and(
-              eq(enrollmentOrder.period, period),
-              inArray(enrollmentOrder.status, ["paid", "materials_requested"]),
               eq(orderLine.source, "supplier"),
+              // Still to order: paid, or unpaid and not marked as ordered yet.
+              or(
+                eq(enrollmentOrder.status, "paid"),
+                and(
+                  eq(enrollmentOrder.status, "pending_confirmation"),
+                  isNull(enrollmentOrder.materialsRequestedAt),
+                ),
+              ),
             ),
           )
           .orderBy(asc(orderLine.orderId), asc(orderLine.position));
-        const [pending] = await db
-          .select({ count: sql<number>`count(*)::int` })
-          .from(enrollmentOrder)
-          .where(
-            and(
-              eq(enrollmentOrder.period, period),
-              eq(enrollmentOrder.status, "pending_confirmation"),
-            ),
-          );
         const lines: readonly ConsolidationLine[] = rows.map((row) => ({
           orderId: row.orderId,
           status: row.status as ConsolidationLine["status"],
@@ -964,7 +1034,7 @@ export function createDrizzleAdminEnrollmentStore(
           workshopName: row.workshopName,
           turnoLabel: row.turnoLabel,
         }));
-        return { lines, pendingOrders: pending?.count ?? 0 };
+        return { lines };
       });
     },
 

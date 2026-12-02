@@ -148,10 +148,14 @@ export function snapshotOf(order: StoredOrder): CorrectionSnapshot {
   };
 }
 
-/** One supplier line that counts toward what the owner must buy for a month; stock lines never do. */
+/**
+ * One supplier line the owner still has to order, whatever its month; stock
+ * lines never count. An unpaid line (`pending_confirmation`) shows with the
+ * paid ones so it can be ordered before it is collected.
+ */
 export interface ConsolidationLine {
   readonly orderId: string;
-  readonly status: "paid" | "materials_requested";
+  readonly status: "paid" | "pending_confirmation";
   readonly supplierId: string;
   readonly supplierName: string;
   readonly materialName: string;
@@ -253,7 +257,10 @@ export interface AdminEnrollmentStore {
   }): Promise<Result<SeenMark, AdminEnrollmentStoreError>>;
   /**
    * Moves a paid order along the material steps. An order whose lines all come
-   * from stock may go from `paid` straight to `materials_received`.
+   * from stock may go from `paid` straight to `materials_received`. An unpaid
+   * order with supplier lines can be marked as requested once: it records
+   * `materialsRequestedAt` and an audit row, and keeps its status, so paying
+   * it later ends it as `materials_requested`.
    */
   markMaterials(input: {
     readonly orderId: string;
@@ -270,15 +277,13 @@ export interface AdminEnrollmentStore {
     orderId: string,
   ): Promise<Result<AdminEnrollmentDetail, AdminEnrollmentStoreError>>;
   /**
-   * The `supplier` lines of `paid` and `materials_requested` orders whose
-   * stored period is `period` (lines served from stock are never ordered),
-   * plus how many orders still await confirmation. Each line names its
-   * student, workshop and turno for the owner's screen; the supplier text
-   * never carries them.
+   * The `supplier` lines still to order, from any month: those of `paid`
+   * orders and those of unpaid orders not marked as requested (lines served
+   * from stock are never ordered). Each line names its student, workshop and
+   * turno for the owner's screen; the supplier text never carries them.
    */
-  consolidationLines(period: string): Promise<{
+  consolidationLines(): Promise<{
     readonly lines: readonly ConsolidationLine[];
-    readonly pendingOrders: number;
   }>;
   /**
    * Orders of `period` that are requested or received and carry at least

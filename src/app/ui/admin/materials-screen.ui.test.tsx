@@ -91,7 +91,6 @@ const base: MaterialsScreenProps = {
       workshops: [{ id: "w1", name: "Torno intensivo" }],
     },
   ],
-  pendingOrders: 0,
   toDeliver: [
     {
       id: "d1",
@@ -479,12 +478,52 @@ describe("Materiales screen: Para pedir", () => {
     );
   });
 
-  it("counts the orders still to confirm and says when there is nothing to order", () => {
-    const { unmount } = view({ pendingOrders: 2 });
-    expect(screen.getByText("2 sin confirmar")).toBeVisible();
-    unmount();
+  it("says when there is nothing to order, and no longer counts unconfirmed orders apart", () => {
     view({ suppliers: [] });
     expect(screen.getByText("No hay nada para pedir.")).toBeVisible();
+    expect(screen.queryByText(/sin confirmar/)).toBeNull();
+  });
+
+  it("labels the units of an order that is not paid yet with Sin cobrar, next to the student, and only those", () => {
+    const [supplier] = base.suppliers;
+    if (supplier === undefined) throw new Error("fixture supplier");
+    view({
+      suppliers: [
+        {
+          ...supplier,
+          materials: [
+            {
+              label: "Arcilla Grande",
+              quantity: 3,
+              forWhom: [
+                {
+                  student: "Ana Pérez",
+                  place: "Cerámica · Lunes 18:00",
+                  quantity: 2,
+                },
+                {
+                  student: "Bea Gómez",
+                  place: "Cerámica · Jueves 10:00",
+                  quantity: 1,
+                  unpaid: true,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    const card = screen.getByRole("article", { name: "Papelería Sur" });
+
+    expect(within(card).getAllByText("Sin cobrar")).toHaveLength(1);
+    expect(
+      within(card).getByText("Sin cobrar").closest("li"),
+    ).toHaveTextContent(
+      "Bea Gómez · Cerámica · Jueves 10:00 · 1 unidad · Sin cobrar",
+    );
+    expect(
+      within(card).getByText("Ana Pérez").closest("li"),
+    ).not.toHaveTextContent("Sin cobrar");
   });
 });
 
@@ -609,7 +648,6 @@ describe("Materiales screen: every post is native", () => {
     const { container } = view({
       saved: "llegaron 5 unidades",
       highlightId: ID_A,
-      pendingOrders: 1,
     });
     await expectNoAxeViolations(container);
   });

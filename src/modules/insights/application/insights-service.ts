@@ -307,14 +307,26 @@ export function createInsightsService(
     });
   }
 
+  /**
+   * The rows whose supplier lines still have to be ordered: paid orders and
+   * unpaid ones (the reader leaves out the unpaid orders already ordered).
+   * Units the studio already took from its own stock need no supplier order.
+   */
+  function toOrder(
+    materials: Awaited<ReturnType<EnrollmentInsightsReader["materials"]>>,
+  ) {
+    return materials.filter(
+      (row) => row.status === "paid" || row.status === "pending_confirmation",
+    );
+  }
+
   function toBeOrdered(
     materials: Awaited<ReturnType<EnrollmentInsightsReader["materials"]>>,
   ): MaterialsToOrder {
-    // Units the studio already took from its own stock need no supplier order.
-    const paid = materials.filter((row) => row.status === "paid");
+    const rows = toOrder(materials);
     return {
-      orders: paid.reduce((sum, row) => sum + row.supplierOrders, 0),
-      units: paid.reduce((sum, row) => sum + row.supplierUnits, 0),
+      orders: rows.reduce((sum, row) => sum + row.supplierOrders, 0),
+      units: rows.reduce((sum, row) => sum + row.supplierUnits, 0),
     };
   }
 
@@ -595,8 +607,8 @@ export function createInsightsService(
         today: {
           suppliersToOrder: [
             ...new Set(
-              materials
-                .filter((row) => row.status === "paid" && row.supplierUnits > 0)
+              toOrder(materials)
+                .filter((row) => row.supplierUnits > 0)
                 .map((row) => row.supplierName),
             ),
           ].sort((a, b) => a.localeCompare(b, "es")),

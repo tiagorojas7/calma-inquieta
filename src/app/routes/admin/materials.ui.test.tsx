@@ -10,7 +10,6 @@ const ID = "11111111-1111-4111-8111-111111111111";
 const loaded = {
   period: "2026-11",
   periodLabel: "noviembre 2026",
-  pendingOrders: 0,
   suppliers: [],
   toDeliver: [],
   delivered: [],

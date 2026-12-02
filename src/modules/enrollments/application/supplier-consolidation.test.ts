@@ -35,10 +35,8 @@ function line(overrides: Partial<ConsolidationLine>): ConsolidationLine {
   };
 }
 
-function serviceWith(lines: readonly ConsolidationLine[], pendingOrders = 0) {
-  const consolidationLines = vi.fn(() =>
-    Promise.resolve({ lines, pendingOrders }),
-  );
+function serviceWith(lines: readonly ConsolidationLine[]) {
+  const consolidationLines = vi.fn(() => Promise.resolve({ lines }));
   return {
     consolidationLines,
     service: createSupplierConsolidationService({
@@ -63,13 +61,12 @@ const example: ConsolidationLine[] = [
 
 describe("supplier consolidation", () => {
   it("groups by supplier, material and variant and sums with Money", async () => {
-    const { service } = serviceWith(example, 2);
-    const result = await service.consolidate(admin, "2026-11");
+    const { service } = serviceWith(example);
+    const result = await service.consolidate(admin);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const { suppliers, grandTotal, pendingOrders } = result.value;
-    expect(pendingOrders).toBe(2);
+    const { suppliers, grandTotal } = result.value;
     expect(suppliers.map((s) => s.supplierName)).toEqual([
       "Cerámica Norte",
       "Papelería Sur",
@@ -104,7 +101,7 @@ describe("supplier consolidation", () => {
       ...example,
       line({ orderId: "o3", quantity: 7, unitPrice: pesos(1_300) }),
     ]);
-    const result = await service.consolidate(admin, "2026-11");
+    const result = await service.consolidate(admin);
 
     if (!result.ok) throw new Error("expected a consolidation");
     const sum = result.value.suppliers.reduce(
@@ -114,43 +111,75 @@ describe("supplier consolidation", () => {
     expect(result.value.grandTotal.toCentavos()).toBe(sum);
   });
 
-  it("lists only paid orders for the bulk request, once each", async () => {
+  it("lists every order to ask for in the bulk request, paid or not, once each", async () => {
     const { service } = serviceWith([
       line({ orderId: "o1", status: "paid" }),
       line({ orderId: "o1", status: "paid", materialName: "Pincel" }),
-      line({ orderId: "o2", status: "materials_requested" }),
+      line({ orderId: "o2", status: "pending_confirmation" }),
     ]);
-    const result = await service.consolidate(admin, "2026-11");
+    const result = await service.consolidate(admin);
 
     if (!result.ok) throw new Error("expected a consolidation");
-    expect(result.value.suppliers[0]?.pendingRequestOrderIds).toEqual(["o1"]);
+    expect(result.value.suppliers[0]?.pendingRequestOrderIds).toEqual([
+      "o1",
+      "o2",
+    ]);
   });
 
-  it("returns an empty list, not an error, for a month without orders", async () => {
+  it("marks who has not paid yet, apart from who has, on the same material", async () => {
+    const { service } = serviceWith([
+      line({ orderId: "o1", studentName: "Ana Pérez", quantity: 2 }),
+      line({
+        orderId: "o2",
+        status: "pending_confirmation",
+        studentName: "Ana Pérez",
+        quantity: 1,
+      }),
+      line({
+        orderId: "o3",
+        status: "pending_confirmation",
+        studentName: "Bea Gómez",
+        quantity: 1,
+      }),
+    ]);
+
+    const result = await service.consolidate(admin);
+
+    if (!result.ok) throw new Error("expected a consolidation");
+    expect(result.value.suppliers[0]?.materials[0]).toMatchObject({
+      quantity: 4,
+      forWhom: [
+        { student: "Ana Pérez", quantity: 2 },
+        { student: "Ana Pérez", quantity: 1, unpaid: true },
+        { student: "Bea Gómez", quantity: 1, unpaid: true },
+      ],
+    });
+    expect(
+      result.value.suppliers[0]?.materials[0]?.forWhom[0],
+    ).not.toHaveProperty("unpaid");
+  });
+
+  it("returns an empty list, not an error, when nothing is left to order", async () => {
     const { service } = serviceWith([]);
 
-    await expect(service.consolidate(admin, "2026-11")).resolves.toMatchObject({
+    await expect(service.consolidate(admin)).resolves.toMatchObject({
       ok: true,
-      value: { suppliers: [], pendingOrders: 0 },
+      value: { suppliers: [] },
     });
   });
 
   it("builds a deterministic summary without student data or fee prices", async () => {
     const forward = serviceWith(example).service;
     const shuffled = serviceWith([...example].reverse()).service;
-    const a = await forward.consolidate(admin, "2026-11");
-    const b = await shuffled.consolidate(admin, "2026-11");
+    const a = await forward.consolidate(admin);
+    const b = await shuffled.consolidate(admin);
 
     if (!a.ok || !b.ok) throw new Error("expected consolidations");
     expect(a.value.suppliers.map((s) => s.summary)).toEqual(
       b.value.suppliers.map((s) => s.summary),
     );
     expect(a.value.suppliers[1]?.summary).toBe(
-      [
-        "Pedido a Papelería Sur",
-        "Mes: noviembre 2026",
-        "- Arcilla Grande x3",
-      ].join("\n"),
+      ["Pedido a Papelería Sur", "- Arcilla Grande x3"].join("\n"),
     );
     expect(a.value.suppliers[1]?.summary).not.toMatch(/\$/);
   });
@@ -178,7 +207,7 @@ describe("supplier consolidation", () => {
         workshopName: "Cerámica",
         turnoLabel: "Lunes 18:00",
       }),
-    ]).service.consolidate(admin, "2026-11");
+    ]).service.consolidate(admin);
 
     if (!result.ok) throw new Error("expected a consolidation");
     const [section] = result.value.suppliers;
@@ -205,10 +234,7 @@ describe("supplier consolidation", () => {
       email: "sentinel@example.com",
       phoneDigits: "5490000000000",
     } as ConsolidationLine;
-    const result = await serviceWith([tainted]).service.consolidate(
-      admin,
-      "2026-11",
-    );
+    const result = await serviceWith([tainted]).service.consolidate(admin);
 
     expect(JSON.stringify(result)).not.toMatch(/sentinel|5490000000000/);
   });
@@ -218,23 +244,13 @@ describe("supplier consolidation", () => {
     async (actor) => {
       const { service, consolidationLines } = serviceWith(example);
 
-      await expect(service.consolidate(actor, "2026-11")).resolves.toEqual({
+      await expect(service.consolidate(actor)).resolves.toEqual({
         ok: false,
         error: { kind: "denied" },
       });
       expect(consolidationLines).not.toHaveBeenCalled();
     },
   );
-
-  it("rejects a malformed month before reading", async () => {
-    const { service, consolidationLines } = serviceWith(example);
-
-    await expect(service.consolidate(admin, "noviembre")).resolves.toEqual({
-      ok: false,
-      error: { kind: "invalid" },
-    });
-    expect(consolidationLines).not.toHaveBeenCalled();
-  });
 
   it("fails closed when the store rejects", async () => {
     const service = createSupplierConsolidationService({
@@ -244,7 +260,7 @@ describe("supplier consolidation", () => {
       },
     });
 
-    await expect(service.consolidate(admin, "2026-11")).resolves.toEqual({
+    await expect(service.consolidate(admin)).resolves.toEqual({
       ok: false,
       error: { kind: "unavailable" },
     });
@@ -278,8 +294,7 @@ describe("supplier consolidation", () => {
         markOrdered,
         service: createSupplierConsolidationService({
           store: {
-            consolidationLines: () =>
-              Promise.resolve({ lines, pendingOrders: 0 }),
+            consolidationLines: () => Promise.resolve({ lines }),
             deliveryOrders: vi.fn(),
           },
           workshopLines: { lines: read, markOrdered },
@@ -290,10 +305,10 @@ describe("supplier consolidation", () => {
     it("lists them under their supplier with the workshop as origin, apart from the monthly lines", async () => {
       const { service, read } = withWorkshops([workshopLine()]);
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
-      expect(read).toHaveBeenCalledWith("2026-11");
+      expect(read).toHaveBeenCalledWith();
       const south = result.value.suppliers.find((s) => s.supplierId === "s1");
       expect(south?.materials).toEqual([
         {
@@ -334,7 +349,7 @@ describe("supplier consolidation", () => {
     it("names the student and the project of a workshop line", async () => {
       const { service } = withWorkshops([workshopLine()], []);
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
       expect(result.value.suppliers[0]?.materials[0]?.forWhom).toEqual([
@@ -350,15 +365,11 @@ describe("supplier consolidation", () => {
     it("asks the supplier for one quantity per material, whatever the origin", async () => {
       const { service } = withWorkshops([workshopLine()]);
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
       expect(result.value.suppliers[1]?.summary).toBe(
-        [
-          "Pedido a Papelería Sur",
-          "Mes: noviembre 2026",
-          "- Arcilla Grande x5",
-        ].join("\n"),
+        ["Pedido a Papelería Sur", "- Arcilla Grande x5"].join("\n"),
       );
     });
 
@@ -376,7 +387,7 @@ describe("supplier consolidation", () => {
         [],
       );
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
       expect(result.value.suppliers).toHaveLength(1);
@@ -404,7 +415,7 @@ describe("supplier consolidation", () => {
         [],
       );
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
       expect(
@@ -418,7 +429,7 @@ describe("supplier consolidation", () => {
         [],
       );
 
-      const result = await service.consolidate(admin, "2026-11");
+      const result = await service.consolidate(admin);
 
       if (!result.ok) throw new Error("expected a consolidation");
       expect(
@@ -477,29 +488,20 @@ describe("supplier consolidation", () => {
     });
 
     it("leaves the monthly consolidation exactly as it was", async () => {
-      const without = serviceWith(example, 2).service;
+      const without = serviceWith(example).service;
       const { service } = withWorkshops([]);
 
-      const a = await without.consolidate(admin, "2026-11");
-      const b = await service.consolidate(admin, "2026-11");
+      const a = await without.consolidate(admin);
+      const b = await service.consolidate(admin);
 
       if (!a.ok || !b.ok) throw new Error("expected consolidations");
-      expect(b.value.pendingOrders).toBe(0);
-      expect({ ...b.value, pendingOrders: 2 }).toEqual(a.value);
+      expect(b.value).toEqual(a.value);
     });
 
-    it("rejects a malformed month before reading and fails closed when the read rejects", async () => {
-      const { service, read } = withWorkshops([workshopLine()]);
-      await expect(service.consolidate(admin, "noviembre")).resolves.toEqual({
-        ok: false,
-        error: { kind: "invalid" },
-      });
-      expect(read).not.toHaveBeenCalled();
-
+    it("fails closed when the read rejects", async () => {
       const failing = createSupplierConsolidationService({
         store: {
-          consolidationLines: () =>
-            Promise.resolve({ lines: example, pendingOrders: 0 }),
+          consolidationLines: () => Promise.resolve({ lines: example }),
           deliveryOrders: vi.fn(),
         },
         workshopLines: {
@@ -507,7 +509,7 @@ describe("supplier consolidation", () => {
           markOrdered: vi.fn(),
         },
       });
-      await expect(failing.consolidate(admin, "2026-11")).resolves.toEqual({
+      await expect(failing.consolidate(admin)).resolves.toEqual({
         ok: false,
         error: { kind: "unavailable" },
       });
@@ -517,11 +519,11 @@ describe("supplier consolidation", () => {
   it("fails closed from the placeholder service, still denying non-admins first", async () => {
     const placeholder = createUnavailableSupplierConsolidationService();
 
-    await expect(placeholder.consolidate(admin, "2026-11")).resolves.toEqual({
+    await expect(placeholder.consolidate(admin)).resolves.toEqual({
       ok: false,
       error: { kind: "unavailable" },
     });
-    await expect(placeholder.consolidate(null, "2026-11")).resolves.toEqual({
+    await expect(placeholder.consolidate(null)).resolves.toEqual({
       ok: false,
       error: { kind: "denied" },
     });

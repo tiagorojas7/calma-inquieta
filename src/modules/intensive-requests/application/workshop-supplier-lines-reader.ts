@@ -22,8 +22,8 @@ export interface WorkshopSupplierLineRow {
 
 /** What the supplier purchase list reads and marks about workshops. */
 export interface WorkshopSupplierLinesReader {
-  /** Lines still to order of the confirmed requests of the workshops held in `YYYY-MM`. */
-  lines(period: string): Promise<readonly WorkshopSupplierLineRow[]>;
+  /** Lines still to order of the confirmed requests, whatever month their workshop is held. */
+  lines(): Promise<readonly WorkshopSupplierLineRow[]>;
   /**
    * Marks as ordered, atomically, the lines still to order that one supplier
    * owes a workshop (the owner placed that order). Returns how many lines

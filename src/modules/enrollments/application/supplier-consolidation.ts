@@ -1,6 +1,5 @@
 import { err, ok, Money, type Result } from "~/modules/_shared";
 import { requireAdminActor, type AdminActor } from "~/modules/admin-access";
-import { monthLabel } from "../domain/whatsapp-message";
 import type {
   AdminEnrollmentStore,
   ConsolidationLine,
@@ -16,6 +15,8 @@ export interface MaterialRecipient {
   /** The turno of a monthly line, the project of a workshop line. */
   readonly detail: string | null;
   readonly quantity: number;
+  /** Present and true when the order of these units is not paid yet. */
+  readonly unpaid?: true;
 }
 
 export interface ConsolidatedMaterial {
@@ -52,10 +53,10 @@ export interface WorkshopSupplierLine {
   readonly projectName: string | null;
 }
 
-/** The workshop lines of the workshops held in a month (`YYYY-MM`). */
+/** The workshop lines still to order, whatever month their workshop is held. */
 export interface WorkshopSupplierLines {
   /** Only the lines not marked as ordered yet. */
-  lines(period: string): Promise<readonly WorkshopSupplierLine[]>;
+  lines(): Promise<readonly WorkshopSupplierLine[]>;
   /**
    * Marks the not-yet-ordered lines one supplier owes a workshop as ordered
    * and returns how many moved; 0 when there was nothing left to mark.
@@ -71,16 +72,13 @@ export interface SupplierSection {
   readonly total: Money;
   /** Plain text for the supplier: no student data and no fee prices. */
   readonly summary: string;
-  /** Paid orders of this supplier that can still be marked as requested. */
+  /** Orders of this supplier, paid or not, that can still be marked as requested. */
   readonly pendingRequestOrderIds: readonly string[];
 }
 
 export interface SupplierConsolidation {
-  readonly period: string;
   readonly suppliers: readonly SupplierSection[];
   readonly grandTotal: Money;
-  /** Orders awaiting confirmation: shown apart, never part of the totals. */
-  readonly pendingOrders: number;
 }
 
 export type ConsolidationError =
@@ -89,9 +87,9 @@ export type ConsolidationError =
   | { readonly kind: "unavailable" };
 
 export interface SupplierConsolidationUseCases {
+  /** What is still to order from each supplier, from any month. */
   consolidate(
     actor: Actor,
-    period: string,
   ): Promise<Result<SupplierConsolidation, ConsolidationError>>;
   /** Paid orders of the month with materials, from still to request to already handed, one per order. */
   deliveries(
@@ -130,9 +128,11 @@ interface NeedLine {
   readonly origin: string | null;
   /** The workshop id; null on monthly lines. */
   readonly originId: string | null;
-  /** The paid order the bulk "requested" mark applies to; null on workshop lines. */
+  /** The order the bulk "requested" mark applies to; null on workshop lines. */
   readonly requestableOrderId: string | null;
-  readonly recipient: Omit<MaterialRecipient, "quantity">;
+  /** True when the order of the units is not paid yet. */
+  readonly unpaid: boolean;
+  readonly recipient: Omit<MaterialRecipient, "quantity" | "unpaid">;
 }
 
 const monthlyNeed = (line: ConsolidationLine): NeedLine => ({
@@ -144,7 +144,8 @@ const monthlyNeed = (line: ConsolidationLine): NeedLine => ({
   unitPrice: line.unitPrice,
   origin: null,
   originId: null,
-  requestableOrderId: line.status === "paid" ? line.orderId : null,
+  requestableOrderId: line.orderId,
+  unpaid: line.status === "pending_confirmation",
   recipient: {
     student: line.studentName,
     workshop: line.workshopName,
@@ -168,6 +169,7 @@ const workshopNeed = (line: WorkshopSupplierLine): NeedLine => {
     origin: line.workshopName,
     originId: line.workshopId,
     requestableOrderId: null,
+    unpaid: false,
     recipient: {
       student: line.studentName,
       workshop: line.workshopName,
@@ -181,20 +183,23 @@ function recipientsOf(group: readonly NeedLine[]): MaterialRecipient[] {
   const byWho = new Map<string, MaterialRecipient>();
   for (const item of group) {
     const { student, workshop, detail } = item.recipient;
-    const key = `${student}\u0000${workshop}\u0000${detail ?? ""}`;
+    // Units of an unpaid order stay apart from the paid ones of the same student.
+    const key = `${student}\u0000${workshop}\u0000${detail ?? ""}\u0000${item.unpaid ? "unpaid" : ""}`;
     const seen = byWho.get(key);
     byWho.set(key, {
       student,
       workshop,
       detail,
       quantity: (seen?.quantity ?? 0) + item.quantity,
+      ...(item.unpaid ? { unpaid: true as const } : {}),
     });
   }
   return [...byWho.values()].sort(
     (a, b) =>
       byText(a.student, b.student) ||
       byText(a.workshop, b.workshop) ||
-      byText(a.detail ?? "", b.detail ?? ""),
+      byText(a.detail ?? "", b.detail ?? "") ||
+      Number(a.unpaid === true) - Number(b.unpaid === true),
   );
 }
 
@@ -235,17 +240,13 @@ function groupMaterials(
     );
 }
 
-function sectionOf(
-  period: string,
-  lines: readonly NeedLine[],
-): SupplierSection {
+function sectionOf(lines: readonly NeedLine[]): SupplierSection {
   const first = lines[0];
   if (first === undefined) throw new Error("a supplier section has lines");
   // The screen keeps each workshop apart; the supplier gets one quantity.
   const materials = groupMaterials(lines, true);
   const summary = [
     `Pedido a ${first.supplierName}`,
-    `Mes: ${monthLabel(period)}`,
     ...groupMaterials(lines, false).map(
       (item) =>
         `- ${item.materialName} ${item.variantLabel} x${String(item.quantity)}`,
@@ -312,16 +313,14 @@ export function createSupplierConsolidationService(deps: {
         return err({ kind: "unavailable" });
       }
     },
-    async consolidate(actor, period) {
+    async consolidate(actor) {
       const admin = requireAdminActor(actor);
       if (!admin.ok) return admin;
-      if (!PERIOD_KEY.test(period)) return err({ kind: "invalid" });
       let read;
       let workshop: readonly WorkshopSupplierLine[] = [];
       try {
-        read = await deps.store.consolidationLines(period);
-        if (deps.workshopLines)
-          workshop = await deps.workshopLines.lines(period);
+        read = await deps.store.consolidationLines();
+        if (deps.workshopLines) workshop = await deps.workshopLines.lines();
       } catch {
         return err({ kind: "unavailable" });
       }
@@ -335,17 +334,15 @@ export function createSupplierConsolidationService(deps: {
         bySupplier.set(key, [...(bySupplier.get(key) ?? []), item]);
       }
       const suppliers = [...bySupplier.values()]
-        .map((group) => sectionOf(period, group))
+        .map((group) => sectionOf(group))
         .sort(
           (a, b) =>
             byText(a.supplierName, b.supplierName) ||
             byText(a.supplierId, b.supplierId),
         );
       return ok({
-        period,
         suppliers,
         grandTotal: sumOf(suppliers.map((supplier) => supplier.total)),
-        pendingOrders: read.pendingOrders,
       });
     },
   };

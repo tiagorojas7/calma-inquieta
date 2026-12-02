@@ -1,0 +1,1 @@
+ALTER TABLE "enrollment_order" ADD COLUMN "materials_requested_at" timestamp with time zone;

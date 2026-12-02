@@ -173,7 +173,7 @@ const arcilla = (
 });
 
 describe("createDrizzleWorkshopSupplierLinesReader", () => {
-  it("lists the supplier lines of the confirmed requests of the workshops held that month", async () => {
+  it("lists the supplier lines of the confirmed requests", async () => {
     const { reader, request, allocate } = await setup();
     const confirmed = await request(ID_A, "confirmed");
     await allocate(confirmed, 0, arcilla());
@@ -189,7 +189,7 @@ describe("createDrizzleWorkshopSupplierLinesReader", () => {
       materialName: "Esmalte",
     });
 
-    const lines = await reader.lines("2026-11");
+    const lines = await reader.lines();
 
     expect(
       [...lines].sort((a, b) => a.materialName.localeCompare(b.materialName)),
@@ -241,14 +241,29 @@ describe("createDrizzleWorkshopSupplierLinesReader", () => {
     });
     await allocate(confirmed, 0, arcilla());
 
-    const lines = await reader.lines("2026-11");
+    const lines = await reader.lines();
 
     expect(lines.map((line) => [line.studentName, line.projectName])).toEqual([
       ["Carla Torres", "Taza de torno"],
     ]);
   });
 
-  it("leaves out stock lines, cancelled requests and other months", async () => {
+  it("lists the lines of workshops held in any month, in the order of their dates", async () => {
+    const { reader, request, allocate } = await setup();
+    const december = await request(ID_B, "confirmed");
+    await allocate(december, 0, arcilla({ quantity: 4 }));
+    const november = await request(ID_A, "confirmed");
+    await allocate(november, 0, arcilla({ quantity: 2 }));
+
+    const lines = await reader.lines();
+
+    expect(lines.map((line) => [line.workshopId, line.quantity])).toEqual([
+      [ID_A, 2],
+      [ID_B, 4],
+    ]);
+  });
+
+  it("leaves out stock lines and cancelled requests", async () => {
     const { reader, request, allocate } = await setup();
     const fromStock = await request(ID_A, "confirmed");
     await allocate(fromStock, 0, arcilla({ source: "stock" }));
@@ -257,9 +272,7 @@ describe("createDrizzleWorkshopSupplierLinesReader", () => {
     const december = await request(ID_B, "confirmed");
     await allocate(december, 0, arcilla({ quantity: 4 }));
 
-    expect(await reader.lines("2026-11")).toEqual([]);
-    expect(await reader.lines("2026-10")).toEqual([]);
-    expect(await reader.lines("2026-12")).toEqual([
+    expect(await reader.lines()).toEqual([
       {
         workshopId: ID_B,
         workshopName: "Pintura sobre cerámica",
@@ -284,7 +297,7 @@ describe("createDrizzleWorkshopSupplierLinesReader", () => {
     });
     await allocate(confirmed, 1, arcilla({ quantity: 5 }));
 
-    const lines = await reader.lines("2026-11");
+    const lines = await reader.lines();
 
     expect(lines.map((line) => line.quantity)).toEqual([5]);
   });
@@ -319,11 +332,15 @@ describe("markOrdered", () => {
     expect(at("01/0")).toMatch(/^\d{4}-\d{2}-\d{2} /);
     // What is left to buy: the other supplier of this workshop, and the other workshop.
     expect(
-      (await reader.lines("2026-11")).map((line) => line.supplierName),
-    ).toEqual(["Esmaltes Norte"]);
-    expect(
-      (await reader.lines("2026-12")).map((line) => line.quantity),
-    ).toEqual([2]);
+      (await reader.lines()).map((line) => [
+        line.workshopId,
+        line.supplierName,
+        line.quantity,
+      ]),
+    ).toEqual([
+      [ID_A, "Esmaltes Norte", 2],
+      [ID_B, "Cerámica Sur", 2],
+    ]);
   });
 
   it("changes nothing when pressed again, and lists requests confirmed afterwards as not ordered yet", async () => {
@@ -335,14 +352,12 @@ describe("markOrdered", () => {
 
     expect(await reader.markOrdered(ID_A, SUPPLIER_SUR)).toBe(0);
     expect(await marks()).toEqual(before);
-    expect(await reader.lines("2026-11")).toEqual([]);
+    expect(await reader.lines()).toEqual([]);
 
     const later = await request(ID_A, "confirmed");
     await allocate(later, 0, arcilla({ quantity: 4 }));
-    expect(
-      (await reader.lines("2026-11")).map((line) => line.quantity),
-    ).toEqual([4]);
+    expect((await reader.lines()).map((line) => line.quantity)).toEqual([4]);
     expect(await reader.markOrdered(ID_A, SUPPLIER_SUR)).toBe(1);
-    expect(await reader.lines("2026-11")).toEqual([]);
+    expect(await reader.lines()).toEqual([]);
   });
 });

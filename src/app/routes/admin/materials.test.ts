@@ -42,10 +42,8 @@ const draft = (
 });
 
 const emptyConsolidation = {
-  period: "2026-11",
   suppliers: [],
   grandTotal: Money.zero(),
-  pendingOrders: 0,
 };
 
 async function seeded() {
@@ -95,8 +93,7 @@ function services(
     consolidation: withOverrides(
       createUnavailableSupplierConsolidationService(),
       {
-        consolidate: (_actor, period) =>
-          Promise.resolve(ok({ ...emptyConsolidation, period })),
+        consolidate: () => Promise.resolve(ok(emptyConsolidation)),
         deliveries: () => Promise.resolve(ok([])),
         ...extra.consolidation,
       },
@@ -286,30 +283,36 @@ describe("materials screen loader: En el estudio and Catálogo", () => {
 });
 
 describe("materials screen loader: Para pedir and Para entregar", () => {
-  it("brings the chosen month's suppliers and deliveries, and the current month by default", async () => {
+  it("brings what is still to order from any month, and the deliveries of the chosen month, the current month by default", async () => {
     const env = await seeded();
     const consolidate = vi.fn(() => Promise.resolve(ok(emptyConsolidation)));
+    const deliveries = vi.fn(() => Promise.resolve(ok([])));
     const result = await loader({
       request: getRequest("/admin/materiales?mes=2026-10"),
       params: {},
-      context: adminContext(services(env, { consolidation: { consolidate } })),
+      context: adminContext(
+        services(env, { consolidation: { consolidate, deliveries } }),
+      ),
     } as never);
-    expect(consolidate).toHaveBeenCalledWith(expect.anything(), "2026-10");
+    expect(consolidate).toHaveBeenCalledWith(expect.anything());
+    expect(deliveries).toHaveBeenCalledWith(expect.anything(), "2026-10");
     await loader({
       request: getRequest("/admin/materiales"),
       params: {},
-      context: adminContext(services(env, { consolidation: { consolidate } })),
+      context: adminContext(
+        services(env, { consolidation: { consolidate, deliveries } }),
+      ),
     } as never);
-    expect(consolidate).toHaveBeenLastCalledWith(
+    expect(consolidate).toHaveBeenLastCalledWith(expect.anything());
+    expect(deliveries).toHaveBeenLastCalledWith(
       expect.anything(),
       expect.stringMatching(/^\d{4}-\d{2}$/),
     );
     expect(result).toMatchObject({
-      period: "2026-11",
+      period: "2026-10",
       suppliers: [],
       toDeliver: [],
       delivered: [],
-      pendingOrders: 0,
     });
   });
 });

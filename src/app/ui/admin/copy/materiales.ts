@@ -85,8 +85,8 @@ export const materialesCopy = {
     forWhom: (item: string) => `Para quién: ${item}`,
     units: (count: number) =>
       count === 1 ? "1 unidad" : `${String(count)} unidades`,
-    unconfirmed: (count: number) =>
-      count === 1 ? "1 sin confirmar" : `${String(count)} sin confirmar`,
+    /** Next to a student whose order is not paid yet but is listed to order. */
+    unpaid: "Sin cobrar",
     copy: "Copiar pedido",
     copied: "Pedido copiado.",
     done: "Ya lo pedí",

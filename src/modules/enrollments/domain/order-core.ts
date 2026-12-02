@@ -61,6 +61,55 @@ export function transition(
   return allowed ? ok(to) : err({ kind: "illegal-transition", from, to });
 }
 
+/** The audit note of the mark an unpaid order gets when its materials are ordered. */
+export const REQUESTED_BEFORE_PAYMENT_NOTE =
+  "Materiales pedidos antes del cobro";
+
+/**
+ * Marking a payment-pending order as ordered from the supplier. The status keeps
+ * meaning the payment state; the mark is stored apart. Only an unmarked pending
+ * order with supplier lines can be marked: a stock-only order has nothing to
+ * ask for, and a marked one is never offered again. Every other status takes
+ * the regular transitions.
+ */
+export function unpaidRequestOutcome(
+  status: OrderStatus,
+  context: TransitionLines & { readonly alreadyMarked: boolean },
+): Result<undefined, IllegalTransition> {
+  const markable =
+    status === "pending_confirmation" &&
+    !context.alreadyMarked &&
+    context.hasMaterialLines &&
+    context.hasSupplierLines !== false;
+  return markable
+    ? ok(undefined)
+    : err({
+        kind: "illegal-transition",
+        from: status,
+        to: "materials_requested",
+      });
+}
+
+/** True once the owner asked the supplier for the materials of an order in this status. */
+export function materialsAlreadyRequested(status: OrderStatus): boolean {
+  return status === "materials_requested" || status === "materials_received";
+}
+
+/**
+ * Where paying an order leaves it: `materials_requested` when the owner
+ * ordered its materials before it was paid, so they are never ordered twice;
+ * `paid` otherwise, and also when the payment turned a stock line into a
+ * supplier line (the stock ran out), because that line was never ordered.
+ */
+export function statusAfterPayment(input: {
+  readonly markedRequested: boolean;
+  readonly stockRanOut: boolean;
+}): "paid" | "materials_requested" {
+  return input.markedRequested && !input.stockRanOut
+    ? "materials_requested"
+    : "paid";
+}
+
 // Line source ---------------------------------------------------------------
 
 export const LINE_SOURCES = ["stock", "supplier"] as const;

@@ -228,6 +228,54 @@ describe("insights panel", () => {
     });
   });
 
+  it("asks to order the supplier lines of unpaid orders too, but not the ones already ordered", async () => {
+    const { orders, service } = fixture();
+    orders.materialRows = [
+      material({
+        supplierId: "s1",
+        supplierName: "Arcilla SA",
+        orders: 1,
+        units: 2,
+      }),
+      material({
+        status: "pending_confirmation",
+        supplierId: "s2",
+        supplierName: "Hierros Elena",
+        orders: 2,
+        units: 5,
+        supplierOrders: 1,
+        supplierUnits: 3,
+      }),
+      // An unpaid order already ordered carries no supplier units to ask for.
+      material({
+        status: "pending_confirmation",
+        supplierId: "s3",
+        supplierName: "Telas Sur",
+        orders: 1,
+        units: 4,
+        supplierOrders: 0,
+        supplierUnits: 0,
+      }),
+      material({
+        status: "materials_requested",
+        supplierId: "s4",
+        supplierName: "Pinceles SRL",
+        orders: 7,
+        units: 70,
+      }),
+    ];
+
+    const result = await service.panel(actor);
+
+    expect(result).toMatchObject({
+      value: {
+        materialsToOrder: { orders: 2, units: 5 },
+        alerts: { materialsNotRequested: { orders: 2, units: 5 } },
+        today: { suppliersToOrder: ["Arcilla SA", "Hierros Elena"] },
+      },
+    });
+  });
+
   it("alerts the published workshops without an open period next month", async () => {
     const { workshops, service } = fixture();
     workshops.published = [

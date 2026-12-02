@@ -28,7 +28,6 @@ function pesos(value: number): Money {
 }
 
 const consolidation: SupplierConsolidation = {
-  period: "2026-11",
   suppliers: [
     {
       supplierId: "s1",
@@ -56,13 +55,11 @@ const consolidation: SupplierConsolidation = {
         },
       ],
       total: pesos(3_000),
-      summary:
-        "Pedido a Papelería Sur\nMes: noviembre 2026\n- Arcilla Grande x3",
+      summary: "Pedido a Papelería Sur\n- Arcilla Grande x3",
       pendingRequestOrderIds: ["o1", "o2"],
     },
   ],
   grandTotal: pesos(3_000),
-  pendingOrders: 2,
 };
 
 type Consolidate = SupplierConsolidationUseCases["consolidate"];
@@ -169,18 +166,17 @@ function submit(
 }
 
 describe("admin supplier consolidation loader", () => {
-  it("projects suppliers, totals and the pending count for the month", async () => {
+  it("projects what is still to order from any month, with the totals, and the chosen month for the deliveries", async () => {
     const consolidate = vi
       .fn<Consolidate>()
       .mockResolvedValue(ok(consolidation));
     const result = await load(consolidate);
 
-    expect(consolidate).toHaveBeenCalledWith(expect.anything(), "2026-11");
+    expect(consolidate).toHaveBeenCalledWith(expect.anything());
     expect(result).toMatchObject({
       period: "2026-11",
       periodLabel: "noviembre 2026",
       grandTotal: "$ 3.000",
-      pendingOrders: 2,
       suppliers: [
         {
           supplierId: "s1",
@@ -202,6 +198,53 @@ describe("admin supplier consolidation loader", () => {
     expect(result.suppliers[0]?.materials[0]?.forWhom).toEqual([
       { student: "Ana Pérez", place: "Cerámica · Lunes 18:00", quantity: 2 },
       { student: "Bea Gómez", place: "Cerámica", quantity: 1 },
+    ]);
+  });
+
+  it("flags the units of an order that is not paid yet, and only those", async () => {
+    const result = await load(
+      vi.fn<Consolidate>().mockResolvedValue(
+        ok({
+          ...consolidation,
+          suppliers: [
+            {
+              supplierId: "s1",
+              supplierName: "Papelería Sur",
+              materials: [
+                {
+                  materialName: "Arcilla",
+                  variantLabel: "Grande",
+                  quantity: 3,
+                  total: pesos(3_000),
+                  forWhom: [
+                    {
+                      student: "Ana Pérez",
+                      workshop: "Cerámica",
+                      detail: "Lunes 18:00",
+                      quantity: 2,
+                    },
+                    {
+                      student: "Bea Gómez",
+                      workshop: "Cerámica",
+                      detail: null,
+                      quantity: 1,
+                      unpaid: true,
+                    },
+                  ],
+                },
+              ],
+              total: pesos(3_000),
+              summary: "Pedido a Papelería Sur",
+              pendingRequestOrderIds: ["o1", "o2"],
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(result.suppliers[0]?.materials[0]?.forWhom).toStrictEqual([
+      { student: "Ana Pérez", place: "Cerámica · Lunes 18:00", quantity: 2 },
+      { student: "Bea Gómez", place: "Cerámica", quantity: 1, unpaid: true },
     ]);
   });
 
@@ -321,13 +364,19 @@ describe("admin supplier consolidation loader", () => {
     });
   });
 
-  it("defaults to the current Córdoba month when none is given", async () => {
+  it("defaults the deliveries to the current Córdoba month when none is given", async () => {
     const consolidate = vi
       .fn<Consolidate>()
       .mockResolvedValue(ok({ ...consolidation, suppliers: [] }));
-    await load(consolidate, "/admin/inscripciones/materiales");
+    const deliveries = vi.fn<Deliveries>().mockResolvedValue(ok([]));
+    await load(
+      consolidate,
+      "/admin/inscripciones/materiales",
+      true,
+      deliveries,
+    );
 
-    expect(consolidate).toHaveBeenCalledWith(
+    expect(deliveries).toHaveBeenCalledWith(
       expect.anything(),
       expect.stringMatching(/^\d{4}-\d{2}$/),
     );

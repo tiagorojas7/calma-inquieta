@@ -304,6 +304,42 @@ describe("createDrizzleEnrollmentInsightsReader", () => {
     });
   });
 
+  it("leaves the supplier lines of an unpaid order already ordered out of what is left to ask for, and still counts them in the totals", async () => {
+    const { add, reader } = await fixture();
+    await add({ materials: 4_000_00, status: "pending_confirmation" });
+    await add({
+      materials: 4_000_00,
+      status: "pending_confirmation",
+      materialsRequestedAt: new Date("2026-10-02T12:00:00Z"),
+    });
+    await add({
+      materials: 4_000_00,
+      status: "materials_requested",
+      materialsRequestedAt: new Date("2026-10-02T12:00:00Z"),
+    });
+
+    const rows = await reader.materials({ period: "2026-11" });
+
+    expect(rows).toHaveLength(2);
+    expect(
+      rows.find((row) => row.status === "pending_confirmation"),
+    ).toMatchObject({
+      orders: 2,
+      units: 4,
+      supplierOrders: 1,
+      supplierUnits: 2,
+    });
+    // Statistics keep counting every line: only the ordering columns differ.
+    expect(
+      rows.find((row) => row.status === "materials_requested"),
+    ).toMatchObject({
+      orders: 1,
+      units: 2,
+      supplierOrders: 1,
+      supplierUnits: 2,
+    });
+  });
+
   it("values the materials at each line's own cost, and at its price where none was loaded", async () => {
     const { add, reader } = await fixture();
     await add({ materials: 4_000_00, unitCost: 1_500_00 });

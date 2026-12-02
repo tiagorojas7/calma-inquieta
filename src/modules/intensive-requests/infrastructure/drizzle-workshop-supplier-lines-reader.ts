@@ -22,8 +22,9 @@ interface LineRow extends Record<string, unknown> {
 
 /**
  * The supplier lines of confirmed requests that are not marked as ordered yet,
- * by the month their workshop is held. A cancelled request is left out, so its
- * lines leave the purchase list; marking them as ordered takes them out too.
+ * whatever month their workshop is held, oldest workshop first. A cancelled
+ * request is left out, so its lines leave the purchase list; marking them as
+ * ordered takes them out too.
  * The workshop table belongs to another module, so its schema is not imported:
  * only its name and event date, and the chosen project's name, are read with
  * raw SQL.
@@ -32,7 +33,7 @@ export function createDrizzleWorkshopSupplierLinesReader(
   openSession: DbSessionFactory,
 ): WorkshopSupplierLinesReader {
   return {
-    async lines(period) {
+    async lines() {
       const session = await openSession();
       try {
         const { rows } = await session.db.execute<LineRow>(
@@ -55,7 +56,6 @@ export function createDrizzleWorkshopSupplierLinesReader(
               WHERE ${request.status} = 'confirmed'
                 AND ${line.source} = 'supplier'
                 AND ${line.requestedAt} IS NULL
-                AND to_char(workshop.event_date, 'YYYY-MM') = ${period}
               ORDER BY workshop.event_date, ${line.requestId}, ${line.position}`,
         );
         return rows.map((row) => ({

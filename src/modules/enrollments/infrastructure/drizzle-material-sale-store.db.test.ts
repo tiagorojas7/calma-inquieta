@@ -620,7 +620,7 @@ describe("DrizzleAdminEnrollmentStore material sales", () => {
     await pay(harness, supplierSale, pesos(8_000));
     await pay(harness, stockSale, pesos(4_000));
 
-    const consolidation = await harness.store.consolidationLines("2026-11");
+    const consolidation = await harness.store.consolidationLines();
     expect(consolidation.lines).toMatchObject([
       { orderId: supplierSale, quantity: 2, status: "paid" },
     ]);
@@ -867,9 +867,9 @@ describe("DrizzleAdminEnrollmentStore stock taken once per line", () => {
       [ids.clay, "stock"],
     ]);
     await expect(harness.stock.onHand(ids.clay)).resolves.toBe(0);
-    await expect(
-      harness.store.consolidationLines("2026-11"),
-    ).resolves.toMatchObject({ lines: [] });
+    await expect(harness.store.consolidationLines()).resolves.toMatchObject({
+      lines: [],
+    });
   });
 
   it("returns the units exactly once when a paid record is corrected up, paid again and cancelled", async () => {

@@ -53,7 +53,7 @@ describe("createRequestServices", () => {
       ok: true,
       value: {
         status: "ok",
-        latestMigration: "0019_project_description",
+        latestMigration: "0020_materials_requested_before_payment",
         buildCommit: "abc",
       },
     });

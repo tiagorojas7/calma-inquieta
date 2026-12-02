@@ -42,9 +42,13 @@ import {
   confirmOutcome,
   cancelOutcome,
   fulfillmentOf,
+  materialsAlreadyRequested,
+  REQUESTED_BEFORE_PAYMENT_NOTE,
   cordobaDateOf,
   cordobaDayStart,
+  statusAfterPayment,
   transition,
+  unpaidRequestOutcome,
   type IllegalTransition,
   type OrderStatus,
   type TurnoFull,
@@ -68,6 +72,8 @@ export interface OrderCorrectionChange {
   readonly status: OrderStatus;
   /** `clear` drops the payment (back to pending); `repay` keeps it at the new total. */
   readonly payment: "keep" | "clear" | "repay";
+  /** Set when the order goes back to pending after its supplier lines were ordered. */
+  readonly markRequestedAt?: Date;
   readonly audit?: AuditEntry;
   readonly correction: OrderCorrection;
 }
@@ -98,6 +104,24 @@ export interface StockedOrders {
   /** Puts back the units of every line that took them, and clears their mark. */
   returnStockLines(orderId: string, stamp: OrderStockStamp): Promise<void>;
 }
+
+/**
+ * The mark an unpaid order carries once the owner ordered its supplier lines,
+ * as the Drizzle row's `materials_requested_at`. Test-only, like the others.
+ */
+export interface RequestMarkedOrders {
+  /** Records the mark and its audit row; the status does not change. */
+  markRequested(orderId: string, entry: AuditEntry): boolean;
+  /** Drops the mark, when paying turned a stock line into a supplier line. */
+  clearRequestMark(orderId: string): void;
+}
+
+const isRequestMarkable = (
+  orders: OrderRepository,
+): orders is OrderRepository & RequestMarkedOrders =>
+  "markRequested" in orders &&
+  typeof orders.markRequested === "function" &&
+  "clearRequestMark" in orders;
 
 /** The read state of the orders, which the fake store needs to mark one seen. */
 export interface SeenOrders {
@@ -156,7 +180,7 @@ const cordobaDate = (instant: Date): string => {
 
 /** In-memory order aggregate driven by the same transition table as production. */
 export class InMemoryOrderRepository
-  implements OrderRepository, CorrectableOrders, SeenOrders
+  implements OrderRepository, CorrectableOrders, SeenOrders, RequestMarkedOrders
 {
   private readonly rows: Row[] = [];
   /** Durable profiles keyed like production: unique email and unique phone. */
@@ -354,6 +378,22 @@ export class InMemoryOrderRepository
     this.seen.set(orderId, { by, at });
     return true;
   }
+  markRequested(orderId: string, entry: AuditEntry): boolean {
+    const row = this.rows.find(({ order }) => order.id === orderId);
+    if (!row) return false;
+    row.order = { ...row.order, materialsRequestedAt: entry.at };
+    row.audit.push(entry);
+    return true;
+  }
+  clearRequestMark(orderId: string): void {
+    const row = this.rows.find(({ order }) => order.id === orderId);
+    if (!row) return;
+    row.order = Object.fromEntries(
+      Object.entries(row.order).filter(
+        ([key]) => key !== "materialsRequestedAt",
+      ),
+    ) as unknown as StoredOrder;
+  }
   /** The read mark of an order, for assertions: null while unread. */
   seenMark(orderId: string): { readonly by: string; readonly at: Date } | null {
     return this.seen.get(orderId) ?? null;
@@ -386,6 +426,9 @@ export class InMemoryOrderRepository
       total: change.total,
       status: change.status,
       ...(change.payment === "repay" ? { paidAmount: change.total } : {}),
+      ...(change.markRequestedAt === undefined
+        ? {}
+        : { materialsRequestedAt: change.markRequestedAt }),
     };
     if (change.audit) row.audit.push(change.audit);
     row.corrections.push(change.correction);
@@ -567,6 +610,7 @@ export class InMemoryAdminEnrollmentStore implements AdminEnrollmentStore {
                   by: input.actor.email,
                   at: input.now,
                 });
+              await this.settleRequestedMark(order, input);
               return ok({ kind: "confirmed" });
             } catch {
               await this.seats.release(order.periodId, order.turnoId);
@@ -578,6 +622,33 @@ export class InMemoryAdminEnrollmentStore implements AdminEnrollmentStore {
         return unavailable();
       }
     });
+  }
+  /**
+   * An order the owner ordered before it was paid ends as requested, unless
+   * paying turned a stock line into a supplier line: then it stays paid with
+   * the mark cleared, so that line is asked for.
+   */
+  private async settleRequestedMark(
+    before: StoredOrder,
+    input: Parameters<AdminEnrollmentStore["confirm"]>[0],
+  ): Promise<void> {
+    if (before.materialsRequestedAt === undefined) return;
+    if (!isRequestMarkable(this.orders)) return;
+    const after = await this.orders.findForAdmin(before.id);
+    const suppliers = (order: StoredOrder) =>
+      order.lines.filter((line) => line.source !== "stock").length;
+    const stockRanOut = after !== null && suppliers(after) > suppliers(before);
+    const status = statusAfterPayment({
+      markedRequested: true,
+      stockRanOut,
+    });
+    if (stockRanOut) this.orders.clearRequestMark(before.id);
+    if (status === "materials_requested")
+      await this.orders.transitionOrder(before.id, status, {
+        actor: input.actor.email,
+        // One millisecond after the payment row, so their order is stable.
+        at: new Date(input.now.getTime() + 1),
+      });
   }
   async cancel(
     input: Parameters<AdminEnrollmentStore["cancel"]>[0],
@@ -773,6 +844,12 @@ export class InMemoryAdminEnrollmentStore implements AdminEnrollmentStore {
           fee: input.fee,
           total: decided.total,
           status: decided.status,
+          // Supplier lines already ordered stay ordered while the order waits for its new payment.
+          ...(decided.outcome === "returned-to-pending" &&
+          materialsAlreadyRequested(order.status) &&
+          fulfillmentOf(order.lines).hasSupplierLines
+            ? { markRequestedAt: input.now }
+            : {}),
           payment:
             decided.outcome === "returned-to-pending"
               ? ("clear" as const)
@@ -872,6 +949,25 @@ export class InMemoryAdminEnrollmentStore implements AdminEnrollmentStore {
         const order = await this.orders.findForAdmin(input.orderId);
         if (!order)
           return err<AdminEnrollmentStoreError>({ kind: "not-found" });
+        if (
+          input.to === "materials_requested" &&
+          order.status === "pending_confirmation"
+        ) {
+          const marked = unpaidRequestOutcome(order.status, {
+            ...fulfillmentOf(order.lines),
+            alreadyMarked: order.materialsRequestedAt !== undefined,
+          });
+          if (!marked.ok) return marked;
+          if (!isRequestMarkable(this.orders)) return unavailable();
+          this.orders.markRequested(order.id, {
+            at: input.now,
+            actor: input.actor.email,
+            from: order.status,
+            to: order.status,
+            note: REQUESTED_BEFORE_PAYMENT_NOTE,
+          });
+          return ok<undefined>(undefined);
+        }
         const moved = await this.orders.transitionOrder(order.id, input.to, {
           actor: input.actor.email,
           at: input.now,
@@ -906,41 +1002,32 @@ export class InMemoryAdminEnrollmentStore implements AdminEnrollmentStore {
       pageSize: 50 as const,
     };
   }
-  async consolidationLines(period: string) {
+  async consolidationLines() {
     const lines: ConsolidationLine[] = [];
-    for (const status of ["paid", "materials_requested"] as const) {
+    for (const status of ["paid", "pending_confirmation"] as const) {
       for (let page = 1; ; page += 1) {
-        const rows = await this.orders.listForAdmin({ status, period, page });
+        const rows = await this.orders.listForAdmin({ status, page });
         for (const order of rows)
-          for (const line of order.lines)
-            if (line.source !== "stock")
-              lines.push({
-                orderId: order.id,
-                status,
-                supplierId: line.supplierId,
-                supplierName: line.supplierName,
-                materialName: line.materialName,
-                variantLabel: line.variantLabel,
-                quantity: line.quantity,
-                unitPrice: line.unitPrice,
-                studentName: order.student.fullName,
-                workshopName: order.workshopName,
-                turnoLabel: order.turnoLabel,
-              });
+          if (order.materialsRequestedAt === undefined)
+            for (const line of order.lines)
+              if (line.source !== "stock")
+                lines.push({
+                  orderId: order.id,
+                  status,
+                  supplierId: line.supplierId,
+                  supplierName: line.supplierName,
+                  materialName: line.materialName,
+                  variantLabel: line.variantLabel,
+                  quantity: line.quantity,
+                  unitPrice: line.unitPrice,
+                  studentName: order.student.fullName,
+                  workshopName: order.workshopName,
+                  turnoLabel: order.turnoLabel,
+                });
         if (rows.length < 50) break;
       }
     }
-    let pendingOrders = 0;
-    for (let page = 1; ; page += 1) {
-      const rows = await this.orders.listForAdmin({
-        status: "pending_confirmation",
-        period,
-        page,
-      });
-      pendingOrders += rows.length;
-      if (rows.length < 50) break;
-    }
-    return { lines, pendingOrders };
+    return { lines };
   }
   async deliveryOrders(period: string): Promise<readonly DeliveryOrder[]> {
     const found: DeliveryOrder[] = [];

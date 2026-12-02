@@ -69,36 +69,55 @@ const columns = [
   {
     key: "number",
     header: cols.number,
+    nowrap: true,
     cell: (row: EnrollmentRow) => (
-      <a href={`/admin/inscripciones/${row.id}`} className={linkClasses}>
-        {row.number}
-      </a>
+      <>
+        <a href={`/admin/inscripciones/${row.id}`} className={linkClasses}>
+          {row.number}
+        </a>
+        <span className="block text-sm tabular-nums">{row.requestedOn}</span>
+      </>
     ),
   },
   {
     key: "student",
     header: cols.student,
-    cell: (row: EnrollmentRow) => row.studentName,
+    cell: (row: EnrollmentRow) => (
+      <span className="font-semibold text-ink-900">{row.studentName}</span>
+    ),
   },
   {
     key: "workshop",
     header: cols.workshop,
     cell: (row: EnrollmentRow) => row.workshopName,
   },
-  { key: "month", header: cols.month, cell: (row: EnrollmentRow) => row.month },
-  { key: "turno", header: cols.turno, cell: (row: EnrollmentRow) => row.turno },
+  {
+    key: "monthTurno",
+    header: cols.monthTurno,
+    nowrap: true,
+    cell: (row: EnrollmentRow) => (
+      <>
+        <span className="block text-ink-900">{row.month}</span>
+        <span className="block text-sm">{row.turno}</span>
+      </>
+    ),
+  },
   {
     key: "status",
     header: cols.status,
+    nowrap: true,
     cell: (row: EnrollmentRow) => (
       <OrderStatusBadge status={row.status} label={row.statusLabel} />
     ),
   },
-  { key: "total", header: cols.total, cell: (row: EnrollmentRow) => row.total },
   {
-    key: "requestedOn",
-    header: cols.requestedOn,
-    cell: (row: EnrollmentRow) => row.requestedOn,
+    key: "total",
+    header: cols.total,
+    align: "right",
+    nowrap: true,
+    cell: (row: EnrollmentRow) => (
+      <span className="font-semibold text-ink-900">{row.total}</span>
+    ),
   },
 ] as const;
 

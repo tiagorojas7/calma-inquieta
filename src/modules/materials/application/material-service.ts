@@ -559,9 +559,16 @@ export function createMaterialsService(
         at: clock.now(),
       });
       if (outcome.kind === "missing") return err(notFound);
-      return outcome.kind === "adjusted"
-        ? ok({ onHand: outcome.onHand })
-        : err({ kind: "insufficient-stock", onHand: outcome.onHand });
+      if (outcome.kind === "insufficient")
+        return err({ kind: "insufficient-stock", onHand: outcome.onHand });
+      // Units that arrive are in the studio; only the owner unmarks it.
+      if (valid.value.delta > 0 && material.keptInStudio !== true)
+        await repository.setKeptInStudio(
+          materialId,
+          true,
+          stamp(authorized.value),
+        );
+      return ok({ onHand: outcome.onHand });
     },
 
     async categorySuggestions(actor) {

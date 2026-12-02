@@ -310,6 +310,8 @@ export interface MaterialsService {
    * Adds (positive delta) or removes (negative) whole units of one variant
    * with a required reason, auditing who and when. A removal that would leave
    * fewer than 0 units is refused as `insufficient-stock` and changes nothing.
+   * Adding units to a material not kept in the studio marks it as kept; nothing
+   * unmarks it but `setKeptInStudio`.
    */
   adjustStock(
     a: AdminActor,

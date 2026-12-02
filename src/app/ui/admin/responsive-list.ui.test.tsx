@@ -36,16 +36,17 @@ function renderList(rows: readonly Row[]) {
 }
 
 describe("ResponsiveList", () => {
-  it("renders cards below lg and a table from lg, each visible only at its breakpoint", () => {
+  it("renders cards below xl and a table from xl, each visible only at its breakpoint", () => {
     renderList([{ id: "a1", name: "Ana" }]);
 
     const list = screen.getByRole("list", { name: "Filas" });
     const table = screen.getByRole("table", { name: "Filas" });
-    expect(list.closest(".lg\\:hidden")).not.toBeNull();
+    // Next to the side menu a table only fits from xl; below it, cards.
+    expect(list.closest(".xl\\:hidden")).not.toBeNull();
     expect(list.closest(".hidden")).toBeNull();
-    const tableWrapper = table.closest(".hidden.lg\\:block");
+    const tableWrapper = table.closest(".hidden.xl\\:block");
     expect(tableWrapper).not.toBeNull();
-    expect(tableWrapper?.classList.contains("lg:hidden")).toBe(false);
+    expect(tableWrapper?.classList.contains("xl:hidden")).toBe(false);
   });
 
   it("gives the table column headers with scope and a link in the first column", () => {

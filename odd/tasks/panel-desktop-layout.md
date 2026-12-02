@@ -1,0 +1,53 @@
+# Panel desktop layout and two owner fixes
+
+Objective: every admin screen reads evenly on desktop (no stretched cards, no broken tables), plus two owner-reported fixes (stock marks the studio flag; Hoy asks to order only what the stock did not cover).
+Branch: `feat/panel-desktop-layout` (from `main` at `8526b2e`). Delivery: ask-on-risk. Runner: `pnpm test` (Vitest); db tests with `TEST_DATABASE_URL` pointing at the local Docker Postgres because the embedded server does not start on this Windows machine.
+
+## Specs
+
+S1. Stock marks the studio flag. Owner (L1): "cuando se llena el stock en un material que no esta en el estudio, no se pone como que esta en el local". Chosen rule (L2): "Marcarlo solo al sumar (Recomendado)": adding units to a material not kept in the studio marks "Lo tenemos en el estudio"; reaching 0 keeps the mark ("Se acabó"); only the owner unmarks it by hand.
+
+S2. Hoy asks to order only what the supplier must provide. Owner (L5): "en el inicio dice comp pendiente, pedir materiales a hierro santa elena, y no tengo que pedir materiales, a que se debe sta notifacion arreglalo". Paid lines taken from the studio's stock (`order_line.source = 'stock'`) are not supplier orders: they leave "Pedir materiales a …", `materialsToOrder` and `alerts.materialsNotRequested`. Statistics keep counting every line.
+
+S3. Every admin section is even and easy to read on desktop. Owner (L3): "necesito que vayas seccion pro seccion en crhome, para que veas, ya que estam uy desproporcionado las seccionea con las cards y demas, por ejemplo en isncripciones esta todo desproporcionado, y no tiene que ser asi, tiene que estar todo parejo, con facil visualizacion y compresion de los contenidos". Owner (L4): "pero revisa detallademtne cada seccion, para que no haya cards ni planillas desestructuradas y sin orden visual, ya que actualmente en desktop esta muy desproporcionado". Acceptance, per screen at 1366 px desktop:
+
+- tables never break an identifier, an amount or a date across lines; a row reads on one or two lines;
+- cards in one grid share their height and keep their actions on one baseline at the bottom;
+- a card is as wide as its content needs, or its content fills it; no lone narrow column inside a full-width sheet;
+- repeated information is said once per card;
+- controls of one row (search, filters, buttons) align on one line and share widths across the page;
+- existing identity stays: warm page, section colours, flat surfaces, no gradients, no new kicker text.
+
+S4. "Para pedir" lists everything still to order, from any month, as soon as a sale is created. Owner (L9): "acabo de agregar una venta de materiales que no esta en stock, si no que se pide, y no se esta voendo en a pedir en la seccion materiales". Chosen rule (L10): "Mostrar todo, avisar cobro (Recomendado)": supplier lines of not-cancelled orders that were not ordered yet show in "Para pedir" whatever their month; an unpaid one carries "Sin cobrar". Hoy's "Pedir materiales a …" follows the same rule.
+
+S5. "Ya lo pedí" also marks an unpaid sale. Chosen rule (L11): "Marcarla pedida igual (Recomendado)": marking a supplier as ordered records the unpaid orders as ordered too; the payment stays pending apart (Hoy, the file and the payment lists keep asking for it); paying an order already ordered leaves it as requested, so it is never ordered twice. Stored as a nullable `enrollment_order.materials_requested_at` (additive migration); the order status keeps meaning the payment state until it is paid.
+
+## Tasks
+
+| ID  | Specs | Route  | Status                                                                                                                                                                      | Commit  |
+| --- | ----- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| T1  | S1    | inline | done: RED `material-service.test.ts` "marks a material kept in the studio when units are added…" failed on `keptInStudio: false`; GREEN                                     | c875728 |
+| T2  | S2    | inline | done: RED `insights-service.test.ts` "asks to order only the lines the studio's stock did not cover"; GREEN; db test 16/16 on Docker Postgres; Hoy no longer shows the card | f1a29d0 |
+| T3  | S3    | inline | done: Inscripciones table 6 columns, nowrap codes/amounts/dates, tables from xl; RED/GREEN UI tests; Chrome checked                                                         | 6d11206 |
+| T4  | S3    | inline | done: `AdminActionCard` `h-full` + bottom actions; Clases "Sin mes abierto" once, Editar beside the button; RED/GREEN; Chrome checked                                       | 9a00d1e |
+| T5  | S3    | inline | done: single record split details/actions; "Inscribir en otro mes" in the header; RED/GREEN; Chrome checked                                                                 | 9a00d1e |
+| T9  | S4,S5 | inline | open: high risk (item 1: additive migration and order lifecycle); own commit; independent verifier                                                                          | open    |
+| T6  | S3    | inline | Alumnas list search sheet; Materiales search widths, studio grid, "Nuevo material" placement                                                                                | open    |
+| T7  | S3    | inline | Taller detail: status sheet, form field rows (label wrap, helper text), balanced columns                                                                                    | open    |
+| T8  | S3    | inline | Remaining screens audit and fixes: month detail, intensivos, material detail, proveedores, profesoras, políticas, eventos, recordatorios, novedades, asistencia, ventas     | open    |
+
+## Log
+
+- L1 (2026-12-01, owner, verbatim): "escucha, actualmente cuando se llena el stock en un material que no esta en el estudio, no se pone como que esta en el local,"
+- L2 (2026-12-01, owner answer): "Marcarlo solo al sumar (Recomendado)" (option text: "Si sumás unidades a un material no marcado, queda marcado \"Lo tenemos en el estudio\" en la misma operación. Si después se queda en 0, sigue marcado y muestra \"Se acabó\". Para quitarlo, se desmarca a mano.").
+- L3 (2026-12-01, owner, verbatim): "aparte necesito que vayas seccion pro seccion en crhome, para que veas, ya que estam uy desproporcionado las seccionea con las cards y demas, por ejemplo en isncripciones esta todo desproporcionado, y no tiene que ser asi, tiene que estar todo parejo, con facil visualizacion y compresion de los contenidos"
+- L4 (2026-12-01, owner, verbatim): "pero revisa detallademtne cada seccion, para que no haya cards ni planillas desestructuradas y sin orden visual, ya que actualmente en desktop esta muy desproporcionado"
+- L5 (2026-12-01, owner, verbatim): "y cautlamente veo que en el inicio dice comp pendiente, pedir materiales a hierro santa elena, y no tengo que pedir materiales, a que se debe sta notifacion arreglalo"
+- L6 (2026-12-01): T1. `adjustStock` calls `repository.setKeptInStudio(id, true, stamp)` after a positive adjustment on a material not kept; a refused or negative change never touches the flag. Not one DB transaction with the stock row: the flag write is idempotent and only the owner unmarks.
+- L7 (2026-12-01): T2 root cause. Local DB had two paid enrollments whose only line, "Caja de hierro 10x10" from Hierros Elena, came from stock (`source = stock`, taken). `insights-service.ts` built `suppliersToOrder` from every paid material row. `MaterialRow` now carries `supplierOrders`/`supplierUnits` (SQL `filter (where source = 'supplier')`), grouping unchanged so Estadísticas rows do not split.
+- L8 (2026-12-01): Chrome audit at 1366 px (viewport 1366x543). Findings: Inscripciones "Pagadas" table wraps "CI-2026-0005" over 3 lines, "$ 60.000" over 2, turno over 3 (8 columns in 1030 px). Hoy "Para hacer": cards of uneven height, the lone last card leaves a gap. Clases: each card says "Sin mes abierto" twice; "Editar" floats below the button. Alumnas: search sheet holds a half-width input and a far-right "Filtrar" with empty space; ficha: summary sheet splits state and contact with a wide gap, Inscripciones card full width with content on the left only. Taller detail: "Arancel mensual (en pesos)" wraps to 2 lines and misaligns its row; status sheet full width for one chip and two buttons; right form column empty under "Más opciones". Materiales: studio search full width, catalog search ~700 px; one studio card in a half-width column; "Nuevo material" sits on the Catálogo heading row. Ajustes hub: even. Estadísticas (diciembre): even; November tables not yet seen (tab hung during a Vite reload from `pnpm lint` typegen). The panel nav highlights "Alumnas" on Inscripciones.
+- L9 (2026-12-01, owner, verbatim): "acabo de agregar una venta de materiales que no esta en stock, si no que se pide, y no se esta voendo en a pedir en la seccion materiales"
+- L10 (2026-12-01, owner answer): "Mostrar todo, avisar cobro (Recomendado)" (option text: "\"Para pedir\" lista todo lo que falta pedir, de cualquier mes, apenas se carga la venta. Las ventas sin cobrar aparecen igual, con la etiqueta \"Sin cobrar\", para que decidas si pedís antes de cobrar.").
+- L11 (2026-12-01, owner answer): "Marcarla pedida igual (Recomendado)" (option text: "\"Ya lo pedí\" también la marca aunque falte cobrar. El cobro queda pendiente aparte y sigue en Hoy y en la ficha hasta que lo cobres. Así nunca se pide dos veces. Es un cambio más grande en el ciclo del pedido y lo pruebo a fondo.").
+- L12 (2026-12-01): L9 root cause. Sale CI-2026-0006 ("tela gruesa", Hierros Elena, `source = supplier`) is `pending_confirmation` in period 2026-11. `consolidationLines(period)` reads only `paid`/`materials_requested` of the chosen month, and Materiales opens on the current month (2026-12), so the sale showed nowhere; in November it only counted as "1 sin confirmar". Order transitions allow `pending_confirmation` only to `paid`/`cancelled`.
+- L13 (2026-12-01): T1-T5 committed (`c875728`, `f1a29d0`, `6d11206`, `9a00d1e`). Native assessment of `8526b2e..9a00d1e` (untracked excluded): medium, `review_due: false`, `under_budget`, 439 changed lines. Checks: ESLint on changed files exit 0 (full `pnpm lint` fails only on untracked `.agents/skills/impeccable/scripts`), `tsc -b` exit 0, Prettier clean, unit suite 4415 pass; the 3 load timeouts (`architecture.test.ts`, `repository-content.test.ts`, `workshop-detail.test.ts`) pass when rerun alone; `postgres-server.test.ts` 2 fail (embedded Postgres, environmental).

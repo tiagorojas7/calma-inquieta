@@ -55,7 +55,7 @@ export function AdminActionCard({
       {...(id ? { id } : {})}
       {...(titleId ? { "aria-labelledby": titleId } : {})}
       aria-label={titleId ? undefined : title}
-      className="flex scroll-mt-20 flex-col gap-3 rounded-md bg-surface p-5 shadow-card"
+      className="flex h-full scroll-mt-20 flex-col gap-3 rounded-md bg-surface p-5 shadow-card"
     >
       <div className="flex items-center gap-3">
         {area ? <AreaChip area={area} size={28} /> : null}
@@ -83,7 +83,8 @@ export function AdminActionCard({
           {facts}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-3">
+      {/* Cards of one grid row share their height; the actions stay on its bottom line. */}
+      <div className="mt-auto flex flex-wrap items-center gap-3">
         {primary}
         {secondary?.map((link) => (
           <a key={link.href} href={link.href} className={secondaryLink}>

@@ -6,7 +6,19 @@ export interface DataTableColumn<Row> {
   readonly header: string;
   /** Numbers read better flush right, like a spreadsheet. */
   readonly align?: "right";
+  /** Keeps a code, an amount or a date on one line. */
+  readonly nowrap?: boolean;
   readonly cell: (row: Row) => ReactNode;
+}
+
+function cellClasses<Row>(column: DataTableColumn<Row>): string {
+  return [
+    "px-4 py-3",
+    column.align === "right" ? "text-right tabular-nums" : "",
+    column.nowrap === true ? "whitespace-nowrap" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**
@@ -54,7 +66,7 @@ export function DataTable<Row>({
               <th
                 key={column.key}
                 scope="col"
-                className={`px-4 py-3 font-semibold ${column.align === "right" ? "text-right" : ""}`}
+                className={`whitespace-nowrap px-4 py-3 font-semibold ${column.align === "right" ? "text-right" : ""}`}
               >
                 {column.header}
               </th>
@@ -68,10 +80,7 @@ export function DataTable<Row>({
               className={`border-t border-sand-200 ${rowClassName?.(row) ?? ""}`}
             >
               {columns.map((column) => (
-                <td
-                  key={column.key}
-                  className={`px-4 py-3 ${column.align === "right" ? "text-right tabular-nums" : ""}`}
-                >
+                <td key={column.key} className={cellClasses(column)}>
                   {column.cell(row)}
                 </td>
               ))}

@@ -1066,6 +1066,33 @@ describe("materials kept in the studio", () => {
     expect((await repository.findById(created.id))?.keptInStudio).toBe(false);
   });
 
+  it("marks a material kept in the studio when units are added, and only unmarks by hand", async () => {
+    const { service, repository } = await setup();
+    const created = valueOf(await service.create(actor, draft()));
+    const [variant] = created.variants;
+    if (!variant) throw new Error("expected variant");
+    const adjust = (delta: string) =>
+      service.adjustStock(other, created.id, variant.id, {
+        delta,
+        reason: "Llegaron",
+      });
+    expect(created.keptInStudio).toBe(false);
+
+    expect(await adjust("3")).toEqual({ ok: true, value: { onHand: 3 } });
+    expect(await repository.findById(created.id)).toMatchObject({
+      keptInStudio: true,
+      audit: { updatedBy: other.email },
+    });
+
+    valueOf(await adjust("-3"));
+    expect((await repository.findById(created.id))?.keptInStudio).toBe(true);
+
+    valueOf(await adjust("2"));
+    valueOf(await service.setKeptInStudio(actor, created.id, false));
+    valueOf(await adjust("-1"));
+    expect((await repository.findById(created.id))?.keptInStudio).toBe(false);
+  });
+
   it("preserves an availability edit interleaved at audit stamping", async () => {
     const { service, repository, clock } = await setup();
     const created = valueOf(await service.create(actor, draft()));

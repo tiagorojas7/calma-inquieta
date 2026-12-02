@@ -101,6 +101,10 @@ export interface MaterialRow {
   readonly costCentavos: number;
   /** Lines with no supplier cost, whose price stands in as the cost. */
   readonly uncostedLines: number;
+  /** Orders with units the supplier provides (not the studio's own stock). */
+  readonly supplierOrders: number;
+  /** Units the supplier provides; units taken from the studio's stock are left out. */
+  readonly supplierUnits: number;
 }
 
 export interface ParticipationRow {

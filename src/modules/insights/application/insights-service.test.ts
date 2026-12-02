@@ -101,6 +101,9 @@ const material = (overrides: Partial<MaterialRow>): MaterialRow => ({
   // No cost loaded: the price counts as the cost.
   costCentavos: overrides.amountCentavos ?? 4_000_00,
   uncostedLines: 1,
+  // Every line comes from the supplier unless a test says otherwise.
+  supplierOrders: overrides.orders ?? 1,
+  supplierUnits: overrides.units ?? 2,
   ...overrides,
 });
 
@@ -189,6 +192,38 @@ describe("insights panel", () => {
       value: {
         materialsToOrder: { orders: 3, units: 6 },
         alerts: { materialsNotRequested: { orders: 3, units: 6 } },
+      },
+    });
+  });
+
+  it("asks to order only the lines the studio's stock did not cover", async () => {
+    const { orders, service } = fixture();
+    orders.materialRows = [
+      material({
+        supplierId: "s1",
+        supplierName: "Hierros Elena",
+        orders: 2,
+        units: 2,
+        supplierOrders: 0,
+        supplierUnits: 0,
+      }),
+      material({
+        supplierId: "s2",
+        supplierName: "Arcilla SA",
+        orders: 2,
+        units: 5,
+        supplierOrders: 1,
+        supplierUnits: 3,
+      }),
+    ];
+
+    const result = await service.panel(actor);
+
+    expect(result).toMatchObject({
+      value: {
+        materialsToOrder: { orders: 1, units: 3 },
+        alerts: { materialsNotRequested: { orders: 1, units: 3 } },
+        today: { suppliersToOrder: ["Arcilla SA"] },
       },
     });
   });

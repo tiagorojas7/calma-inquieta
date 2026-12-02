@@ -116,7 +116,21 @@ describe("AdminClassesScreen", () => {
 
     const card = screen.getByRole("article", { name: "Bordado" });
     expect(card).toHaveTextContent("Sin mes abierto");
+    // Said once: the facts line keeps the teacher and does not repeat it.
+    expect(card.textContent.match(/Sin mes abierto/g)).toHaveLength(1);
     expect(within(card).queryByRole("button")).toBeNull();
+  });
+
+  it("keeps Editar on the same row as the button that opens the month", () => {
+    render(<AdminClassesScreen data={base} />);
+
+    const card = screen.getByRole("article", { name: "Bordado" });
+    const open = within(card).getByRole("button", { name: /^Abrir / });
+    const edit = within(card).getByRole("link", { name: "Editar" });
+    expect(open.closest("[data-card-actions]")).toBe(
+      edit.closest("[data-card-actions]"),
+    );
+    expect(open.closest("[data-card-actions]")).not.toBeNull();
   });
 
   it("names the state of a taller that is not published", () => {

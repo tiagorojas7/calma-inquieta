@@ -97,15 +97,18 @@ function MonthlyCard({
         : m.openLine(card.openMonth)
       : m.status[card.status];
   const firstTurno = card.turnos[0];
+  const summary = firstTurno
+    ? m.seats(firstTurno.label, firstTurno.free)
+    : m.noMonthOpen;
+  const teacher = card.teacherName ?? m.noTeacher;
   return (
     <AdminActionCard
       id={monthlyAnchor(card.id)}
       title={card.name}
       area="workshops"
-      summary={
-        firstTurno ? m.seats(firstTurno.label, firstTurno.free) : m.noMonthOpen
-      }
-      facts={`${card.teacherName ?? m.noTeacher} · ${state}`}
+      summary={summary}
+      // The state is said once: when the summary already says it, only the teacher follows.
+      facts={state === summary ? teacher : `${teacher} · ${state}`}
       headingLevel={3}
       primary={
         <div className="flex w-full flex-col gap-3">
@@ -116,21 +119,28 @@ function MonthlyCard({
               ))}
             </ul>
           ) : null}
-          {card.openNext ? (
-            <form method="post" className="flex">
-              <input type="hidden" name="intent" value="open-month" />
-              <input type="hidden" name="workshopId" value={card.id} />
-              <input type="hidden" name="period" value={card.openNext.period} />
-              <ReturnToFields
-                to={classesPath({ past: showPast })}
-                anchor={monthlyAnchor(card.id)}
-              />
-              <AdminButton type="submit" variant="success">
-                {m.openMonth(card.openNext.label)}
-              </AdminButton>
-            </form>
-          ) : null}
-          <div>
+          <div
+            data-card-actions=""
+            className="flex flex-wrap items-center gap-x-4 gap-y-3"
+          >
+            {card.openNext ? (
+              <form method="post" className="flex">
+                <input type="hidden" name="intent" value="open-month" />
+                <input type="hidden" name="workshopId" value={card.id} />
+                <input
+                  type="hidden"
+                  name="period"
+                  value={card.openNext.period}
+                />
+                <ReturnToFields
+                  to={classesPath({ past: showPast })}
+                  anchor={monthlyAnchor(card.id)}
+                />
+                <AdminButton type="submit" variant="success">
+                  {m.openMonth(card.openNext.label)}
+                </AdminButton>
+              </form>
+            ) : null}
             <a href={`/admin/talleres/${card.id}`} className={linkClasses}>
               {m.edit}
             </a>

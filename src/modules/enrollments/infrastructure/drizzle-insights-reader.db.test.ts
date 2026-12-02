@@ -49,10 +49,12 @@ async function fixture() {
       materials?: number;
       /** Supplier cost per unit of the one material line; none when absent. */
       unitCost?: number;
+      /** Where the one material line comes from; the supplier when absent. */
+      lineSource?: "stock" | "supplier";
     } = {},
   ): Promise<string> {
     next += 1;
-    const { materials = 0, unitCost, ...rest } = overrides;
+    const { materials = 0, unitCost, lineSource, ...rest } = overrides;
     const status = rest.status ?? "paid";
     const paid = status !== "pending_confirmation" ? new Date() : null;
     const total = 10_000_00 + materials;
@@ -120,6 +122,7 @@ async function fixture() {
           supplierId: SUPPLIER,
           supplierName: "Arcilla SA",
           ...(unitCost === undefined ? {} : { unitCostCentavos: unitCost }),
+          ...(lineSource === undefined ? {} : { source: lineSource }),
         });
       }
     } finally {
@@ -282,6 +285,22 @@ describe("createDrizzleEnrollmentInsightsReader", () => {
       amountCentavos: 4_000_00,
       costCentavos: 4_000_00,
       uncostedLines: 1,
+      supplierOrders: 1,
+      supplierUnits: 2,
+    });
+  });
+
+  it("counts the units the studio's stock covers in the totals but not as supplier units", async () => {
+    const { add, reader } = await fixture();
+    await add({ materials: 4_000_00, lineSource: "stock" });
+    await add({ materials: 4_000_00, lineSource: "supplier" });
+
+    const [row] = await reader.materials({ period: "2026-11" });
+    expect(row).toMatchObject({
+      orders: 2,
+      units: 4,
+      supplierOrders: 1,
+      supplierUnits: 2,
     });
   });
 

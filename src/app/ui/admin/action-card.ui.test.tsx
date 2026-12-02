@@ -30,6 +30,22 @@ describe("AdminActionCard", () => {
     await expectNoAxeViolations(container);
   });
 
+  it("fills its grid cell and keeps its actions on the bottom line", () => {
+    render(
+      <AdminActionCard
+        title="Ana Pérez"
+        facts="Cuota de noviembre"
+        primary={<AdminButton>Cobrar</AdminButton>}
+      />,
+    );
+    const card = screen.getByRole("article", { name: "Ana Pérez" });
+    expect(card).toHaveClass("h-full");
+    const actions = within(card).getByRole("button", {
+      name: "Cobrar",
+    }).parentElement;
+    expect(actions).toHaveClass("mt-auto");
+  });
+
   it("keeps the title, bold key number, details, and action in that order", () => {
     render(
       <AdminActionCard

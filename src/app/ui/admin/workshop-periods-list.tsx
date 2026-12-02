@@ -8,6 +8,8 @@ import { adminMicrocopy } from "./microcopy";
 export interface WorkshopPeriodRow {
   readonly id: string;
   readonly period: string;
+  /** The month in words, "noviembre 2026". */
+  readonly label: string;
   readonly href: string;
   readonly status: keyof typeof copy.statuses;
   readonly fee: string;
@@ -90,7 +92,7 @@ export function WorkshopPeriodsList({
                 href={row.href}
                 className="inline-flex min-h-11 items-center text-lg font-semibold text-clay-800 underline underline-offset-4"
               >
-                {row.period}
+                {row.label}
               </a>
               <span className="text-sm text-ink-700">
                 {copy.statuses[row.status]}

@@ -3,7 +3,11 @@ import { Heading } from "../atoms/heading";
 import { AdminButton as Button } from "./admin-button";
 import { adminCopy } from "./copy";
 import { FormError, ReturnToFields } from "./form-fields";
-import { MaterialsSectionTitle } from "./materials-section-title";
+import {
+  MATERIALS_SEARCH_INPUT,
+  MATERIALS_SEARCH_LABEL,
+  MaterialsSectionTitle,
+} from "./materials-section-title";
 import { StatusChip } from "./status-chip";
 
 const copy = adminCopy.materiales.stock;
@@ -214,21 +218,21 @@ export function StudioSection({
         aria-label={copy.search}
         method="get"
         action={`${BASE}#en-el-estudio`}
-        className="flex flex-wrap items-end gap-2"
+        className="flex flex-wrap items-end gap-3"
       >
         <input type="hidden" name="mes" value={period} />
         {catalogQuery && <input type="hidden" name="q" value={catalogQuery} />}
         {estado !== "activos" && (
           <input type="hidden" name="estado" value={estado} />
         )}
-        <label className="flex min-w-0 flex-1 basis-64 flex-col gap-1 text-base font-semibold text-ink-900">
+        <label className={MATERIALS_SEARCH_LABEL}>
           {copy.searchField}
           <input
             type="search"
             name="estudio"
             defaultValue={query}
             autoComplete="off"
-            className="min-h-12 rounded-md border border-admin-line bg-surface px-3 text-lg font-normal text-ink-900"
+            className={MATERIALS_SEARCH_INPUT}
           />
         </label>
         <Button type="submit" variant="outline">

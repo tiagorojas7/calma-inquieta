@@ -62,6 +62,12 @@ describe("PrivateEventsList", () => {
     const filter = screen.getByRole("search", { name: "Filtrar consultas" });
     expect(filter).toHaveAttribute("method", "get");
     expect(within(filter).getByLabelText("Estado")).toHaveValue("nueva");
+    // The panel's own disclosure and button, never the native marker.
+    const summary = screen.getByText("Filtrar por estado").closest("summary");
+    expect(summary?.querySelector("svg")).not.toBeNull();
+    expect(
+      within(filter).getByRole("button", { name: "Filtrar" }),
+    ).toHaveAttribute("data-variant", "secondary");
     expect(screen.getByText("12")).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

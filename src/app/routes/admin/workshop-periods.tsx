@@ -13,6 +13,7 @@ import {
   parsePeriodValue,
 } from "~/app/admin/workshop-period-form-data";
 import { withFeedback } from "~/app/admin/feedback-code";
+import { monthLabel } from "~/app/enrollment/order-labels";
 import { monthName, openableMonths } from "~/app/admin/workshop-readiness";
 import { WorkshopPeriodsList } from "~/app/ui/admin/workshop-periods-list";
 import { adminMicrocopy } from "~/app/ui/admin/microcopy";
@@ -45,6 +46,7 @@ export async function loader({ request, context, params }: Route.LoaderArgs) {
     periods: listed.value.periods.map((period) => ({
       id: period.id,
       period: period.period,
+      label: monthLabel(period.period),
       href: `${LIST}/${params.id}/periodos/${period.period}`,
       status: period.status,
       fee: formatWholePesos(period.fee),

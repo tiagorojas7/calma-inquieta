@@ -365,11 +365,15 @@ export default function AdminWorkshopPeriodDetail() {
                   <Heading level={2} id="period-images-title">
                     {copy.images}
                   </Heading>
-                  <ul className="mt-3 flex flex-col gap-1">
-                    {screen.images.map((image) => (
-                      <li key={image.alt}>{image.alt}</li>
-                    ))}
-                  </ul>
+                  {screen.images.length === 0 ? (
+                    <p className="mt-3 text-lg text-ink-700">{copy.noImages}</p>
+                  ) : (
+                    <ul className="mt-3 flex flex-col gap-1">
+                      {screen.images.map((image) => (
+                        <li key={image.alt}>{image.alt}</li>
+                      ))}
+                    </ul>
+                  )}
                 </section>
               </div>
             </section>

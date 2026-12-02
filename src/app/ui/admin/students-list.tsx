@@ -2,7 +2,7 @@ import { Heading } from "../atoms/heading";
 import { AdminButton } from "./admin-button";
 import { AdminButtonLink } from "./admin-button-link";
 import { AdminPageHeader } from "./admin-page";
-import { ADMIN_CARD_GRID, AdminColumns } from "./admin-sections";
+import { ADMIN_CARD_GRID } from "./admin-sections";
 import { adminCopy } from "./copy";
 import { SelectField, TextField } from "./form-fields";
 import { MoreOptions } from "./more-options";
@@ -64,12 +64,14 @@ export function StudentsList({
   );
   return (
     <section className="flex flex-col gap-5">
-      <AdminPageHeader title={copy.title} />
-      <div>
-        <AdminButtonLink href="/admin/inscripciones/nueva">
-          {copy.enroll}
-        </AdminButtonLink>
-      </div>
+      <AdminPageHeader
+        title={copy.title}
+        actions={
+          <AdminButtonLink href="/admin/inscripciones/nueva">
+            {copy.enroll}
+          </AdminButtonLink>
+        }
+      />
       <form
         role="search"
         method="get"
@@ -77,24 +79,22 @@ export function StudentsList({
         aria-label={copy.searchLabel}
         className="flex flex-col gap-3 rounded-md bg-surface p-5 shadow-card lg:p-6"
       >
-        <AdminColumns
-          start={
-            <>
-              <TextField
-                label={copy.searchLabel}
-                hint={copy.searchHint}
-                name="q"
-                type="search"
-                autoComplete="off"
-                defaultValue={filter.q}
-              />
-              <div>
-                <AdminButton type="submit">{copy.search}</AdminButton>
-              </div>
-            </>
-          }
-          end={
-            <MoreOptions label={copy.filter} defaultOpen={filtered}>
+        <TextField
+          label={copy.searchLabel}
+          hint={copy.searchHint}
+          name="q"
+          type="search"
+          autoComplete="off"
+          defaultValue={filter.q}
+        />
+        {/* Buscar and Filtrar share one row; open filters take the full width below. */}
+        <div
+          data-search-actions=""
+          className="flex flex-wrap items-center gap-3 [&>details[open]]:basis-full"
+        >
+          <AdminButton type="submit">{copy.search}</AdminButton>
+          <MoreOptions label={copy.filter} defaultOpen={filtered}>
+            <div data-filters="" className="grid gap-4 lg:grid-cols-3">
               <SelectField
                 label={copy.workshop}
                 name="taller"
@@ -123,14 +123,14 @@ export function StudentsList({
                   { value: "todas", label: copy.shows.todas },
                 ]}
               />
-              <div>
-                <AdminButton type="submit" variant="outline">
-                  {copy.apply}
-                </AdminButton>
-              </div>
-            </MoreOptions>
-          }
-        />
+            </div>
+            <div>
+              <AdminButton type="submit" variant="outline">
+                {copy.apply}
+              </AdminButton>
+            </div>
+          </MoreOptions>
+        </div>
       </form>
       {rows.length === 0 ? (
         <p role="status" className="text-lg text-ink-700">

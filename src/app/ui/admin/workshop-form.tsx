@@ -209,45 +209,51 @@ export function WorkshopStatePanel({
   const state = copy.state;
   return (
     <section className={ADMIN_SHEET}>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="font-semibold text-ink-900">{state.status}</span>
-        <StatusBadge status={status} />
-        <Text tone="muted">{state.turnos(activeTurnos)}</Text>
-      </div>
       <FormError message={error} />
-      <div className="flex flex-wrap gap-3">
-        {status === "draft" && (
-          <PlainSubmit intent="publish" label={state.publish} />
-        )}
-        {status === "paused" && (
-          <PlainSubmit intent="publish" label={state.resume} />
-        )}
-        {status === "archived" && (
-          <PlainSubmit intent="restore" label={state.restore} />
-        )}
-        {status === "published" && (
-          <ConfirmedSubmit
-            intent="pause"
-            label={state.pause}
-            {...state.confirm.pause}
-          />
-        )}
-        {status !== "archived" && (
-          <ConfirmedSubmit
-            intent="archive"
-            variant="danger"
-            label={state.archive}
-            {...state.confirm.archive}
-          />
-        )}
-        {status === "draft" && (
-          <ConfirmedSubmit
-            intent="delete"
-            label={state.delete}
-            tone="destructive"
-            {...state.confirm.delete}
-          />
-        )}
+      {/* The status and what can be done with it share one row on a desktop. */}
+      <div
+        data-state-row=""
+        className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+      >
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="font-semibold text-ink-900">{state.status}</span>
+          <StatusBadge status={status} />
+          <Text tone="muted">{state.turnos(activeTurnos)}</Text>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {status === "draft" && (
+            <PlainSubmit intent="publish" label={state.publish} />
+          )}
+          {status === "paused" && (
+            <PlainSubmit intent="publish" label={state.resume} />
+          )}
+          {status === "archived" && (
+            <PlainSubmit intent="restore" label={state.restore} />
+          )}
+          {status === "published" && (
+            <ConfirmedSubmit
+              intent="pause"
+              label={state.pause}
+              {...state.confirm.pause}
+            />
+          )}
+          {status !== "archived" && (
+            <ConfirmedSubmit
+              intent="archive"
+              variant="danger"
+              label={state.archive}
+              {...state.confirm.archive}
+            />
+          )}
+          {status === "draft" && (
+            <ConfirmedSubmit
+              intent="delete"
+              label={state.delete}
+              tone="destructive"
+              {...state.confirm.delete}
+            />
+          )}
+        </div>
       </div>
     </section>
   );

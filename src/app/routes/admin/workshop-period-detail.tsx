@@ -27,6 +27,16 @@ import {
 import { requireAdmin } from "./require-admin";
 import type { Route } from "./+types/workshop-period-detail";
 import { ADMIN_PANEL, AdminColumns } from "~/app/ui/admin/admin-sections";
+import { formatPesos } from "~/app/catalog/format";
+import { monthLabel } from "~/app/enrollment/order-labels";
+import { Money } from "~/modules/_shared";
+
+/** The whole pesos the form holds ("40000"), shown as money ("$ 40.000"). */
+function feeShown(fee: string): string {
+  if (!/^\d+$/.test(fee)) return fee;
+  const money = Money.fromCentavos(Number(fee) * 100);
+  return money.ok ? formatPesos(money.value) : fee;
+}
 
 const copy = adminMicrocopy.workshops.periods.detail;
 const statuses = adminMicrocopy.workshops.periods.statuses;
@@ -183,7 +193,7 @@ export default function AdminWorkshopPeriodDetail() {
   return (
     <section className="flex flex-col gap-6">
       <AdminPageHeader
-        title={copy.title(screen.period)}
+        title={copy.title(monthLabel(screen.period))}
         breadcrumbs={[
           { label: "Panel", href: "/admin" },
           { label: adminMicrocopy.workshops.title, href: "/admin/talleres" },
@@ -261,14 +271,14 @@ export default function AdminWorkshopPeriodDetail() {
                 </div>
               </section>
             )}
-            <dl className="grid gap-3 sm:grid-cols-2">
+            <dl className={`${ADMIN_PANEL} sm:grid sm:grid-cols-2`}>
               <div>
                 <dt className="font-semibold">{copy.status}</dt>
                 <dd>{statuses[screen.status]}</dd>
               </div>
               <div>
                 <dt className="font-semibold">{copy.fee}</dt>
-                <dd>{screen.values.fee}</dd>
+                <dd className="tabular-nums">{feeShown(screen.values.fee)}</dd>
               </div>
             </dl>
             <section
@@ -278,16 +288,21 @@ export default function AdminWorkshopPeriodDetail() {
               <Heading level={2} id="period-project-title">
                 {copy.project}
               </Heading>
-              <dl className="grid gap-3">
-                <div>
-                  <dt className="font-semibold">{copy.projectTitle}</dt>
-                  <dd>{screen.values.projectTitle}</dd>
-                </div>
-                <div>
-                  <dt className="font-semibold">{copy.projectDescription}</dt>
-                  <dd>{screen.values.projectDescription}</dd>
-                </div>
-              </dl>
+              {screen.values.projectTitle.trim() === "" &&
+              screen.values.projectDescription.trim() === "" ? (
+                <p className="text-lg text-ink-700">{copy.noProject}</p>
+              ) : (
+                <dl className="grid gap-3">
+                  <div>
+                    <dt className="font-semibold">{copy.projectTitle}</dt>
+                    <dd>{screen.values.projectTitle}</dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold">{copy.projectDescription}</dt>
+                    <dd>{screen.values.projectDescription}</dd>
+                  </div>
+                </dl>
+              )}
             </section>
           </>
         }

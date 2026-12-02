@@ -167,10 +167,24 @@ describe("StudentsList desktop width", () => {
     const search = screen.getByRole("search", { name: "Buscar alumna" });
     expect(search).not.toHaveClass("max-w-3xl");
     expect(container.querySelector("[class*='max-w-']")).toBeNull();
-    const columns = search.querySelector("[data-columns]") as HTMLElement;
-    expect(within(columns).getByRole("searchbox")).toBeInTheDocument();
+    expect(within(search).getByRole("searchbox")).toBeInTheDocument();
+    // Buscar and Filtrar share one row under the search box.
+    const actions = search.querySelector("[data-search-actions]");
+    expect(actions).toContainElement(
+      within(search).getByRole("button", { name: "Buscar" }),
+    );
+    expect(actions).toContainElement(within(search).getByText("Filtrar"));
+    // The filters open as one row of three on a desktop.
     expect(
-      within(columns).getByRole("button", { name: "Buscar" }),
-    ).toBeInTheDocument();
+      within(search).getByLabelText("Taller").closest("[data-filters]"),
+    ).toHaveClass("lg:grid-cols-3");
+  });
+
+  it("offers Inscribir alumna from the page header", () => {
+    render(<StudentsList {...props} />);
+
+    expect(
+      screen.getByRole("link", { name: "Inscribir alumna" }).closest("header"),
+    ).not.toBeNull();
   });
 });

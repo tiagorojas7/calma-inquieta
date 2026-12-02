@@ -1,5 +1,5 @@
 import { isUuid } from "~/app/admin/enrollment-ids";
-import { formatTimeRange, weekdayName } from "~/app/catalog/format";
+import { formatTimeRange, turnoTime, weekdayName } from "~/app/catalog/format";
 import {
   dateLabel,
   dateTimeLabel,
@@ -58,8 +58,11 @@ export function parseAttendanceFilter(
   };
 }
 
+/** Day and time of a turno; empty when its name already says them. */
 function scheduleOf(turno: ScheduledTurno): string {
-  return `${weekdayName(turno.weekday)} ${formatTimeRange(turno.startsAt, turno.endsAt)}`;
+  return turnoTime(turno.turnoLabel, turno.startsAt, turno.endsAt) === ""
+    ? ""
+    : `${weekdayName(turno.weekday)} ${formatTimeRange(turno.startsAt, turno.endsAt)}`;
 }
 
 function sessionDateLabel(date: string): string {
@@ -104,7 +107,9 @@ export function attendanceIndexView(
 export function sessionsView({ turno, sessions }: TurnoSessions) {
   return {
     heading: `${turno.workshopName}, ${turno.turnoLabel}`,
-    subtitle: `${monthLabel(turno.period)} · ${scheduleOf(turno)}`,
+    subtitle: [monthLabel(turno.period), scheduleOf(turno)]
+      .filter((part) => part !== "")
+      .join(" · "),
     rows: sessions.map((session) => ({
       key: session.date,
       href: `${sessionsPath(turno.periodId, turno.turnoId)}/${session.date}`,

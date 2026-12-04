@@ -8,30 +8,34 @@
 @theme {
   --color-*: initial;
 
-  /* Palette (§3.1). */
-  --color-canvas: #f9f6f1; /* page background */
+  /* Palette (§3.1), brand palette option 2 of the 2026-12 branding: forest
+     #2d3a28, sage #5b6751, clay #a28067, sand #ccbeb1, paper #f3f2ee. The
+     token names predate it and keep their roles; the values below are the
+     five brand colours and the darker or lighter steps each role needs to
+     pass its contrast pair. */
+  --color-canvas: #f3f2ee; /* paper: page background */
   --color-surface: #ffffff; /* cards */
-  --color-sand-100: #f0e7dd; /* soft band */
-  --color-sand-200: #e6d7c4; /* brand base: header, footer, contact band */
-  --color-sand-300: #d5c1a9; /* tonal fills, icon circles (decorative) */
-  --color-ink-900: #1f1b18; /* headings, nav text */
-  --color-ink-700: #5e5b57; /* body text */
-  --color-ink-600: #6b645e; /* muted text and eyebrows, light backgrounds only */
-  --color-clay-600: #8a654c; /* primary: button fill, outline border */
-  --color-clay-700: #7a5a44; /* primary hover/pressed */
-  --color-clay-800: #6e4f3b; /* clay-colored text, links, focus ring */
-  --color-terracotta-700: #8c4a2a; /* accent text */
-  --color-sage-200: #ced2c1; /* pill background */
-  --color-olive-800: #42483c; /* text on sage */
-  --color-tan-400: #a1876d; /* restricted: decorative rules and ornaments only */
+  --color-sand-100: #e9e3dc; /* soft band: sand on paper */
+  --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
+  --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
+  --color-ink-900: #1f2a1c; /* deep forest ink: headings, nav text */
+  --color-ink-700: #3c4637; /* body text */
+  --color-ink-600: #535e4a; /* muted text, light backgrounds only */
+  --color-clay-600: #2d3a28; /* forest: primary button fill, outline border */
+  --color-clay-700: #43523c; /* primary hover/pressed */
+  --color-clay-800: #44523d; /* links, focus ring */
+  --color-terracotta-700: #6e503c; /* clay ink: accent text */
+  --color-sage-200: #d6dacd; /* pill background: sage on paper */
+  --color-olive-800: #36412f; /* text on sage */
+  --color-tan-400: #a28067; /* clay; restricted: decorative rules and ornaments only */
   --color-white: #ffffff; /* on-primary text */
-  --color-cocoa-900: #35241b; /* chocolate: the deep closing band and its ground */
-  --color-apricot-300: #efb48f; /* light terracotta: accent text on cocoa only */
+  --color-cocoa-900: #2d3a28; /* forest: the deep bands and their ground */
+  --color-apricot-300: #dcc3ad; /* light clay: accent text on forest only */
   --color-moss-600: #46633a; /* success: create, add, confirm buttons (white label) */
   --color-moss-700: #365530; /* success hover/pressed */
   --color-berry-600: #a32020; /* destructive: remove buttons (white label) */
   --color-berry-700: #7f1818; /* destructive hover/pressed */
-  --color-blush-100: #f7e6da; /* warm terracotta tint: highlight fills and quote panels */
+  --color-blush-100: #eee7df; /* warm clay tint: highlight fills and quote panels */
 
   /* Type scale (§3.3). Body stays at or above 1rem at every viewport. */
   --text-display: clamp(
@@ -77,18 +81,18 @@
   --radius-pill: 9999px; /* CTAs, pills */
 
   /* Elevation (§3.3): rest for inset details, raised for cards, floating for chrome. */
-  --shadow-rest: 0 1px 2px rgb(31 27 24 / 0.04);
+  --shadow-rest: 0 1px 2px rgb(31 42 28 / 0.05);
   --shadow-raised:
-    0 1px 2px rgb(31 27 24 / 0.04), 0 6px 20px rgb(31 27 24 / 0.06);
-  --shadow-floating: 0 6px 24px rgb(31 27 24 / 0.08);
+    0 1px 2px rgb(31 42 28 / 0.05), 0 6px 20px rgb(31 42 28 / 0.08);
+  --shadow-floating: 0 6px 24px rgb(31 42 28 / 0.1);
   /* Buttons: a top highlight and a warm two-layer drop give the fill body. */
   --shadow-button:
-    inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 4px rgb(110 79 59 / 0.22),
-    0 10px 22px rgb(110 79 59 / 0.2);
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(31 42 28 / 0.22),
+    0 10px 22px rgb(31 42 28 / 0.2);
   /* Legacy utility aliases preserve existing component treatment. */
   --shadow-card: var(--shadow-raised);
   --shadow-lift:
-    0 2px 4px rgb(31 27 24 / 0.05), 0 16px 36px rgb(31 27 24 / 0.12);
+    0 2px 4px rgb(31 42 28 / 0.06), 0 16px 36px rgb(31 42 28 / 0.16);
   --shadow-header: var(--shadow-floating);
 
   /* Motion (§3.3). app.css reduces durations under prefers-reduced-motion. */

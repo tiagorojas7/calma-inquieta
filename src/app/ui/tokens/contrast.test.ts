@@ -162,7 +162,7 @@ describe("declared color token pairs (design §3.2)", () => {
     }
   });
 
-  it("keeps ink-600 on sand-200 (4.12) out of the declared pairs", () => {
+  it("keeps ink-600 on sand-200 (4.72) out of the declared pairs", () => {
     const computed = round2(
       contrastRatio(
         requiredToken(tokens, "ink-600"),
@@ -170,7 +170,7 @@ describe("declared color token pairs (design §3.2)", () => {
       ),
     );
 
-    expect(computed).toBe(4.12);
+    expect(computed).toBe(4.72);
     expect(
       COLOR_TOKEN_PAIRS.some(
         (pair) => pair.fg === "ink-600" && pair.bg === "sand-200",
@@ -193,50 +193,50 @@ describe("declared color token pairs (design §3.2)", () => {
  * drifts a single value fails this list and names the pair.
  */
 const REFERENCE_RATIOS = [
-  { fg: "ink-900", bg: "canvas", kind: "text", ratio: 15.86 },
-  { fg: "ink-900", bg: "surface", kind: "text", ratio: 17.1 },
-  { fg: "ink-900", bg: "sand-200", kind: "text", ratio: 12.12 },
-  { fg: "ink-700", bg: "canvas", kind: "text", ratio: 6.26 },
-  { fg: "ink-700", bg: "surface", kind: "text", ratio: 6.75 },
-  { fg: "ink-700", bg: "sand-100", kind: "text", ratio: 5.52 },
-  { fg: "ink-700", bg: "sand-200", kind: "text", ratio: 4.79 },
-  { fg: "ink-600", bg: "canvas", kind: "text", ratio: 5.4 },
-  { fg: "ink-600", bg: "surface", kind: "text", ratio: 5.82 },
-  { fg: "ink-600", bg: "sand-100", kind: "text", ratio: 4.76 },
-  { fg: "white", bg: "clay-600", kind: "text", ratio: 5.19 },
-  { fg: "white", bg: "clay-700", kind: "text", ratio: 6.23 },
-  { fg: "clay-800", bg: "canvas", kind: "text", ratio: 6.85 },
-  { fg: "clay-800", bg: "surface", kind: "text", ratio: 7.38 },
-  { fg: "clay-800", bg: "sand-100", kind: "text", ratio: 6.04 },
-  { fg: "clay-800", bg: "sand-200", kind: "text", ratio: 5.23 },
-  { fg: "terracotta-700", bg: "canvas", kind: "text", ratio: 6.23 },
-  { fg: "terracotta-700", bg: "surface", kind: "text", ratio: 6.71 },
-  { fg: "terracotta-700", bg: "sand-200", kind: "text", ratio: 4.76 },
-  { fg: "olive-800", bg: "sage-200", kind: "text", ratio: 6.12 },
-  { fg: "clay-600", bg: "canvas", kind: "ui", ratio: 4.81 },
-  { fg: "clay-600", bg: "surface", kind: "ui", ratio: 5.19 },
-  { fg: "clay-600", bg: "sand-200", kind: "ui", ratio: 3.68 },
-  { fg: "clay-800", bg: "canvas", kind: "ui", ratio: 6.85 },
-  { fg: "clay-800", bg: "surface", kind: "ui", ratio: 7.38 },
-  { fg: "clay-800", bg: "sand-200", kind: "ui", ratio: 5.23 },
-  { fg: "canvas", bg: "cocoa-900", kind: "text", ratio: 13.72 },
-  { fg: "sand-200", bg: "cocoa-900", kind: "text", ratio: 10.48 },
-  { fg: "apricot-300", bg: "cocoa-900", kind: "text", ratio: 8.17 },
-  { fg: "cocoa-900", bg: "canvas", kind: "text", ratio: 13.72 },
-  { fg: "cocoa-900", bg: "sand-200", kind: "text", ratio: 10.48 },
-  { fg: "ink-900", bg: "blush-100", kind: "text", ratio: 14.07 },
-  { fg: "ink-700", bg: "blush-100", kind: "text", ratio: 5.56 },
-  { fg: "terracotta-700", bg: "blush-100", kind: "text", ratio: 5.53 },
-  { fg: "clay-800", bg: "blush-100", kind: "text", ratio: 6.08 },
+  { fg: "ink-900", bg: "canvas", kind: "text", ratio: 13.33 },
+  { fg: "ink-900", bg: "surface", kind: "text", ratio: 14.93 },
+  { fg: "ink-900", bg: "sand-200", kind: "text", ratio: 10.3 },
+  { fg: "ink-700", bg: "canvas", kind: "text", ratio: 8.83 },
+  { fg: "ink-700", bg: "surface", kind: "text", ratio: 9.89 },
+  { fg: "ink-700", bg: "sand-100", kind: "text", ratio: 7.76 },
+  { fg: "ink-700", bg: "sand-200", kind: "text", ratio: 6.82 },
+  { fg: "ink-600", bg: "canvas", kind: "text", ratio: 6.11 },
+  { fg: "ink-600", bg: "surface", kind: "text", ratio: 6.85 },
+  { fg: "ink-600", bg: "sand-100", kind: "text", ratio: 5.37 },
+  { fg: "white", bg: "clay-600", kind: "text", ratio: 12.02 },
+  { fg: "white", bg: "clay-700", kind: "text", ratio: 8.36 },
+  { fg: "clay-800", bg: "canvas", kind: "text", ratio: 7.44 },
+  { fg: "clay-800", bg: "surface", kind: "text", ratio: 8.33 },
+  { fg: "clay-800", bg: "sand-100", kind: "text", ratio: 6.54 },
+  { fg: "clay-800", bg: "sand-200", kind: "text", ratio: 5.75 },
+  { fg: "terracotta-700", bg: "canvas", kind: "text", ratio: 6.52 },
+  { fg: "terracotta-700", bg: "surface", kind: "text", ratio: 7.3 },
+  { fg: "terracotta-700", bg: "sand-200", kind: "text", ratio: 5.04 },
+  { fg: "olive-800", bg: "sage-200", kind: "text", ratio: 7.56 },
+  { fg: "clay-600", bg: "canvas", kind: "ui", ratio: 10.73 },
+  { fg: "clay-600", bg: "surface", kind: "ui", ratio: 12.02 },
+  { fg: "clay-600", bg: "sand-200", kind: "ui", ratio: 8.29 },
+  { fg: "clay-800", bg: "canvas", kind: "ui", ratio: 7.44 },
+  { fg: "clay-800", bg: "surface", kind: "ui", ratio: 8.33 },
+  { fg: "clay-800", bg: "sand-200", kind: "ui", ratio: 5.75 },
+  { fg: "canvas", bg: "cocoa-900", kind: "text", ratio: 10.73 },
+  { fg: "sand-200", bg: "cocoa-900", kind: "text", ratio: 8.29 },
+  { fg: "apricot-300", bg: "cocoa-900", kind: "text", ratio: 7.13 },
+  { fg: "cocoa-900", bg: "canvas", kind: "text", ratio: 10.73 },
+  { fg: "cocoa-900", bg: "sand-200", kind: "text", ratio: 8.29 },
+  { fg: "ink-900", bg: "blush-100", kind: "text", ratio: 12.18 },
+  { fg: "ink-700", bg: "blush-100", kind: "text", ratio: 8.07 },
+  { fg: "terracotta-700", bg: "blush-100", kind: "text", ratio: 5.96 },
+  { fg: "clay-800", bg: "blush-100", kind: "text", ratio: 6.8 },
   { fg: "white", bg: "moss-600", kind: "text", ratio: 6.76 },
   { fg: "white", bg: "moss-700", kind: "text", ratio: 8.4 },
   { fg: "white", bg: "berry-600", kind: "text", ratio: 7.54 },
   { fg: "white", bg: "berry-700", kind: "text", ratio: 10.26 },
-  { fg: "moss-600", bg: "canvas", kind: "ui", ratio: 6.27 },
+  { fg: "moss-600", bg: "canvas", kind: "ui", ratio: 6.04 },
   { fg: "moss-600", bg: "surface", kind: "ui", ratio: 6.76 },
-  { fg: "berry-600", bg: "canvas", kind: "ui", ratio: 7 },
+  { fg: "berry-600", bg: "canvas", kind: "ui", ratio: 6.73 },
   { fg: "berry-600", bg: "surface", kind: "ui", ratio: 7.54 },
-  { fg: "tan-400", bg: "canvas", kind: "decorative", ratio: 3.14 },
+  { fg: "tan-400", bg: "canvas", kind: "decorative", ratio: 3.22 },
 ] as const;
 
 /**

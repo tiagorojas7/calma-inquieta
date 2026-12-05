@@ -1,38 +1,150 @@
 [
   {
-    "id": "home-hero-mobile",
-    "source": "IMG_20260819_174607732_HDR.jpg",
+    "id": "home-hero-hands",
+    "source": "1c96aa09-f46b-4dc4-8fe0-08e554f0bf36 (1).jpeg",
+    "area": "home",
+    "aspect": 0.5625,
+    "focus": {
+      "x": 0.5,
+      "y": 0.4
+    },
+    "widths": [360, 720],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-hero-nativity",
+    "source": "57996d9c-b090-4e4e-8b02-de606c1fb03b (2).jpeg",
+    "area": "home",
+    "aspect": 1,
+    "focus": {
+      "x": 0.5,
+      "y": 0.55
+    },
+    "widths": [360, 720],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-hero-basket",
+    "source": "d99970e0-a80c-4610-bb21-102af0d43417 (1).jpeg",
+    "area": "home",
+    "aspect": 1,
+    "focus": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "widths": [360, 720],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-hands-mat",
+    "source": "925430e6-7bc9-490e-a47f-4421d5ff0d82 (1).jpeg",
     "area": "home",
     "aspect": 0.8,
     "focus": {
       "x": 0.5,
-      "y": 0.45
+      "y": 0.55
     },
-    "widths": [480, 720, 1080],
+    "widths": [480, 960],
     "format": "webp",
     "grade": "warm"
   },
   {
-    "id": "home-hero-desktop",
-    "source": "IMG_20260819_174607732_HDR.jpg",
+    "id": "home-mirror-baskets",
+    "source": "caf998fd-df4e-47fb-9c9b-c23a79b62054 (1).jpeg",
     "area": "home",
-    "widths": [480, 960, 1600],
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "widths": [480, 960],
     "format": "webp",
     "grade": "warm"
   },
   {
-    "id": "home-hero-backdrop",
-    "source": "IMG-20260718-WA0044.jpg",
+    "id": "home-clay-tray",
+    "source": "ba000556-38f1-4937-a772-2d4fc7614ed0 (1).jpeg",
     "area": "home",
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.6
+    },
+    "widths": [480, 960],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-basket-throw",
+    "source": "58637346-6ea5-4ec6-be4e-0d16834a7eda (1).jpeg",
+    "area": "home",
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.6
+    },
     "widths": [480, 720],
     "format": "webp",
-    "grade": "warm",
-    "crop": {
-      "left": 240,
-      "top": 0,
-      "width": 731,
-      "height": 1300
-    }
+    "grade": "warm"
+  },
+  {
+    "id": "home-chair-frame",
+    "source": "de561284-0983-4adb-ba79-670433d56908.jpeg",
+    "area": "home",
+    "widths": [480, 960],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-painted-runners",
+    "source": "24859440-76a2-4d2c-83b7-5e312775db4e (1).jpeg",
+    "area": "home",
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "widths": [480, 960],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-painted-detail",
+    "source": "590db758-4305-4acb-812c-60626758459d (1).jpeg",
+    "area": "home",
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "widths": [480, 677],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-crochet",
+    "source": "7e2cc66d-c468-4fe2-a069-5522cdd503c8 (1).jpeg",
+    "area": "home",
+    "aspect": 0.8,
+    "focus": {
+      "x": 0.5,
+      "y": 0.5
+    },
+    "widths": [480, 960],
+    "format": "webp",
+    "grade": "warm"
+  },
+  {
+    "id": "home-loop-fan-poster",
+    "source": "home-loop-fan-poster.png",
+    "area": "video",
+    "aspect": 0.5625,
+    "widths": [360],
+    "format": "webp",
+    "quality": 60
   },
   {
     "id": "share-default",
@@ -127,89 +239,12 @@
     "grade": "warm"
   },
   {
-    "id": "home-teaser",
-    "source": "IMG-20260411-WA0013.jpg",
-    "area": "home",
-    "aspect": 0.8,
-    "widths": [480, 800],
-    "format": "webp",
-    "grade": "warm"
-  },
-  {
-    "id": "home-collage-square",
-    "source": "IMG-20260709-WA0009.jpg",
-    "area": "home",
-    "aspect": 1,
-    "focus": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "widths": [480, 960],
-    "format": "webp",
-    "grade": "warm"
-  },
-  {
-    "id": "home-collage-wide",
-    "source": "IMG-20260530-WA0021.jpg",
-    "area": "home",
-    "aspect": 1.3333333333333333,
-    "focus": {
-      "x": 0.5,
-      "y": 0.45
-    },
-    "widths": [480, 960],
-    "format": "webp",
-    "grade": "warm"
-  },
-  {
     "id": "contact-fachada",
     "source": "IMG-20260530-WA0019.jpg",
     "area": "contact",
     "widths": [480, 960],
     "format": "webp",
     "grade": "warm"
-  },
-  {
-    "id": "home-band-hands",
-    "source": "IMG-20260425-WA0049.jpg",
-    "area": "home",
-    "aspect": 0.8,
-    "focus": {
-      "x": 0.5,
-      "y": 0.45
-    },
-    "widths": [480, 960],
-    "format": "webp",
-    "grade": "warm",
-    "quality": 72
-  },
-  {
-    "id": "home-catalog-weaving",
-    "source": "IMG-20260411-WA0110.jpg",
-    "area": "home",
-    "aspect": 0.8,
-    "focus": {
-      "x": 0.5,
-      "y": 0.45
-    },
-    "widths": [480, 960],
-    "format": "webp",
-    "grade": "warm",
-    "quality": 72
-  },
-  {
-    "id": "home-catalog-looms",
-    "source": "IMG-20260420-WA0049.jpg",
-    "area": "home",
-    "aspect": 1.5,
-    "focus": {
-      "x": 0.5,
-      "y": 0.5
-    },
-    "widths": [480, 960],
-    "format": "webp",
-    "grade": "warm",
-    "quality": 72
   },
   {
     "id": "brand-logo",
@@ -229,14 +264,6 @@
     "widths": [56, 112, 168],
     "format": "webp",
     "quality": 90
-  },
-  {
-    "id": "home-loop-poster",
-    "source": "home-loop-poster.png",
-    "area": "video",
-    "aspect": 0.8,
-    "widths": [480, 720],
-    "format": "webp"
   },
   {
     "id": "about-loop-weaving-poster",

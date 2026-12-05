@@ -184,7 +184,7 @@ describe("the drafted page content", () => {
     expect(home.testimonials.items).toEqual([]);
   });
 
-  it("the hero backdrop and collage are published registry assets of the expected ratios", async () => {
+  it("the hero collage is published registry assets of the expected ratios", async () => {
     const raw = await source.load();
     const home = await content.getHomePage();
     const registered = (id: string) => {
@@ -195,10 +195,9 @@ describe("the drafted page content", () => {
       return asset;
     };
     const pairs = [
-      ["home-hero-backdrop", home.hero.backdrop, 9 / 16],
-      ["home-hero-desktop", home.hero.collage[0], 3 / 4],
-      ["home-collage-wide", home.hero.collage[1], 4 / 3],
-      ["home-collage-square", home.hero.collage[2], 1],
+      ["home-hero-hands", home.hero.collage[0], 9 / 16],
+      ["home-hero-nativity", home.hero.collage[1], 1],
+      ["home-hero-basket", home.hero.collage[2], 1],
     ] as const;
 
     expect(home.hero.collage).toHaveLength(3);
@@ -734,9 +733,9 @@ describe("the Inicio copy and motifs", () => {
 
 describe("the Inicio band photos", () => {
   const pairs = [
-    ["home-catalog-weaving", (home: Home) => home.catalogBand.primary, 4 / 5],
-    ["home-catalog-looms", (home: Home) => home.catalogBand.secondary, 3 / 2],
-    ["home-band-hands", (home: Home) => home.contactBand.image, 4 / 5],
+    ["home-hands-mat", (home: Home) => home.catalogBand.primary, 4 / 5],
+    ["home-mirror-baskets", (home: Home) => home.catalogBand.secondary, 4 / 5],
+    ["home-basket-throw", (home: Home) => home.contactBand.image, 4 / 5],
   ] as const;
   type Home = Awaited<ReturnType<typeof content.getHomePage>>;
 
@@ -780,12 +779,12 @@ describe("the Inicio band photos", () => {
 });
 
 describe("the curated teaser", () => {
-  it("the teaser image is the published home-teaser asset and not a stand-in", async () => {
+  it("the teaser image is the published home-clay-tray asset and not a stand-in", async () => {
     const raw = await source.load();
     const home = await content.getHomePage();
-    const asset = raw.media.assets.find(({ id }) => id === "home-teaser");
+    const asset = raw.media.assets.find(({ id }) => id === "home-clay-tray");
     if (asset?.kind !== "image") {
-      throw new Error("home-teaser is not a registered image");
+      throw new Error("home-clay-tray is not a registered image");
     }
 
     expect(home.teaser.image.alt).toBe(asset.alt);
@@ -880,16 +879,16 @@ describe("the hero loop", () => {
       return;
     }
     expect(loop.poster.alt).toBe("");
-    expect(loop.poster.width / loop.poster.height).toBeCloseTo(4 / 5, 2);
-    expect(loop.width).toBe(720);
-    expect(loop.height).toBe(900);
+    expect(loop.poster.width / loop.poster.height).toBeCloseTo(9 / 16, 2);
+    expect(loop.width).toBe(360);
+    expect(loop.height).toBe(640);
     expect(loop.sources.map(({ type }) => type)).toEqual([
       "video/webm",
       "video/mp4",
     ]);
     for (const { src } of loop.sources) {
       expect(src).toMatch(
-        /^\/media\/video\/home-loop-720\.[0-9a-f]{8}\.(webm|mp4)$/,
+        /^\/media\/video\/home-loop-fan-360\.[0-9a-f]{8}\.(webm|mp4)$/,
       );
       expect(isPublishedPath(src, raw), src).toBe(true);
     }

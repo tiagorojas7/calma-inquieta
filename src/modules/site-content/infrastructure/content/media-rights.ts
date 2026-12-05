@@ -43,10 +43,13 @@ export const MEDIA_RIGHTS: readonly RightsEntry[] = [
   handsOnly("img-20260325-wa0013"),
   handsOnly("img-20260411-wa0110"),
   handsOnly("img-20260306-wa0071"),
-  // The Inicio contact band: hands finishing a straw sunburst mirror (owner pick 2026-10-19).
+  // Placed on Inicio until the owners replaced its photos (2026-12-04): the contact band and the old loop.
   handsOnly("img-20260425-wa0049"),
-  // The ambient loop: hands and a forearm show from about the third second (owner decision 2026-10-19).
   handsOnly("vid-20261014-185300580"),
+  // The owners' photos of 2026-12-04, relayed by the project owner: hands only, no faces.
+  handsOnly("own-20261204-1c96aa09"),
+  handsOnly("own-20261204-925430e6"),
+  handsOnly("own-20261204-ba000556"),
   // The Quiénes somos intro loops (owner picks 2026-10-19): two show hands, the third a basket and no people.
   handsOnly("vid-20261014-185243141"),
   handsOnly("vid-20261014-185337211"),
@@ -62,9 +65,19 @@ export const MEDIA_RIGHTS: readonly RightsEntry[] = [
   noPeople("img-20260511-wa0019"),
   noPeople("img-20260411-wa0013"),
   noPeople("img-20260530-wa0019"),
-  // The mobile hero backdrop. Its published 9:16 crop (left 240, width 731 of the 1200x1600 frame) excludes the seated person's leg at the bottom right of the original.
+  // The former mobile hero backdrop (retired 2026-12-04). Its published 9:16 crop (left 240, width 731 of the 1200x1600 frame) excludes the seated person's leg at the bottom right of the original.
   noPeople("img-20260718-wa0044"),
   noPeople("img-20260420-wa0049"),
+  // The owners' photos and fan clip of 2026-12-04 that show no people.
+  noPeople("own-20261204-de561284"),
+  noPeople("own-20261204-caf998fd"),
+  noPeople("own-20261204-24859440"),
+  noPeople("own-20261204-7e2cc66d"),
+  noPeople("own-20261204-d99970e0"),
+  noPeople("own-20261204-57996d9c"),
+  noPeople("own-20261204-58637346"),
+  noPeople("own-20261204-590db758"),
+  noPeople("own-20261204-e5d003ff"),
   // Brand artwork: the studio logo and derived favicon set, with no people.
   noPeople("logo-calma-inquieta"),
   // Kept although no asset uses it any more: the old backdrop source (replaced by wa0044).

@@ -209,44 +209,13 @@ describe("the warm-graded home media", () => {
   const ratio = ({ width, height }: { width: number; height: number }) =>
     width / height;
 
-  it("the mobile hero backdrop is the 9:16 paper-feather lamp crop of 480 and 720 px, from a source with no people", () => {
-    const backdrop = imageAsset("home-hero-backdrop");
-
-    expect(backdrop).toMatchObject({
-      area: "home",
-      format: "webp",
-      sourceId: "img-20260718-wa0044",
-    });
-    expect(backdrop.variants.map(({ width }) => width)).toEqual([480, 720]);
-    for (const variant of backdrop.variants) {
-      expect(ratio(variant)).toBeCloseTo(9 / 16, 2);
-    }
-    expect(
-      MEDIA_RIGHTS.find(({ sourceId }) => sourceId === backdrop.sourceId),
-    ).toEqual({
-      sourceId: "img-20260718-wa0044",
-      people: "none",
-      consent: "not-required",
-    });
-    expect(mentionsExcludedSource(backdrop.sourceId, EXCLUDED_SOURCES)).toBe(
-      false,
-    );
-    expect(findCopyViolations([backdrop.alt])).toEqual([]);
-    expect(backdrop.alt).toMatch(/lámpara/u);
-    for (const variant of backdrop.variants) {
-      expect(publishedPaths(registry).has(variant.path), variant.path).toBe(
-        true,
-      );
-    }
-  });
-
-  it("the curated photos give the desktop collage tall, square and wide ratios", () => {
+  it("the curated photos give the hero collage its tall and square frames", () => {
     const first = (id: string) => ratio(imageAsset(id).variants[0]);
 
-    expect(first("home-hero-desktop")).toBeCloseTo(3 / 4, 2);
-    expect(first("home-collage-square")).toBeCloseTo(1, 2);
-    expect(first("home-collage-wide")).toBeCloseTo(4 / 3, 2);
-    expect(first("home-teaser")).toBeCloseTo(4 / 5, 2);
+    expect(first("home-hero-hands")).toBeCloseTo(9 / 16, 2);
+    expect(first("home-hero-nativity")).toBeCloseTo(1, 2);
+    expect(first("home-hero-basket")).toBeCloseTo(1, 2);
+    expect(first("home-clay-tray")).toBeCloseTo(4 / 5, 2);
     expect(first("about-comunidad")).toBeCloseTo(4 / 3, 2);
   });
 
@@ -257,7 +226,7 @@ describe("the warm-graded home media", () => {
   });
 });
 
-describe("the band photos", () => {
+describe("the owner photos of 2026-12", () => {
   const imageAsset = (id: string) => {
     const asset = assets.find((candidate) => candidate.id === id);
     if (asset?.kind !== "image") {
@@ -270,44 +239,101 @@ describe("the band photos", () => {
   const ledger = (sourceId: string) =>
     MEDIA_RIGHTS.find((entry) => entry.sourceId === sourceId);
 
-  const BANDS = [
+  const OWNER_PHOTOS = [
     {
-      id: "home-band-hands",
-      sourceId: "img-20260425-wa0049",
+      id: "home-hero-hands",
+      sourceId: "own-20261204-1c96aa09",
       people: "hands",
-      ratio: 4 / 5,
+      ratio: 9 / 16,
+      widths: [360, 720],
     },
     {
-      id: "home-catalog-weaving",
-      sourceId: "img-20260411-wa0110",
-      people: "hands",
-      ratio: 4 / 5,
-    },
-    {
-      id: "home-catalog-looms",
-      sourceId: "img-20260420-wa0049",
+      id: "home-hero-nativity",
+      sourceId: "own-20261204-57996d9c",
       people: "none",
-      ratio: 3 / 2,
+      ratio: 1,
+      widths: [360, 720],
+    },
+    {
+      id: "home-hero-basket",
+      sourceId: "own-20261204-d99970e0",
+      people: "none",
+      ratio: 1,
+      widths: [360, 720],
+    },
+    {
+      id: "home-hands-mat",
+      sourceId: "own-20261204-925430e6",
+      people: "hands",
+      ratio: 4 / 5,
+      widths: [480, 960],
+    },
+    {
+      id: "home-mirror-baskets",
+      sourceId: "own-20261204-caf998fd",
+      people: "none",
+      ratio: 4 / 5,
+      widths: [480, 959],
+    },
+    {
+      id: "home-clay-tray",
+      sourceId: "own-20261204-ba000556",
+      people: "hands",
+      ratio: 4 / 5,
+      widths: [480, 960],
+    },
+    {
+      id: "home-basket-throw",
+      sourceId: "own-20261204-58637346",
+      people: "none",
+      ratio: 4 / 5,
+      widths: [480, 720],
+    },
+    {
+      id: "home-chair-frame",
+      sourceId: "own-20261204-de561284",
+      people: "none",
+      ratio: 1153 / 1223,
+      widths: [480, 960],
+    },
+    {
+      id: "home-painted-runners",
+      sourceId: "own-20261204-24859440",
+      people: "none",
+      ratio: 4 / 5,
+      widths: [480, 960],
+    },
+    {
+      id: "home-painted-detail",
+      sourceId: "own-20261204-590db758",
+      people: "none",
+      ratio: 4 / 5,
+      widths: [480, 677],
+    },
+    {
+      id: "home-crochet",
+      sourceId: "own-20261204-7e2cc66d",
+      people: "none",
+      ratio: 4 / 5,
+      widths: [480, 960],
     },
   ] as const;
 
-  it.each(BANDS)(
-    "$id is a warm-graded home WebP of ratio $ratio from $sourceId, at 480 and 960 px or less",
-    (band) => {
-      const asset = imageAsset(band.id);
+  it.each(OWNER_PHOTOS)(
+    "$id is a warm-graded home WebP of ratio $ratio from $sourceId at $widths px",
+    (photo) => {
+      const asset = imageAsset(photo.id);
 
       expect(asset).toMatchObject({
         area: "home",
         format: "webp",
-        sourceId: band.sourceId,
+        sourceId: photo.sourceId,
       });
-      expect(asset.variants.length).toBeGreaterThanOrEqual(2);
-      expect(asset.variants[0].width).toBe(480);
+      expect(asset.variants.map(({ width }) => width)).toEqual(photo.widths);
       for (const variant of asset.variants) {
-        expect(variant.width).toBeLessThanOrEqual(960);
-        expect(ratio(variant), variant.path).toBeCloseTo(band.ratio, 2);
+        expect(ratio(variant), variant.path).toBeCloseTo(photo.ratio, 2);
         expect(variant.path).toMatch(
-          new RegExp(`^/media/home/${band.id}-${String(variant.width)}[.]`),
+          new RegExp(`^/media/home/${photo.id}-${String(variant.width)}[.]`),
         );
         expect(publishedPaths(registry).has(variant.path), variant.path).toBe(
           true,
@@ -316,18 +342,31 @@ describe("the band photos", () => {
       expect(asset.decorative).toBeUndefined();
       expect(findCopyViolations([asset.alt])).toEqual([]);
       expect(asset.alt.trim().length).toBeGreaterThan(20);
-      expect(ledger(band.sourceId)).toEqual({
-        sourceId: band.sourceId,
-        people: band.people,
+      expect(ledger(photo.sourceId)).toEqual({
+        sourceId: photo.sourceId,
+        people: photo.people,
         consent: "not-required",
       });
     },
   );
 
-  it("the weaving band is the only asset placed from the hands-only catalog pick", () => {
-    expect(
-      assets.filter(({ sourceId }) => sourceId === "img-20260411-wa0110"),
-    ).toHaveLength(1);
+  it("retires the Inicio photos the owners replaced", () => {
+    const ids = new Set(assets.map(({ id }) => id));
+    for (const retired of [
+      "home-hero-mobile",
+      "home-hero-desktop",
+      "home-hero-backdrop",
+      "home-collage-wide",
+      "home-collage-square",
+      "home-teaser",
+      "home-catalog-weaving",
+      "home-catalog-looms",
+      "home-band-hands",
+      "home-loop",
+      "home-loop-poster",
+    ]) {
+      expect(ids.has(retired), retired).toBe(false);
+    }
   });
 });
 
@@ -698,22 +737,22 @@ describe("public/_headers", () => {
 
 describe("the media refs", () => {
   it("builds an image reference with its srcSet, preferring the widest variant at or below 960", () => {
-    const hero = MEDIA_ASSETS[0];
-    const [small, medium, large] = hero.variants;
+    const asset = imageAssetOf("home-hands-mat");
+    const [small, large] = asset.variants;
+    if (!small || !large) throw new Error("home-hands-mat needs two variants");
 
-    expect(hero.id).toBe("home-hero-mobile");
-    expect(imageRef("home-hero-mobile")).toEqual({
-      src: medium.path,
-      alt: hero.alt,
-      width: 720,
-      height: 900,
-      srcSet: `${small.path} 480w, ${medium.path} 720w, ${large.path} 1080w`,
+    expect(imageRef("home-hands-mat")).toEqual({
+      src: large.path,
+      alt: asset.alt,
+      width: 960,
+      height: 1200,
+      srcSet: `${small.path} 480w, ${large.path} 960w`,
     });
   });
 
   it("honors a preferred width", () => {
-    expect(imageRef("home-hero-desktop", 1600).width).toBe(1600);
-    expect(imageRef("home-hero-desktop", 480).width).toBe(480);
+    expect(imageRef("home-hands-mat", 960).width).toBe(960);
+    expect(imageRef("home-hands-mat", 480).width).toBe(480);
   });
 
   it("throws for an id that is not a registered image", () => {
@@ -723,12 +762,20 @@ describe("the media refs", () => {
   });
 
   it("pairs the phone and desktop crops of one slot", () => {
-    expect(artDirected("home-hero-mobile", "home-hero-desktop")).toEqual({
-      mobile: imageRef("home-hero-mobile"),
-      desktop: imageRef("home-hero-desktop"),
+    expect(artDirected("home-hero-nativity", "home-hero-basket")).toEqual({
+      mobile: imageRef("home-hero-nativity"),
+      desktop: imageRef("home-hero-basket"),
     });
   });
 });
+
+function imageAssetOf(id: string) {
+  const asset = assets.find((candidate) => candidate.id === id);
+  if (asset?.kind !== "image") {
+    throw new Error(`${id} is not a registered image`);
+  }
+  return asset;
+}
 
 describe("the ambient loops", () => {
   const VIDEO_DIR = "/media/video/";
@@ -736,7 +783,7 @@ describe("the ambient loops", () => {
     (path) => path.startsWith(VIDEO_DIR) && /\.(mp4|webm)$/.test(path),
   );
   const loops = assets.filter((asset) => asset.kind === "video");
-  const loop = loops.find(({ id }) => id === "home-loop");
+  const loop = loops.find(({ id }) => id === "home-loop-fan");
 
   const ABOUT_LOOPS = [
     {
@@ -782,7 +829,7 @@ describe("the ambient loops", () => {
     return types;
   }
 
-  const ids = ["home-loop", ...ABOUT_LOOPS.map(({ id }) => id)];
+  const ids = ["home-loop-fan", ...ABOUT_LOOPS.map(({ id }) => id)];
 
   it("the registry holds the home loop and the three About loops, each with one WebM and one MP4", () => {
     expect(loops.map(({ id }) => id)).toEqual(ids);
@@ -816,17 +863,18 @@ describe("the ambient loops", () => {
     }
   });
 
-  it("the home loop is 720x900, at most 6 seconds, without audio", () => {
+  it("the home loop is the owners' 360x640 fan clip, at most 8 seconds, without audio", () => {
     expect(loop).toMatchObject({
       kind: "video",
       area: "video",
-      width: 720,
-      height: 900,
+      width: 360,
+      height: 640,
       audio: false,
+      posterId: "home-loop-fan-poster",
     });
     expect(
       loop?.kind === "video" ? loop.durationSeconds : 99,
-    ).toBeLessThanOrEqual(6);
+    ).toBeLessThanOrEqual(8);
   });
 
   it.each(ABOUT_LOOPS)(
@@ -868,11 +916,11 @@ describe("the ambient loops", () => {
     return poster;
   };
 
-  it.each(["home-loop", ...ABOUT_LOOPS.map(({ id }) => id)])(
+  it.each(["home-loop-fan", ...ABOUT_LOOPS.map(({ id }) => id)])(
     "the poster of %s resolves to a decorative registered image of the video area",
     (id) => {
       const poster = posterOf(id);
-      const ratio = id === "home-loop" ? 4 / 5 : 9 / 16;
+      const ratio = 9 / 16;
 
       expect(poster).toMatchObject({
         area: "video",
@@ -892,7 +940,11 @@ describe("the ambient loops", () => {
 
   it("the loop sources are in the ledger with their people class, not required, and are not excluded", () => {
     const expected = [
-      { id: "home-loop", sourceId: "vid-20261014-185300580", people: "hands" },
+      {
+        id: "home-loop-fan",
+        sourceId: "own-20261204-e5d003ff",
+        people: "none",
+      },
       ...ABOUT_LOOPS,
     ];
     for (const { id, sourceId, people } of expected) {

@@ -554,7 +554,7 @@ describe("Inicio bands and motifs", () => {
       band.getAttribute("data-tone"),
     );
 
-    expect(tones).toEqual(["canvas", "canvas", "white", "sand", "cocoa"]);
+    expect(tones).toEqual(["caramel", "canvas", "white", "sand", "cocoa"]);
     expect(container.querySelectorAll("[data-bleed='true']")).toHaveLength(5);
   });
 
@@ -578,7 +578,7 @@ describe("Inicio bands and motifs", () => {
 
     expect(
       bands(container).map((band) => band.getAttribute("data-tone")),
-    ).toEqual(["canvas", "canvas", "sand", "cocoa"]);
+    ).toEqual(["caramel", "canvas", "sand", "cocoa"]);
     expect(
       screen.getByRole("heading", { name: "Tu lugar para crear" }),
     ).toBeInTheDocument();
@@ -608,12 +608,14 @@ describe("Inicio bands and motifs", () => {
     expect(container.querySelectorAll(".motif-flight")).toHaveLength(0);
   });
 
-  it("scatters sprigs over the hero, the catalog edge, the teaser and the contact band", async () => {
+  it("scatters sprigs over the catalog edge, the teaser and the contact band, none on the hero", async () => {
     const { container } = await renderInicio({});
+    const hero = screen.getByRole("heading", { level: 1 }).closest("section");
 
+    expect(hero?.querySelector("[data-variant]")).toBeNull();
     expect(
       container.querySelectorAll("[data-variant]").length,
-    ).toBeGreaterThanOrEqual(5);
+    ).toBeGreaterThanOrEqual(3);
     for (const sprig of container.querySelectorAll("[data-variant]")) {
       expect(sprig).toHaveAttribute("aria-hidden", "true");
     }

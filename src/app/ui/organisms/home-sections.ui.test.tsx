@@ -400,16 +400,17 @@ describe("home organisms", () => {
       expect(heading.querySelector("em")).toHaveTextContent("sumarte?");
     });
 
-    it("gives the secondary action a solid clay outline that fills on hover", () => {
+    it("gives the secondary action a solid forest outline on a paper fill that turns forest on hover", () => {
       renderBand();
       const instagram = screen.getByRole("link", { name: /Instagram/ });
 
       expect(instagram).toHaveClass(
         "border-2",
         "border-clay-600",
+        "bg-canvas",
         "hover:bg-clay-600",
       );
-      expect(instagram.className).not.toMatch(/border-canvas|bg-canvas/);
+      expect(instagram.className).not.toMatch(/border-canvas/);
     });
 
     it("stacks both actions as full-width pills on phones, each with its own icon", () => {

@@ -20,26 +20,25 @@ const photo = (name: string, width: number, height: number) => ({
 });
 
 const collage = [
-  photo("lead", 960, 1280),
-  photo("wide", 960, 720),
-  photo("square", 960, 960),
+  photo("lead", 720, 1280),
+  photo("left", 720, 720),
+  photo("right", 720, 720),
 ];
 
 const loop = {
   poster: {
-    src: "/media/video/home-loop-poster-720.0a1b2c3d.webp",
-    srcSet:
-      "/media/video/home-loop-poster-480.0a1b2c3d.webp 480w, /media/video/home-loop-poster-720.0a1b2c3d.webp 720w",
+    src: "/media/video/home-loop-fan-poster-360.0a1b2c3d.webp",
+    srcSet: "/media/video/home-loop-fan-poster-360.0a1b2c3d.webp 360w",
     alt: "",
-    width: 720,
-    height: 900,
+    width: 360,
+    height: 640,
   },
   sources: [
-    { src: "/media/video/home-loop-720.0a1b2c3d.webm", type: "video/webm" },
-    { src: "/media/video/home-loop-720.0a1b2c3d.mp4", type: "video/mp4" },
+    { src: "/media/video/home-loop-fan-360.0a1b2c3d.webm", type: "video/webm" },
+    { src: "/media/video/home-loop-fan-360.0a1b2c3d.mp4", type: "video/mp4" },
   ],
-  width: 720,
-  height: 900,
+  width: 360,
+  height: 640,
 };
 
 function renderHero({
@@ -70,11 +69,12 @@ const imgByAlt = (alt: string) => screen.getByAltText(alt);
 const motifsCss = readFileSync("src/app/ui/styles/motifs.css", "utf8");
 
 describe("HeroSection structure", () => {
-  it("is a full-bleed tone band labelled by the h1", () => {
+  it("is a full-bleed caramel band labelled by the h1", () => {
     const { container } = renderHero();
     const band = container.querySelector("section");
 
     expect(band).toHaveAttribute("data-bleed", "true");
+    expect(band).toHaveAttribute("data-tone", "caramel");
     expect(band).toHaveAttribute("aria-labelledby", "hero-title");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute(
@@ -111,7 +111,6 @@ describe("HeroSection structure", () => {
     const bajada = screen.getByText("Equilibrio entre serenidad y movimiento");
     expect(bajada).toBeInTheDocument();
     expect(bajada).toHaveClass("hero-bajada");
-    expect(bajada).not.toHaveClass("max-lg:sr-only");
     expect(screen.getByRole("link", { name: "Ver talleres" })).toHaveAttribute(
       "href",
       "/talleres",
@@ -122,24 +121,22 @@ describe("HeroSection structure", () => {
     );
   });
 
-  it("contains the narrow hero locally with a ratio-driven collage board", () => {
-    expect(motifsCss).toMatch(
-      /@media \(max-width: 63\.999rem\)[\s\S]*?\.hero-stage[\s\S]*?overflow-x: clip/,
-    );
+  it("centres the copy on one axis, between the wings from lg and above them on phones, with the place line closing the band", () => {
+    const rule = (selector: string, css = motifsCss) =>
+      css.match(new RegExp(`${selector}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+    const desktop =
+      motifsCss.match(/@media \(min-width: 64rem\)\s*\{([\s\S]*?)\n\}/)?.[1] ??
+      "";
 
-    const narrowCollage = motifsCss.match(
-      /@media \(max-width: 63\.999rem\)[\s\S]*?\.hero-collage\s*\{([\s\S]*?)\n  \}/,
-    )?.[1];
-
-    expect(narrowCollage).toMatch(/width: min\(100%, 22\.22rem\)/);
-    expect(narrowCollage).toMatch(/height: auto/);
-    expect(narrowCollage).toMatch(/min-height: 0/);
-    expect(narrowCollage).toMatch(/aspect-ratio: 1 \/ 0\.9/);
-    expect(narrowCollage).toMatch(/margin-inline: auto/);
-    expect(narrowCollage).not.toMatch(/height: clamp/);
-    expect(motifsCss).toMatch(
-      /@media \(max-width: 63\.999rem\)[\s\S]*?\.hero-sprig-a \{[\s\S]*?display: none/,
+    expect(rule("\\.hero-copy")).toMatch(/text-align: center/);
+    expect(rule("\\.hero-copy")).toMatch(/align-items: center/);
+    expect(rule("\\.hero-stage > div")).toMatch(
+      /grid-template-areas:\s*"copy copy"\s*"left right"\s*"note note"\s*"tags tags"\s*"place place"/,
     );
+    expect(rule("\\.hero-stage > div", desktop)).toMatch(
+      /grid-template-areas:\s*"left copy right"\s*"left place right"/,
+    );
+    expect(rule("\.hero-location")).toMatch(/grid-area: place/);
   });
 
   it("exports the shared media and sizes", () => {
@@ -150,82 +147,79 @@ describe("HeroSection structure", () => {
   });
 });
 
-describe("HeroSection collage (from lg)", () => {
-  it("shows three photos of different ratios, each with its ratio reserved by CSS", () => {
-    renderHero();
-    const lead = imgByAlt("Foto lead");
-    const wide = imgByAlt("Foto wide");
-    const square = imgByAlt("Foto square");
+describe("HeroSection collage", () => {
+  const wing = (container: HTMLElement, side: "left" | "right") =>
+    container.querySelector(`.hero-wing[data-side="${side}"]`);
 
-    expect(lead).toHaveClass("aspect-3/4");
-    expect(wide).toHaveClass("aspect-4/3");
-    expect(square).toHaveClass("aspect-square");
-    for (const img of [lead, wide, square]) {
-      expect(img).toHaveAttribute("width");
-      expect(img).toHaveAttribute("height");
+  it("builds two mirrored wings: the tall photo and a square on the left, the loop and a square on the right", () => {
+    const { container } = renderHero({ withLoop: loop });
+    const left = wing(container, "left");
+    const right = wing(container, "right");
+
+    expect(left).toContainElement(imgByAlt("Foto lead"));
+    expect(left).toContainElement(imgByAlt("Foto left"));
+    expect(right).toContainElement(imgByAlt("Foto right"));
+    expect(
+      right?.querySelector(`img[src="${loop.poster.src}"]`),
+    ).not.toBeNull();
+    expect(motifsCss).toMatch(
+      /\.hero-wing\[data-side="right"\]\s*\{[^}]*--wing-dir:\s*-1/,
+    );
+  });
+
+  it("prints every photo on white paper held by tape, each frame reserving its ratio", () => {
+    const { container } = renderHero({ withLoop: loop });
+
+    for (const alt of ["Foto lead", "Foto left", "Foto right"]) {
+      const frame = imgByAlt(alt).closest(".bg-surface");
+      expect(frame, alt).not.toBeNull();
+      expect(frame, alt).toHaveClass("tape");
+      expect(imgByAlt(alt)).toHaveAttribute("width");
+      expect(imgByAlt(alt)).toHaveAttribute("height");
     }
+    expect(imgByAlt("Foto lead")).toHaveClass("aspect-9/16");
+    expect(imgByAlt("Foto left")).toHaveClass("aspect-square");
+    expect(imgByAlt("Foto right")).toHaveClass("aspect-square");
+    const loopFrame = container
+      .querySelector(`img[src="${loop.poster.src}"]`)
+      ?.closest(".bg-surface");
+    expect(loopFrame).toHaveClass("tape");
   });
 
-  it("puts the second photo in a white frame and gives the third a torn edge", () => {
-    renderHero();
-    const framed = imgByAlt("Foto wide").closest(".bg-surface");
-    const torn = imgByAlt("Foto square").closest(".photo-torn");
-
-    expect(framed).not.toBeNull();
-    expect(framed).toHaveClass("shadow-lift");
-    expect(torn).not.toBeNull();
-    expect(imgByAlt("Foto lead").closest(".bg-surface")).toBeNull();
-  });
-
-  it("adds the kraft note in the script face and the four tracked keywords", () => {
+  it("adds the kraft note in the script face and the four keywords as paper tags", () => {
     const { container } = renderHero();
     const note = screen.getByText("Crear también es una forma de volver a vos");
 
     expect(note).toHaveAttribute("data-script", "true");
-    expect(note.closest(".paper-torn")).not.toBeNull();
-    const words = [...container.querySelectorAll("ul li")].map(
+    expect(note.closest(".hero-note")).not.toBeNull();
+    const tags = container.querySelector("ul.hero-tags");
+    const words = [...(tags?.querySelectorAll("li") ?? [])].map(
       (item) => item.textContent,
     );
     expect(words).toEqual(["Arte", "Manos", "Encuentro", "Bienestar"]);
+    for (const item of tags?.querySelectorAll("li") ?? []) {
+      expect(item).toHaveClass("paper-tag");
+    }
   });
 
-  it("layers decorative motifs: at least two sprigs and no butterfly", () => {
-    const { container } = renderHero();
-    const sprigs = container.querySelectorAll("[data-variant]");
+  it("draws no sprig and no butterfly", () => {
+    const { container } = renderHero({ withLoop: loop });
 
+    expect(container.querySelector("[data-variant]")).toBeNull();
     expect(container.querySelector(".motif-flight")).toBeNull();
-    expect(sprigs.length).toBeGreaterThanOrEqual(2);
-    for (const sprig of sprigs) {
-      expect(sprig).toHaveAttribute("aria-hidden", "true");
-    }
   });
 
   it("copes with a missing second or third photo", () => {
     renderHero({ photos: collage.slice(0, 1) });
 
     expect(screen.getByAltText("Foto lead")).toBeInTheDocument();
-    expect(screen.queryByAltText("Foto wide")).not.toBeInTheDocument();
-    expect(screen.queryByAltText("Foto square")).not.toBeInTheDocument();
+    expect(screen.queryByAltText("Foto left")).not.toBeInTheDocument();
+    expect(screen.queryByAltText("Foto right")).not.toBeInTheDocument();
   });
 });
 
-describe("HeroSection loading (same collage on every width)", () => {
-  it("renders no phone backdrop: the collage shows on every width", () => {
-    const { container } = renderHero();
-
-    expect(container.querySelector(".hero-backdrop")).toBeNull();
-    expect(container.querySelector(".hero-scrim")).toBeNull();
-    expect(container.querySelector(".hero-collage")).not.toHaveClass(
-      "max-lg:contents",
-    );
-    for (const tile of container.querySelectorAll(
-      ".collage-lead, .collage-torn, .collage-framed",
-    )) {
-      expect(tile).not.toHaveClass("max-lg:hidden");
-    }
-  });
-
-  it("the collage lead is the only eager high priority image, sized per breakpoint", () => {
+describe("HeroSection loading", () => {
+  it("the tall photo is the only eager high priority image, sized per breakpoint", () => {
     const { container } = renderHero({ withLoop: loop });
     const img = imgByAlt("Foto lead");
     const eager = [...container.querySelectorAll("img")].filter(
@@ -259,15 +253,18 @@ describe("HeroSection loop tile", () => {
   const tile = (container: HTMLElement) =>
     container.querySelector(`img[src="${loop.poster.src}"]`)?.parentElement;
 
-  it("is one collage tile that follows the text in DOM order", () => {
+  it("is the right wing's tall print and follows the text in DOM order", () => {
     const { container } = renderHero({ withLoop: loop });
     const element = tile(container);
 
     expect(
       container.querySelectorAll(`img[src="${loop.poster.src}"]`),
     ).toHaveLength(1);
-    expect(element).toHaveStyle({ aspectRatio: "720 / 900" });
-    expect(element?.closest(".collage-loop")).not.toBeNull();
+    expect(element).toHaveStyle({ aspectRatio: "360 / 640" });
+    expect(element?.closest(".hero-wing")).toHaveAttribute(
+      "data-side",
+      "right",
+    );
     for (const text of [
       screen.getByRole("heading", { level: 1 }),
       screen.getByRole("link", { name: "Ver workshops" }),

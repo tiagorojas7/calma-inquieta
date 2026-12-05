@@ -648,27 +648,21 @@ describe("hero collage stylesheet", () => {
     }
   });
 
-  it("the phone band slides under the sticky header and fills the first viewport", () => {
-    const stage = rule(".hero-stage")?.body ?? "";
-
-    expect(css).toMatch(/--hero-header:\s*[0-9.]+rem/);
-    expect(stage).toMatch(/margin-top:\s*calc\(var\(--hero-header\) \* -1\)/);
-    expect(stage).toMatch(/padding-top:\s*var\(--hero-header\)/);
-    expect(stage).toMatch(/min-height:\s*100svh/);
-  });
-
-  it("the hero fills the viewport on phones and desktop, with a vh fallback before svh", () => {
+  it("the band starts under the sticky header and fills the rest of the first viewport, with a vh fallback before svh", () => {
     const phone = rule(".hero-stage")?.body ?? "";
     const desktop = rule(".hero-stage", fromLg)?.body ?? "";
     const heights = [...phone.matchAll(/min-height:\s*([^;]+);/g)].map(
       (match) => match[1],
     );
 
-    expect(heights).toEqual(["100vh", "100svh"]);
-    // From lg the band keeps the phone height and its slide under the header.
+    expect(css).toMatch(/--hero-header:\s*[0-9.]+rem/);
+    expect(heights).toEqual([
+      "calc(100vh - var(--hero-header))",
+      "calc(100svh - var(--hero-header))",
+    ]);
+    expect(phone).not.toMatch(/margin-top:/);
     expect(desktop).not.toMatch(/min-height:/);
     expect(desktop).not.toMatch(/margin-top:/);
-    expect(desktop).not.toMatch(/padding-top:/);
   });
 
   it("has no phone backdrop, scrim or dark-ground restyle any more", () => {
@@ -681,28 +675,26 @@ describe("hero collage stylesheet", () => {
     }
   });
 
-  it("the collage board lays out its tiles on every width and moves beside the copy from lg", () => {
-    expect(rule(".hero-collage")?.body).toMatch(/position:\s*relative/);
-    expect(rule(".hero-collage")?.body).toMatch(/aspect-ratio:/);
-    expect(rule(".hero-collage", fromLg)?.body).toMatch(/position:\s*absolute/);
+  it("lays the wings on the hero grid: the collage is only a group, each square hangs off its wing", () => {
+    expect(rule(".hero-collage")?.body).toMatch(/display:\s*contents/);
+    expect(rule(".hero-wing")?.body).toMatch(/position:\s*relative/);
+    expect(rule(".wing-square")?.body).toMatch(/position:\s*absolute/);
+    expect(rule(".wing-tall")?.body).toMatch(
+      /rotate:\s*calc\(var\(--wing-dir\)/,
+    );
     for (const selector of [
       ".collage-lead",
       ".collage-torn",
-      ".collage-framed",
-      ".collage-loop",
+      ".hero-keywords",
     ]) {
-      expect(rule(selector)?.body, selector).toMatch(/position:\s*absolute/);
+      expect(css, selector).not.toContain(selector);
     }
-    expect(rule(".hero-keywords")?.body).toMatch(/display:\s*none/);
-    expect(rule(".hero-keywords", fromLg)?.body).toMatch(/display:\s*grid/);
   });
 
-  it("the lead bleeds past the right edge of the board", () => {
-    expect(rule(".collage-lead")?.body).toMatch(/right:\s*-\d+%/);
-  });
-
-  it("the torn photo keeps its shadow on the wrapper, not on the clipped element", () => {
-    expect(rule(".collage-torn")?.body).toMatch(/drop-shadow\(/);
+  it("clipped paper keeps its shadow on the wrapper, not on the clipped element", () => {
+    expect(rule(".hero-tags")?.body).toMatch(/drop-shadow\(/);
+    expect(rule(".paper-tag")?.body).toMatch(/clip-path:\s*polygon\(/);
+    expect(rule(".paper-tag")?.body).not.toMatch(/shadow/);
     expect(rule(".photo-torn")?.body).not.toMatch(/shadow/);
   });
 });

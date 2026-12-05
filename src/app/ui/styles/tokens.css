@@ -29,6 +29,8 @@
   --color-sage-200: #d6dacd; /* secondary: pill background, sage on paper */
   --color-olive-800: #36412f; /* secondary: text on sage */
   --color-tan-400: #a28067; /* brand clay; restricted: decorative rules and ornaments only */
+  --color-caramel-400: #a28067; /* brand clay, the primary brown, as a ground: the caramel band */
+  --color-espresso-950: #1f160f; /* text on the caramel band */
   --color-white: #ffffff; /* on-primary text */
   --color-cocoa-900: #4f3b2d; /* primary deep brown: the deep bands */
   --color-apricot-300: #dcc3ad; /* light clay: accent text on forest only */

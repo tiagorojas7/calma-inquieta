@@ -6,7 +6,7 @@ export function Breadcrumb({
   items: { label: string; href?: string }[];
 }) {
   return (
-    <nav aria-label={label}>
+    <nav aria-label={label} data-breadcrumb>
       <ol className="flex flex-wrap items-center gap-2 text-sm text-ink-600">
         {items.map((item, index) => {
           const isLast = index === items.length - 1;

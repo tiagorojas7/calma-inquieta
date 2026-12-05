@@ -62,6 +62,10 @@
   color: var(--color-canvas);
 }
 
+.tone-caramel [data-breadcrumb] :is(ol, a) {
+  color: var(--color-espresso-950);
+}
+
 .paper-grain {
   position: relative;
   isolation: isolate;

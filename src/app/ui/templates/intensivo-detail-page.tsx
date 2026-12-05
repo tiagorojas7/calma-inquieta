@@ -1,5 +1,6 @@
 import { ButtonLink } from "../atoms/button";
 import { Heading } from "../atoms/heading";
+import { Frame } from "../atoms/frame";
 import { Image } from "../atoms/image";
 import { Pill } from "../atoms/pill";
 import { microcopy } from "../microcopy";
@@ -13,6 +14,7 @@ import { StickyAction } from "../molecules/sticky-action";
 import { TeacherBlock } from "../molecules/teacher-block";
 import { TimePill } from "../molecules/time-pill";
 import { GalleryGrid } from "../organisms/gallery-grid";
+import { PageIntro } from "../organisms/page-intro";
 
 type DetailImage = {
   src: string;
@@ -85,19 +87,17 @@ export function IntensivoDetailPage({
   action,
 }: IntensivoDetailProps) {
   return (
-    <article className="flex flex-col gap-10 pt-page-top pb-section">
-      <Breadcrumb {...breadcrumb} />
-      <header className="flex flex-col gap-3">
-        <Heading level={1}>{name}</Heading>
-        <p className="font-body text-xl italic text-ink-900">{dateLine}</p>
+    <article className="flex flex-col gap-10 pb-section">
+      <PageIntro above={<Breadcrumb {...breadcrumb} />} heading={name}>
+        <p className="font-body text-xl italic">{dateLine}</p>
         <div className="flex flex-wrap items-center gap-2">
           <TimePill>{timeRange}</TimePill>
           <TimePill>{duration}</TimePill>
           {materialsBadge ? <Pill>{materialsBadge}</Pill> : null}
           {seats ? <Pill>{seats}</Pill> : null}
         </div>
-        <p className="max-w-prose text-ink-700">{oneDay}</p>
-      </header>
+        <p className="max-w-prose">{oneDay}</p>
+      </PageIntro>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <BookingSummary>
           {projects && projects.length > 0 ? null : (
@@ -128,11 +128,9 @@ export function IntensivoDetailPage({
           ) : null}
         </BookingSummary>
         <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
-          <Image
-            {...image}
-            aboveTheFold
-            className="w-full rounded-md object-cover"
-          />
+          <Frame className="tape">
+            <Image {...image} aboveTheFold className="w-full object-cover" />
+          </Frame>
           <p className="max-w-prose whitespace-pre-line text-ink-700">
             {description}
           </p>

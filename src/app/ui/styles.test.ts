@@ -627,6 +627,9 @@ describe("layout stylesheet", () => {
     expect(css).toMatch(
       /\.tone-caramel \.drop-cap::first-letter\s*\{[^}]*color:\s*var\(--color-canvas\)/,
     );
+    expect(css).toMatch(
+      /\.tone-caramel \[data-breadcrumb\] :is\(ol, a\)\s*\{[^}]*color:\s*var\(--color-espresso-950\)/,
+    );
   });
 
   it("lets the deep brown footer meet the closing band with no paper strip between them", () => {

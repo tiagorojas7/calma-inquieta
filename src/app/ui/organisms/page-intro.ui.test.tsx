@@ -60,6 +60,23 @@ describe("PageIntro", () => {
     ).toBeTruthy();
   });
 
+  it("sets a trail above the h1 and leaves out the lead when there is none", () => {
+    const { container } = render(
+      <PageIntro
+        above={<nav aria-label="Migas">Talleres</nav>}
+        heading="Cerámica"
+      />,
+    );
+    const trail = screen.getByRole("navigation", { name: "Migas" });
+
+    expect(
+      trail.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(container.querySelector("section")).toContainElement(trail);
+    expect(container.querySelector(".text-lead")).toBeNull();
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <PageIntro heading="Talleres" intro="Propuestas para vos." />,

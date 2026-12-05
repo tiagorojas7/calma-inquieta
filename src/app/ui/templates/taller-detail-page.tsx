@@ -1,4 +1,5 @@
 import { Heading } from "../atoms/heading";
+import { Frame } from "../atoms/frame";
 import { Image } from "../atoms/image";
 import { ButtonLink } from "../atoms/button";
 import { Text } from "../atoms/text";
@@ -12,6 +13,7 @@ import { StickyAction } from "../molecules/sticky-action";
 import { TeacherBlock } from "../molecules/teacher-block";
 import { TurnoList } from "../molecules/turno-list";
 import { GalleryGrid } from "../organisms/gallery-grid";
+import { PageIntro } from "../organisms/page-intro";
 import {
   ProjectSection,
   type ProjectSectionProps,
@@ -70,11 +72,8 @@ export function TallerDetailPage({
   gallery,
 }: TallerDetailProps) {
   return (
-    <article className="flex flex-col gap-10 pt-page-top pb-section">
-      <Breadcrumb {...breadcrumb} />
-      <header className="flex flex-col gap-3">
-        <Heading level={1}>{name}</Heading>
-      </header>
+    <article className="flex flex-col gap-10 pb-section">
+      <PageIntro above={<Breadcrumb {...breadcrumb} />} heading={name} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <BookingSummary>
           {turnos.length ? (
@@ -106,12 +105,14 @@ export function TallerDetailPage({
           ) : null}
         </BookingSummary>
         <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
-          <Image
-            {...image}
-            aboveTheFold
-            intrinsicRatio={false}
-            className="aspect-3/2 h-auto w-full rounded-md object-cover lg:aspect-4/3"
-          />
+          <Frame className="tape">
+            <Image
+              {...image}
+              aboveTheFold
+              intrinsicRatio={false}
+              className="aspect-3/2 h-auto w-full object-cover lg:aspect-4/3"
+            />
+          </Frame>
           <p className="max-w-prose whitespace-pre-line text-ink-700">
             {description}
           </p>

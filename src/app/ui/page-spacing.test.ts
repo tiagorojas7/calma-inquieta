@@ -9,8 +9,6 @@ const tokens = readFileSync("src/app/ui/styles/tokens.css", "utf8");
 /** Page templates: the first thing under the navbar is their title. */
 const TEMPLATES = [
   "private-event-page",
-  "taller-detail-page",
-  "intensivo-detail-page",
   "order-page",
   "enrollment-page",
   "intensivo-request-page",
@@ -20,7 +18,12 @@ const TEMPLATES = [
 ] as const;
 
 /** Templates that open on the caramel intro band, which owns the page-top. */
-const INTRO_TEMPLATES = ["catalog-listing-page", "private-event-page"] as const;
+const INTRO_TEMPLATES = [
+  "catalog-listing-page",
+  "private-event-page",
+  "taller-detail-page",
+  "intensivo-detail-page",
+] as const;
 
 describe("space between the navbar and a page title", () => {
   it("defines a page-top token that is much smaller than the section rhythm", () => {

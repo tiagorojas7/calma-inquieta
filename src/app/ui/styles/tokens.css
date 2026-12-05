@@ -16,7 +16,7 @@
      colour or the darker or lighter step its role needs to pass its pair. */
   --color-canvas: #f3f2ee; /* paper: page background */
   --color-surface: #ffffff; /* cards */
-  --color-sand-100: #e9e3dc; /* warm sand cream: the hero, intros and soft bands */
+  --color-sand-100: #f0e6d8; /* linen cream: the hero, intros and soft bands (#e9e3dc read grey) */
   --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
   --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
   --color-ink-900: #3a2a1f; /* deep brown: headings, nav text */

@@ -852,6 +852,12 @@ describe("T7 home stylesheet", () => {
   });
 });
 
+describe("warm grounds", () => {
+  it("sets the light bands on the linen cream, warm enough not to read grey", () => {
+    expect(readStyles("tokens.css")).toMatch(/--color-sand-100:\s*#f0e6d8;/);
+  });
+});
+
 describe("button greens", () => {
   it("fills every button with the brand sage and darkens it to the medium green on hover", () => {
     const tokens = readStyles("tokens.css");

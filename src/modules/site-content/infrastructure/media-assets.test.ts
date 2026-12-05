@@ -738,15 +738,17 @@ describe("public/_headers", () => {
 describe("the media refs", () => {
   it("builds an image reference with its srcSet, preferring the widest variant at or below 960", () => {
     const asset = imageAssetOf("home-hands-mat");
-    const [small, large] = asset.variants;
-    if (!small || !large) throw new Error("home-hands-mat needs two variants");
+    const paths = asset.variants.map((variant) => variant.path);
 
+    expect(paths).toHaveLength(2);
     expect(imageRef("home-hands-mat")).toEqual({
-      src: large.path,
+      src: paths[1],
       alt: asset.alt,
       width: 960,
       height: 1200,
-      srcSet: `${small.path} 480w, ${large.path} 960w`,
+      srcSet: paths
+        .map((path, index) => (index === 0 ? `${path} 480w` : `${path} 960w`))
+        .join(", "),
     });
   });
 

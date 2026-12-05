@@ -32,11 +32,19 @@
 }
 
 .tone-caramel
-  :is(h1, h2, h3, h4, p, li, dt, dd, figcaption, blockquote, [data-eyebrow]):not(
-    .paper-note *,
-    .paper-tag,
-    .bg-surface *
-  ) {
+  :is(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    li,
+    dt,
+    dd,
+    figcaption,
+    blockquote,
+    [data-eyebrow]
+  ):not(.paper-note *, .paper-tag, .bg-surface *) {
   color: inherit;
 }
 

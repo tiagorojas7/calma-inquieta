@@ -852,6 +852,15 @@ describe("T7 home stylesheet", () => {
   });
 });
 
+describe("button greens", () => {
+  it("fills every button with the brand sage and darkens it to the medium green on hover", () => {
+    const tokens = readStyles("tokens.css");
+
+    expect(tokens).toMatch(/--color-clay-600:\s*#5b6751;/);
+    expect(tokens).toMatch(/--color-clay-700:\s*#4a5843;/);
+  });
+});
+
 describe("identity stylesheet", () => {
   const css = readStyles("identity.css");
 

@@ -18,7 +18,7 @@ const lift =
 const disabled =
   "disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:shadow-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:translate-y-0 aria-disabled:hover:shadow-none";
 
-// Every button wears the secondary brand colour, forest green (clay-*
+// Every button wears the secondary brand colour, sage green (clay-*
 // tokens); the brown primary stays in bands, links and accents.
 const secondary = `${lift} border-2 border-clay-600 bg-canvas text-clay-600 hover:bg-clay-600 hover:text-white active:border-clay-700 active:bg-clay-700 active:text-white ${focus} ${disabled}`;
 const tertiary =

@@ -135,6 +135,24 @@ export const COLOR_TOKEN_PAIRS: readonly ColorTokenPair[] = [
     usage: "Button fill against the caramel band",
   },
   { fg: "clay-800", bg: "canvas", kind: "ui", usage: "Focus ring" },
+  {
+    fg: "canvas",
+    bg: "cocoa-900",
+    kind: "ui",
+    usage: "Focus ring on the deep brown footer",
+  },
+  {
+    fg: "espresso-950",
+    bg: "caramel-400",
+    kind: "ui",
+    usage: "Footer social glyph and focus ring on the caramel",
+  },
+  {
+    fg: "espresso-950",
+    bg: "sand-300",
+    kind: "ui",
+    usage: "Footer social glyph on hover",
+  },
   { fg: "clay-800", bg: "surface", kind: "ui", usage: "Focus ring" },
   { fg: "clay-800", bg: "sand-200", kind: "ui", usage: "Focus ring" },
   {

@@ -17,6 +17,19 @@ describe("PaperNote", () => {
     expect(text).toHaveClass("font-script", "text-ink-900");
   });
 
+  it("takes a caramel sheet with espresso script, for sand grounds where kraft would vanish", () => {
+    const { container } = render(<PaperNote paper="caramel">Hola</PaperNote>);
+
+    expect(container.querySelector(".paper-torn")).toHaveClass(
+      "bg-caramel-400",
+    );
+    expect(container.querySelector(".paper-torn")).not.toHaveClass(
+      "bg-sand-300",
+    );
+    expect(screen.getByText("Hola")).toHaveClass("text-espresso-950");
+    expect(screen.getByText("Hola")).not.toHaveClass("text-ink-900");
+  });
+
   it("holds the sheet with a tape strip and paints it in one flat colour", () => {
     const { container } = render(<PaperNote>Hola</PaperNote>);
 

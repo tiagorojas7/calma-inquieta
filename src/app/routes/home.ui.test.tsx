@@ -554,7 +554,7 @@ describe("Inicio bands and motifs", () => {
       band.getAttribute("data-tone"),
     );
 
-    expect(tones).toEqual(["caramel", "canvas", "white", "caramel", "cocoa"]);
+    expect(tones).toEqual(["dune", "canvas", "white", "caramel", "cocoa"]);
     expect(container.querySelectorAll("[data-bleed='true']")).toHaveLength(5);
   });
 
@@ -578,7 +578,7 @@ describe("Inicio bands and motifs", () => {
 
     expect(
       bands(container).map((band) => band.getAttribute("data-tone")),
-    ).toEqual(["caramel", "canvas", "caramel", "cocoa"]);
+    ).toEqual(["dune", "canvas", "caramel", "cocoa"]);
     expect(
       screen.getByRole("heading", { name: "Tu lugar para crear" }),
     ).toBeInTheDocument();

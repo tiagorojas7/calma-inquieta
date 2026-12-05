@@ -41,11 +41,12 @@ type Props = {
 };
 
 /**
- * The hero collage (S2, S3): two mirrored wings on the caramel ground, so the
+ * The hero collage (S2, S3): two mirrored wings on the sand ground, so the
  * band reads as one symmetric board. The left wing holds the tall photo and a
  * square print, the right wing the fan loop and the other square; every print
  * is white paper held by a strip of tape and turned away from the axis
- * (motifs.css `.hero-wing`). The kraft note and the keyword tags are paper
+ * (motifs.css `.hero-wing`). The caramel note (kraft would vanish on the
+ * sand) and the keyword tags are paper
  * stickers laid over the wings. The collage div only groups the pieces: it is
  * `display: contents`, so each piece takes its own area of the hero grid.
  */
@@ -101,7 +102,7 @@ export function HeroCollage({ photos, note, keywords, loop }: Props) {
           </Frame>
         ) : null}
       </div>
-      <PaperNote tilt="left" className="hero-note">
+      <PaperNote tilt="left" paper="caramel" className="hero-note">
         {note}
       </PaperNote>
       <ul className="hero-tags" aria-label="Lo que encontrás">

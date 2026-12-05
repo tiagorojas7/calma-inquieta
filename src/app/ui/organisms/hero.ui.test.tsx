@@ -69,12 +69,17 @@ const imgByAlt = (alt: string) => screen.getByAltText(alt);
 const motifsCss = readFileSync("src/app/ui/styles/motifs.css", "utf8");
 
 describe("HeroSection structure", () => {
-  it("is a full-bleed caramel band labelled by the h1", () => {
+  it("is a full-bleed sand band labelled by the h1, with the note on caramel paper so it stands out", () => {
     const { container } = renderHero();
     const band = container.querySelector("section");
 
     expect(band).toHaveAttribute("data-bleed", "true");
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "dune");
+    expect(band).toHaveClass("bg-sand-300");
+    expect(band?.className).not.toContain("caramel");
+    expect(container.querySelector(".hero-note .paper-torn")).toHaveClass(
+      "bg-caramel-400",
+    );
     expect(band).toHaveClass("band-torn");
     expect(band).toHaveAttribute("aria-labelledby", "hero-title");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

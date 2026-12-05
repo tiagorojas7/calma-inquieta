@@ -9,6 +9,7 @@ import type { HTMLAttributes, PropsWithChildren } from "react";
 const toneClasses = {
   accent: "text-terracotta-700",
   ink: "text-ink-900",
+  espresso: "text-espresso-950",
   light: "text-canvas",
 } as const;
 
@@ -22,7 +23,7 @@ export function ScriptText({
   ...props
 }: PropsWithChildren<HTMLAttributes<HTMLElement>> & {
   as?: "span" | "p" | "div";
-  /** accent: terracotta on canvas/sand; ink: ink-900; light: canvas on a clay band. */
+  /** accent: terracotta on canvas/sand; ink: ink-900; espresso: on caramel paper; light: canvas on a clay band. */
   tone?: ScriptTextTone;
 }) {
   return (

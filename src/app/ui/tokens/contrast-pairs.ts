@@ -153,6 +153,26 @@ export const COLOR_TOKEN_PAIRS: readonly ColorTokenPair[] = [
     kind: "ui",
     usage: "Footer social glyph on hover",
   },
+  { fg: "ink-900", bg: "sand-300", kind: "text", usage: "Hero headings" },
+  { fg: "ink-700", bg: "sand-300", kind: "text", usage: "Hero body text" },
+  {
+    fg: "terracotta-700",
+    bg: "sand-300",
+    kind: "large-text",
+    usage: "Accent italic in the hero title",
+  },
+  {
+    fg: "clay-800",
+    bg: "sand-300",
+    kind: "ui",
+    usage: "Focus ring and arrow on the hero",
+  },
+  {
+    fg: "clay-600",
+    bg: "sand-300",
+    kind: "ui",
+    usage: "Hero button fill and location pin",
+  },
   { fg: "clay-800", bg: "surface", kind: "ui", usage: "Focus ring" },
   { fg: "clay-800", bg: "sand-200", kind: "ui", usage: "Focus ring" },
   {

@@ -111,12 +111,12 @@ describe("public layout header backdrop", () => {
     );
   });
 
-  it("feeds the footer the logo and the directions link", async () => {
+  it("feeds the deep brown footer the light logo and the directions link", async () => {
     renderLayout();
 
     await screen.findByRole("banner");
     const footer = screen.getByRole("contentinfo");
-    expect(footer.querySelector("img")).toHaveAttribute("src", logo.src);
+    expect(footer.querySelector("img")).toHaveAttribute("src", logoLight.src);
     expect(screen.getByRole("link", { name: /cómo llegar/i })).toHaveAttribute(
       "href",
       layoutData.directionsHref,

@@ -1,9 +1,9 @@
 import type { HTMLAttributes, PropsWithChildren } from "react";
 
 /**
- * Handwritten accent (S3): Caveat 600 for notes and highlighted phrases. The
- * `text-script` token never goes below 1.5rem (24 px), so it is always
- * legible. Decorative emphasis only: keep the surrounding sentence readable
+ * Handwritten accent (S3, branding "Detalles"): Qwitcher Grypen for notes
+ * and highlighted phrases. The `text-script` token never goes below 2.25rem
+ * (36 px), because the script's x-height is tiny. Decorative emphasis only: keep the surrounding sentence readable
  * without it.
  */
 const toneClasses = {
@@ -29,7 +29,7 @@ export function ScriptText({
     <Tag
       {...props}
       data-script="true"
-      className={`font-script text-script font-semibold ${toneClasses[tone]} ${className}`.trim()}
+      className={`font-script text-script font-bold ${toneClasses[tone]} ${className}`.trim()}
     >
       {children}
     </Tag>

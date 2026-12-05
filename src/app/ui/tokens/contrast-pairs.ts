@@ -104,6 +104,18 @@ export const COLOR_TOKEN_PAIRS: readonly ColorTokenPair[] = [
     kind: "ui",
     usage: "Button fill and outline border against the page",
   },
+  {
+    fg: "clay-600",
+    bg: "canvas",
+    kind: "text",
+    usage: "Outline button label",
+  },
+  {
+    fg: "clay-600",
+    bg: "surface",
+    kind: "text",
+    usage: "Outline button label",
+  },
   { fg: "clay-800", bg: "canvas", kind: "ui", usage: "Focus ring" },
   { fg: "clay-800", bg: "surface", kind: "ui", usage: "Focus ring" },
   { fg: "clay-800", bg: "sand-200", kind: "ui", usage: "Focus ring" },

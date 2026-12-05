@@ -168,7 +168,7 @@ describe("IntensivoDetailPage", () => {
 
     // The date is the italic subtitle under the title.
     expect(screen.getByText("Sábado 4 de abril")).toHaveClass(
-      "font-display",
+      "font-body",
       "italic",
     );
     // The hours and the duration are pills, not one line of plain text.

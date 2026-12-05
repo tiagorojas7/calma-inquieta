@@ -89,7 +89,7 @@ export function IntensivoDetailPage({
       <Breadcrumb {...breadcrumb} />
       <header className="flex flex-col gap-3">
         <Heading level={1}>{name}</Heading>
-        <p className="font-display text-xl italic text-ink-900">{dateLine}</p>
+        <p className="font-body text-xl italic text-ink-900">{dateLine}</p>
         <div className="flex flex-wrap items-center gap-2">
           <TimePill>{timeRange}</TimePill>
           <TimePill>{duration}</TimePill>

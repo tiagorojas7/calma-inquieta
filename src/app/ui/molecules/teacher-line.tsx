@@ -18,7 +18,7 @@ export function TeacherLine({
         <span className="text-sm font-semibold text-ink-700">
           {microcopy.teacherLabel}:
         </span>{" "}
-        <span className="font-display text-xl italic text-ink-900">{name}</span>
+        <span className="font-body text-xl italic text-ink-900">{name}</span>
       </p>
       {bio ? <p className="line-clamp-2 text-sm text-ink-700">{bio}</p> : null}
     </div>

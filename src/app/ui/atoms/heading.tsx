@@ -2,12 +2,13 @@
 import type { ElementType, HTMLAttributes, PropsWithChildren } from "react";
 
 const headingClasses: Record<string, string> = {
-  // Line heights come from the --text-* tokens. Weights: 500 for the large
-  // sizes, 600 for h3 where the smaller size needs the extra hierarchy.
-  display: "font-display text-display font-semibold text-ink-900",
-  h1: "font-display text-display font-semibold text-ink-900",
-  h2: "font-display text-h2 font-semibold text-ink-900",
-  h3: "font-display text-h3 font-semibold text-ink-900",
+  // Line heights and tracking come from the --text-* tokens. Títulos 1
+  // (display, h1, h2) is the one-weight headline face in capitals; Títulos 2
+  // (h3) is the medium sans, so the two levels never read alike.
+  display: "font-headline text-display font-normal uppercase text-ink-900",
+  h1: "font-headline text-display font-normal uppercase text-ink-900",
+  h2: "font-headline text-h2 font-normal uppercase text-ink-900",
+  h3: "font-display text-h3 font-medium text-ink-900",
   h4: "font-sans text-base font-semibold leading-tight text-ink-900",
 };
 const textClasses: Record<string, string> = {

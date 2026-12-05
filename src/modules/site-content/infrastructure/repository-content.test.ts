@@ -281,13 +281,7 @@ describe("the drafted page content", () => {
 
     expect(standIns.map(({ id }) => id)).toEqual([
       "gallery-01",
-      "font-cormorant-garamond-400-normal",
-      "font-cormorant-garamond-400-italic",
-      "font-montserrat-400-normal",
-      "font-montserrat-600-normal",
-      "font-cormorant-garamond-500-normal",
-      "font-cormorant-garamond-600-normal",
-      "font-caveat-600-normal",
+      "font-italiana-400-normal",
     ]);
   });
 
@@ -864,11 +858,13 @@ describe("the brand logos", () => {
 });
 
 describe("the launch gate on the repository content", () => {
-  it("after this PR gallery-01 is the only image stand-in, the font stand-ins are seven and unpublishedMedia is empty", async () => {
+  it("gallery-01 is the only image stand-in, Italiana the only font stand-in and unpublishedMedia is empty", async () => {
     const gate = await content.getLaunchGate();
 
     expect(gate.imageStandIns.map(({ id }) => id)).toEqual(["gallery-01"]);
-    expect(gate.fontStandIns).toHaveLength(7);
+    expect(gate.fontStandIns.map(({ id }) => id)).toEqual([
+      "font-italiana-400-normal",
+    ]);
     expect(gate.unpublishedMedia).toEqual([]);
   });
 });

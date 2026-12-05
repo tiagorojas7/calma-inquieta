@@ -464,7 +464,7 @@ describe("home organisms", () => {
         screen.getByRole("link", { name: /Escribinos por WhatsApp/ }),
       ).toHaveClass("bg-clay-600");
       expect(screen.getByRole("link", { name: /Instagram/ })).toHaveClass(
-        "text-clay-800",
+        "text-clay-600",
       );
       await expectNoAxeViolations(container);
     });

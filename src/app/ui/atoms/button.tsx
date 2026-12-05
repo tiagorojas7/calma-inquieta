@@ -18,7 +18,9 @@ const lift =
 const disabled =
   "disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:shadow-none aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:translate-y-0 aria-disabled:hover:shadow-none";
 
-const secondary = `${lift} border-2 border-clay-600 text-clay-800 hover:bg-clay-600 hover:text-white active:border-clay-800 active:bg-clay-800 active:text-white ${focus} ${disabled}`;
+// Every button wears the secondary brand colour, forest green (clay-*
+// tokens); the brown primary stays in bands, links and accents.
+const secondary = `${lift} border-2 border-clay-600 text-clay-600 hover:bg-clay-600 hover:text-white active:border-clay-700 active:bg-clay-700 active:text-white ${focus} ${disabled}`;
 const tertiary =
   "link-underline link-underline-rest relative inline-flex min-h-11 items-center gap-2 text-clay-800 transition-[color,background-size,transform,opacity] duration-200 ease-calm hover:text-clay-800 active:text-clay-800 motion-safe:hover:translate-x-0.5 motion-safe:active:translate-x-0 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-800 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-x-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:translate-x-0";
 const variantClasses: Record<Variant, string> = {

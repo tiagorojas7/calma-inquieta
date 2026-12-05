@@ -20,9 +20,21 @@
     background-color: var(--color-canvas);
   }
 
+  /* Body in Cormorant 500: its 400 is too light for running text on screens. */
   body {
     color: var(--color-ink-700);
     font-family: var(--font-body);
+    font-weight: 500;
+  }
+
+  /* Browser surfaces in the palette: selection and the caret. */
+  ::selection {
+    background-color: var(--color-sage-200);
+    color: var(--color-ink-900);
+  }
+
+  :where(input, textarea) {
+    caret-color: var(--color-clay-600);
   }
 
   /* Visible focus for every interactive element (§3.3): clay-800 ring,
@@ -43,17 +55,22 @@
     scroll-padding-block-start: var(--scroll-offset-header);
   }
 
-  /* Mixed roman and italic headings (S3): <em> renders Cormorant italic in
-     the accent colour (terracotta-700, AA on canvas, surface and sand-200).
-     Section tones that darken the background redefine --em-color. The
-     italic face ships at 400 only, so the weight is pinned to avoid a
-     synthesized bold. */
+  /* The accent word of a title (S3, branding "Detalles"): <em> renders in the
+     handwritten face, in lower case inside capital titles, in the accent
+     colour (terracotta-700, AA on canvas, surface and sand-200). Section
+     tones that darken the background redefine --em-color. The script runs
+     small for its size, so it is set larger with a tight line box that does
+     not open the title's leading. */
   h1 em,
   h2 em,
   h3 em {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 400;
+    font-family: var(--font-script);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 1.45em;
+    line-height: 0.6;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--em-color, var(--color-terracotta-700));
   }
 

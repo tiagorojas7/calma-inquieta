@@ -87,7 +87,7 @@ export function IntensivoRequestPage({
       </ButtonLink>
       <header className="flex flex-col gap-2">
         <Heading level={1}>{copy.title}</Heading>
-        <p className="font-display text-xl italic text-ink-900">
+        <p className="font-body text-xl italic text-ink-900">
           {`${intensivo.name} · ${intensivo.dateLine}`}
         </p>
         <Text>{copy.intro}</Text>

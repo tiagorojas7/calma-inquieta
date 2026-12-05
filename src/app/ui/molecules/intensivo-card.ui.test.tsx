@@ -108,9 +108,9 @@ describe("IntensivoCard", () => {
         level: 2,
         name: intensivoCardFixture.name,
       }),
-    ).toHaveClass("font-display", "font-semibold");
+    ).toHaveClass("font-display", "font-medium");
     expect(screen.getByText(intensivoCardFixture.teacher)).toHaveClass(
-      "font-display",
+      "font-body",
       "italic",
     );
     expect(screen.getByText("2 h 30 min").parentElement).toHaveClass(

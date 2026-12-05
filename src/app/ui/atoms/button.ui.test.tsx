@@ -52,9 +52,9 @@ describe("Button", () => {
   });
   it.each([
     ["primary", ["bg-clay-600", "text-white"]],
-    ["secondary", ["border-clay-600", "text-clay-800"]],
+    ["secondary", ["border-clay-600", "text-clay-600"]],
     ["tertiary", ["text-clay-800"]],
-    ["outline", ["border-clay-600", "text-clay-800"]],
+    ["outline", ["border-clay-600", "text-clay-600"]],
     ["text-arrow", ["text-clay-800"]],
     ["success", ["bg-moss-600", "text-white", "hover:bg-moss-700"]],
     ["danger", ["bg-berry-600", "text-white", "hover:bg-berry-700"]],

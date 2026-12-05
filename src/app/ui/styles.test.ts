@@ -17,21 +17,26 @@ const STYLES_DIR = new URL("./styles/", import.meta.url);
 const UI_DIR = new URL("./", import.meta.url);
 const FONTS_DIR = new URL("../../../public/fonts/", import.meta.url);
 
-// Fixed by design §3.3 and the B2 stand-in manifest rows.
+// The branding typography, option 2 (2026-12), and its stand-in manifest rows.
 const WEBFONT_FILES = [
+  "italiana-latin-400-normal.woff2",
+  "poppins-latin-400-normal.woff2",
+  "poppins-latin-500-normal.woff2",
+  "poppins-latin-600-normal.woff2",
+  "poppins-latin-700-normal.woff2",
   "cormorant-garamond-latin-400-normal.woff2",
   "cormorant-garamond-latin-400-italic.woff2",
-  "montserrat-latin-400-normal.woff2",
-  "montserrat-latin-600-normal.woff2",
   "cormorant-garamond-latin-500-normal.woff2",
   "cormorant-garamond-latin-600-normal.woff2",
-  "caveat-latin-600-normal.woff2",
+  "qwitcher-grypen-latin-400-normal.woff2",
+  "qwitcher-grypen-latin-700-normal.woff2",
 ] as const;
 
 const FONT_LICENCES = [
+  { family: "Italiana", file: "OFL-italiana.txt" },
+  { family: "Poppins", file: "OFL-poppins.txt" },
   { family: "Cormorant Garamond", file: "OFL-cormorant-garamond.txt" },
-  { family: "Montserrat", file: "OFL-montserrat.txt" },
-  { family: "Caveat", file: "OFL-caveat.txt" },
+  { family: "Qwitcher Grypen", file: "OFL-qwitcher-grypen.txt" },
 ] as const;
 
 // Design §3.3 static checks: no literal that bypasses the tokens.
@@ -118,7 +123,7 @@ describe("self-hosted fonts", () => {
       face.body.includes("url("),
     );
 
-    expect(webfontFaces.length).toBe(7);
+    expect(webfontFaces.length).toBe(WEBFONT_FILES.length);
     for (const face of webfontFaces) {
       expect(
         face.body,
@@ -127,7 +132,7 @@ describe("self-hosted fonts", () => {
     }
   });
 
-  it("declares Cormorant 500 and 600 and the Caveat 600 script face", () => {
+  it("declares one face per brand role and weight", () => {
     const faces = fontFaces(readStyles("fonts.css"));
     const has = (family: string, weight: string, file: string) =>
       faces.some(
@@ -137,26 +142,49 @@ describe("self-hosted fonts", () => {
           face.body.includes(`url("/fonts/${file}")`),
       );
 
-    expect(
-      has(
-        "Cormorant Garamond",
-        "500",
-        "cormorant-garamond-latin-500-normal.woff2",
-      ),
-    ).toBe(true);
-    expect(
-      has(
-        "Cormorant Garamond",
-        "600",
-        "cormorant-garamond-latin-600-normal.woff2",
-      ),
-    ).toBe(true);
-    expect(has("Caveat", "600", "caveat-latin-600-normal.woff2")).toBe(true);
+    expect(has("Italiana", "400", "italiana-latin-400-normal.woff2")).toBe(
+      true,
+    );
+    for (const weight of ["400", "500", "600", "700"]) {
+      expect(
+        has("Poppins", weight, `poppins-latin-${weight}-normal.woff2`),
+        `Poppins ${weight}`,
+      ).toBe(true);
+    }
+    for (const weight of ["500", "600"]) {
+      expect(
+        has(
+          "Cormorant Garamond",
+          weight,
+          `cormorant-garamond-latin-${weight}-normal.woff2`,
+        ),
+        `Cormorant Garamond ${weight}`,
+      ).toBe(true);
+    }
+    for (const weight of ["400", "700"]) {
+      expect(
+        has(
+          "Qwitcher Grypen",
+          weight,
+          `qwitcher-grypen-latin-${weight}-normal.woff2`,
+        ),
+        `Qwitcher Grypen ${weight}`,
+      ).toBe(true);
+    }
+  });
+
+  it("wires each brand role to its family token", () => {
+    const css = readStyles("fonts.css");
+
+    expect(css).toMatch(/--font-headline:\s*"Italiana",[^;]*serif;/);
+    expect(css).toMatch(/--font-display:\s*"Poppins",[^;]*sans-serif;/);
+    expect(css).toMatch(/--font-sans:\s*"Poppins",[^;]*sans-serif;/);
+    expect(css).toMatch(/--font-body:\s*"Cormorant Garamond",[^;]*serif;/);
   });
 
   it("wires the --font-script family token", () => {
     expect(readStyles("fonts.css")).toMatch(
-      /--font-script:\s*"Caveat",[^;]*cursive;/,
+      /--font-script:\s*"Qwitcher Grypen",[^;]*cursive;/,
     );
   });
 
@@ -167,7 +195,8 @@ describe("self-hosted fonts", () => {
 
     expect(fallbacks.map((face) => face.family).sort()).toEqual([
       "Cormorant Fallback",
-      "Montserrat Fallback",
+      "Italiana Fallback",
+      "Poppins Fallback",
     ]);
     for (const face of fallbacks) {
       for (const descriptor of [
@@ -216,7 +245,10 @@ describe("global base styles", () => {
 
     expect(css).toMatch(/\n\s*h1 em,\s*\n\s*h2 em,\s*\n\s*h3 em\s*\{/);
     expect(css).not.toMatch(/\.public-main h1 em/);
-    expect(css).toMatch(/font-style:\s*italic/);
+    expect(css).toMatch(
+      /h3 em\s*\{[^}]*font-family:\s*var\(--font-script\)[^}]*\}/,
+    );
+    expect(css).toMatch(/h3 em\s*\{[^}]*text-transform:\s*none/);
     expect(css).toMatch(/--em-color/);
   });
 

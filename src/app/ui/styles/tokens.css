@@ -8,28 +8,29 @@
 @theme {
   --color-*: initial;
 
-  /* Palette (§3.1), brand palette option 2 of the 2026-12 branding: forest
-     #2d3a28, sage #5b6751, clay #a28067, sand #ccbeb1, paper #f3f2ee. The
-     token names predate it and keep their roles; the values below are the
-     five brand colours and the darker or lighter steps each role needs to
-     pass its contrast pair. */
+  /* Palette (§3.1), brand palette option 2 of the 2026-12 branding: clay
+     brown #a28067 is the primary colour (deep bands, links, accents, rules),
+     forest #2d3a28 and sage #5b6751 the secondary, worn by every button and
+     pill, sand #ccbeb1 and paper #f3f2ee the cream details and grounds. The
+     token names predate it and keep their roles; each value is a brand
+     colour or the darker or lighter step its role needs to pass its pair. */
   --color-canvas: #f3f2ee; /* paper: page background */
   --color-surface: #ffffff; /* cards */
   --color-sand-100: #e9e3dc; /* soft band: sand on paper */
   --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
   --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
-  --color-ink-900: #1f2a1c; /* deep forest ink: headings, nav text */
-  --color-ink-700: #3c4637; /* body text */
-  --color-ink-600: #535e4a; /* muted text, light backgrounds only */
-  --color-clay-600: #2d3a28; /* forest: primary button fill, outline border */
-  --color-clay-700: #43523c; /* primary hover/pressed */
-  --color-clay-800: #44523d; /* links, focus ring */
-  --color-terracotta-700: #6e503c; /* clay ink: accent text */
-  --color-sage-200: #d6dacd; /* pill background: sage on paper */
-  --color-olive-800: #36412f; /* text on sage */
-  --color-tan-400: #a28067; /* clay; restricted: decorative rules and ornaments only */
+  --color-ink-900: #2a221c; /* warm near-black: headings, nav text */
+  --color-ink-700: #4b4038; /* body text */
+  --color-ink-600: #5f554c; /* muted text, light backgrounds only */
+  --color-clay-600: #2d3a28; /* secondary forest: button fill, outline button, selected states */
+  --color-clay-700: #43523c; /* button hover/pressed */
+  --color-clay-800: #6b4f3c; /* brown links, focus ring */
+  --color-terracotta-700: #6e503c; /* brown accent text */
+  --color-sage-200: #d6dacd; /* secondary: pill background, sage on paper */
+  --color-olive-800: #36412f; /* secondary: text on sage */
+  --color-tan-400: #a28067; /* brand clay; restricted: decorative rules and ornaments only */
   --color-white: #ffffff; /* on-primary text */
-  --color-cocoa-900: #2d3a28; /* forest: the deep bands and their ground */
+  --color-cocoa-900: #5a4333; /* primary deep brown: the deep bands */
   --color-apricot-300: #dcc3ad; /* light clay: accent text on forest only */
   --color-moss-600: #46633a; /* success: create, add, confirm buttons (white label) */
   --color-moss-700: #365530; /* success hover/pressed */
@@ -43,16 +44,19 @@
     2rem + 3.33vw,
     5rem
   ); /* h1: 44 px at 360, 80 px at 1440 */
-  --text-display--line-height: 1.04;
-  --text-display--letter-spacing: -0.015em;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: 0.01em;
   --text-h2: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
-  --text-h2--line-height: 1.06;
-  --text-h2--letter-spacing: -0.012em;
-  --text-h3: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
-  --text-h3--line-height: 1.2;
-  /* Handwritten accent (Caveat 600): notes and highlighted phrases, never below 24 px. */
-  --text-script: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  --text-script--line-height: 1.15;
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: 0.01em;
+  /* Títulos 2 (Poppins 500): card and subsection titles. */
+  --text-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  /* Handwritten accent (Qwitcher Grypen): notes, stickers and highlighted
+     phrases. Its x-height is tiny, so it never goes below 36 px. */
+  --text-script: clamp(2.25rem, 1.9rem + 1.2vw, 3rem);
+  --text-script--line-height: 1;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.6;
   /* Pull quote: display italic, between h3 and h2. */
@@ -81,18 +85,18 @@
   --radius-pill: 9999px; /* CTAs, pills */
 
   /* Elevation (§3.3): rest for inset details, raised for cards, floating for chrome. */
-  --shadow-rest: 0 1px 2px rgb(31 42 28 / 0.05);
+  --shadow-rest: 0 1px 2px rgb(42 34 28 / 0.05);
   --shadow-raised:
-    0 1px 2px rgb(31 42 28 / 0.05), 0 6px 20px rgb(31 42 28 / 0.08);
-  --shadow-floating: 0 6px 24px rgb(31 42 28 / 0.1);
+    0 1px 2px rgb(42 34 28 / 0.05), 0 6px 20px rgb(42 34 28 / 0.08);
+  --shadow-floating: 0 6px 24px rgb(42 34 28 / 0.1);
   /* Buttons: a top highlight and a warm two-layer drop give the fill body. */
   --shadow-button:
-    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(31 42 28 / 0.22),
-    0 10px 22px rgb(31 42 28 / 0.2);
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(45 58 40 / 0.22),
+    0 10px 22px rgb(45 58 40 / 0.18);
   /* Legacy utility aliases preserve existing component treatment. */
   --shadow-card: var(--shadow-raised);
   --shadow-lift:
-    0 2px 4px rgb(31 42 28 / 0.06), 0 16px 36px rgb(31 42 28 / 0.16);
+    0 2px 4px rgb(42 34 28 / 0.06), 0 16px 36px rgb(42 34 28 / 0.16);
   --shadow-header: var(--shadow-floating);
 
   /* Motion (§3.3). app.css reduces durations under prefers-reduced-motion. */

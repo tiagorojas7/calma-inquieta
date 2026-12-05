@@ -157,8 +157,9 @@ describe("SiteHeader full-screen menu", () => {
       expect(item).toHaveClass("menu-item");
       expect(item.style.getPropertyValue("--i")).toBe(String(index));
       expect(within(item).getByRole("link")).toHaveClass(
-        "max-lg:font-display",
+        "max-lg:font-headline",
         "max-lg:text-4xl",
+        "max-lg:uppercase",
       );
     });
     const cta = screen.getByRole("link", { name: "Escribinos por WhatsApp" });

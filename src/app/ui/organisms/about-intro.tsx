@@ -206,7 +206,7 @@ export function AboutIntro({
           {others.map((text) => (
             <Text key={text}>{text}</Text>
           ))}
-          <p className="pull-quote mt-2 font-display text-quote italic text-ink-900">
+          <p className="pull-quote mt-2 font-body text-quote italic text-ink-900">
             {valueProposition}
           </p>
           {pullQuote ? (

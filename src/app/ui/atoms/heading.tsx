@@ -12,10 +12,10 @@ const headingClasses: Record<string, string> = {
   h4: "font-sans text-base font-semibold leading-tight text-ink-900",
 };
 const textClasses: Record<string, string> = {
-  default: "text-base text-ink-700",
-  strong: "text-base text-ink-900",
-  muted: "text-base text-ink-600",
-  accent: "text-base text-clay-800",
+  default: "text-body text-ink-700",
+  strong: "text-body text-ink-900",
+  muted: "text-body text-ink-600",
+  accent: "text-body text-clay-800",
 };
 
 export function Heading({

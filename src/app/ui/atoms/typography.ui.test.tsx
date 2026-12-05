@@ -69,7 +69,7 @@ describe("typography atoms", () => {
     ["accent", "text-clay-800"],
   ] as const)("maps text tone %s to the authoritative color", (tone, token) => {
     render(<Text tone={tone}>Texto</Text>);
-    expect(screen.getByText("Texto")).toHaveClass("text-base", token);
+    expect(screen.getByText("Texto")).toHaveClass("text-body", token);
   });
 
   it("renders text tones and eyebrow", () => {
@@ -82,7 +82,7 @@ describe("typography atoms", () => {
       </>,
     );
     expect(screen.getByText("Texto")).toHaveAttribute("data-tone", "muted");
-    expect(screen.getByText("Texto")).toHaveClass("text-base");
+    expect(screen.getByText("Texto")).toHaveClass("text-body");
     expect(screen.getByText("Sección")).toHaveAttribute("data-eyebrow", "true");
     expect(screen.getByText("Sección")).toHaveClass(
       "text-eyebrow",

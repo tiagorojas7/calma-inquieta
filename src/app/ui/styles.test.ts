@@ -221,6 +221,15 @@ describe("global base styles", () => {
     expect(parseFloat(match?.[1] ?? "0")).toBeGreaterThanOrEqual(1);
   });
 
+  it("sets running text in the body face at 1.125rem, because Cormorant's small x-height reads small at 1rem", () => {
+    const match = readStyles("tokens.css").match(/--text-body:\s*([0-9.]+)rem/);
+
+    expect(parseFloat(match?.[1] ?? "0")).toBe(1.125);
+    expect(readStyles("tokens.css")).toMatch(
+      /--text-body--line-height:\s*1\.6/,
+    );
+  });
+
   it("the H1 is fluid from 2.75rem on phones to 5rem on wide screens", () => {
     const match = readStyles("tokens.css").match(
       /--text-display:\s*clamp\(\s*([0-9.]+)rem\s*,[^,]+,\s*([0-9.]+)rem\s*\)/,

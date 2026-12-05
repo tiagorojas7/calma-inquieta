@@ -65,6 +65,11 @@
   --text-quote: clamp(1.625rem, 1.3rem + 1.3vw, 2.5rem);
   --text-quote--line-height: 1.2;
   --text-base: 1rem;
+  /* Running text in the body face (Cormorant): its x-height is small, so it
+     reads at 18 px what a common serif reads at 16. The panel already sets
+     its text-base to the same 1.125rem. */
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
   --text-sm: 0.875rem; /* meta labels only */
   --text-eyebrow: 0.75rem; /* uppercase, .18em tracking, weight 600 */
   --tracking-eyebrow: 0.18em;

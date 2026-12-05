@@ -275,12 +275,12 @@ describe("home organisms", () => {
         </MemoryRouter>,
       );
 
-    it("is a full-bleed caramel band whose link is a forest outline button", () => {
+    it("is a full-bleed soft caramel band, like the hero, whose link is a forest outline button", () => {
       const { container } = renderTeaser();
       const band = container.querySelector("section");
 
       expect(band).toHaveAttribute("data-bleed", "true");
-      expect(band).toHaveAttribute("data-tone", "caramel");
+      expect(band).toHaveAttribute("data-tone", "toffee");
       expect(
         screen.getByRole("link", { name: "Conocé quiénes somos" }),
       ).toHaveClass("border-clay-600", "bg-canvas");

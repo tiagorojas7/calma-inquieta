@@ -75,6 +75,7 @@ describe("HeroSection structure", () => {
 
     expect(band).toHaveAttribute("data-bleed", "true");
     expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveClass("band-torn");
     expect(band).toHaveAttribute("aria-labelledby", "hero-title");
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveAttribute(

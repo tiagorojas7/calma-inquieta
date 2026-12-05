@@ -69,7 +69,7 @@ export function HeroSection({
       spacing="none"
       tone="caramel"
       aria-labelledby="hero-title"
-      className="hero-stage"
+      className="hero-stage band-torn"
     >
       <div className="hero-copy">
         <Heading level={1} id="hero-title">

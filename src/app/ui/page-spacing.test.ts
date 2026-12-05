@@ -8,7 +8,6 @@ const tokens = readFileSync("src/app/ui/styles/tokens.css", "utf8");
 
 /** Page templates: the first thing under the navbar is their title. */
 const TEMPLATES = [
-  "catalog-listing-page",
   "private-event-page",
   "taller-detail-page",
   "intensivo-detail-page",
@@ -19,6 +18,9 @@ const TEMPLATES = [
   "error-page",
   "coming-soon-page",
 ] as const;
+
+/** Templates that open on the caramel intro band, which owns the page-top. */
+const INTRO_TEMPLATES = ["catalog-listing-page", "private-event-page"] as const;
 
 describe("space between the navbar and a page title", () => {
   it("defines a page-top token that is much smaller than the section rhythm", () => {
@@ -47,6 +49,27 @@ describe("space between the navbar and a page title", () => {
     expect(html).toContain("lg:pb-28");
     expect(html).not.toMatch(/\bpy-16\b/);
   });
+
+  it("offers an intro spacing for an interior page's caramel band: close above, a short tail", () => {
+    const html = renderToStaticMarkup(
+      createElement(Section, { spacing: "intro" }, "x"),
+    );
+
+    expect(html).toContain("pt-page-top");
+    expect(html).toContain("pb-12");
+    expect(html).toContain("lg:pb-16");
+  });
+
+  it.each(INTRO_TEMPLATES)(
+    "%s opens on the PageIntro band and keeps the section rhythm below",
+    (name) => {
+      const source = readFileSync(`src/app/ui/templates/${name}.tsx`, "utf8");
+
+      expect(source).toContain("<PageIntro");
+      expect(source).toContain("pb-section");
+      expect(source).not.toMatch(/py-section/);
+    },
+  );
 
   it.each(["about-intro", "contact-section"])(
     "%s opens with the page spacing, not the symmetric section one",

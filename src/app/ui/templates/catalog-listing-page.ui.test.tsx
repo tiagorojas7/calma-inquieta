@@ -57,16 +57,19 @@ describe("CatalogListingPage", () => {
     await expectNoAxeViolations(container, { page: true });
   });
 
-  it("gives the title room before the content and little space under the navbar", () => {
+  it("opens on the caramel intro band close to the navbar, with the grid below on the page", () => {
     const { container } = render(
       <CatalogListingPage heading="Talleres mensuales" intro="Intro.">
         <p>Grilla</p>
       </CatalogListingPage>,
     );
-    const page = container.firstElementChild;
+    const [band, content] = [...container.children];
 
-    expect(page).toHaveClass("pt-page-top", "pb-section", "gap-10");
-    expect(page).not.toHaveClass("py-section", "gap-8");
+    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveClass("pt-page-top");
+    expect(band).toContainElement(screen.getByRole("heading", { level: 1 }));
+    expect(content).toHaveClass("pb-section", "gap-10");
+    expect(content).toContainElement(screen.getByText("Grilla"));
   });
 
   it("sets the last word of a multi-word title in the accent italic, and leaves a one-word title plain", () => {

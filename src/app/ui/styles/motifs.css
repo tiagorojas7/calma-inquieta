@@ -107,6 +107,38 @@
   );
 }
 
+/* The bottom edge of an intro band, torn like paper: the top stays straight
+   under the header, the bottom bites up to 10 px into the band. */
+.band-torn {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - 6px),
+    97% calc(100% - 4px),
+    93% calc(100% - 8px),
+    88% calc(100% - 2px),
+    84% calc(100% - 7px),
+    79% calc(100% - 3px),
+    74% calc(100% - 10px),
+    70% calc(100% - 5px),
+    65% calc(100% - 8px),
+    60% calc(100% - 2px),
+    56% calc(100% - 9px),
+    51% calc(100% - 4px),
+    46% calc(100% - 7px),
+    42% calc(100% - 3px),
+    37% calc(100% - 10px),
+    32% calc(100% - 6px),
+    27% calc(100% - 2px),
+    23% calc(100% - 8px),
+    18% calc(100% - 4px),
+    13% calc(100% - 9px),
+    9% calc(100% - 3px),
+    4% calc(100% - 7px),
+    0 calc(100% - 2px)
+  );
+}
+
 /*
  * Inicio hero (S2, S16; brand refresh S4, S7). A caramel band under the
  * header, one viewport tall, built on a single vertical axis. Phones: the

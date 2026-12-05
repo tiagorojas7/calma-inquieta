@@ -20,7 +20,7 @@ const TEASER_SIZES = "(min-width: 64rem) 24rem, calc(100vw - 2.5rem)";
 const ACCENT_SIZES = "(min-width: 64rem) 16rem, 50vw";
 
 /**
- * Quiénes somos teaser on a full-bleed soft caramel band, like the hero (S7; brand refresh S4):
+ * Quiénes somos teaser on a full-bleed warm sand band, like the hero (S7; brand refresh S4):
  * the text and a forest outline button, and two overlapping taped prints of
  * different ratios (4:5 and 4:3). From lg the prints sit left of the copy,
  * mirroring the catalog band above. The handwritten pull phrase is a kraft
@@ -40,7 +40,7 @@ export function AboutTeaser({
   pull?: string;
 }) {
   return (
-    <Section bleed tone="toffee" spacing="lg" className="overflow-x-clip">
+    <Section bleed tone="sand" spacing="lg" className="overflow-x-clip">
       <div
         className={`grid items-center gap-12 ${image ? "lg:grid-cols-2 lg:gap-x-16" : ""}`}
       >

@@ -22,7 +22,7 @@ export function ValuesRow({
 }) {
   if (!items.length) return null;
   return (
-    <Section bleed tone="sand" spacing="lg">
+    <Section bleed tone="white" spacing="lg">
       <div className="flex flex-col gap-10">
         <Reveal>
           <Heading level={2}>{heading}</Heading>

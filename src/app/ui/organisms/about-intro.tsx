@@ -144,7 +144,7 @@ function LoopFrame({
 }
 
 /**
- * Quiénes somos opening band, on the caramel with a torn paper edge (brand
+ * Quiénes somos opening band, on the warm sand with a torn paper edge (brand
  * refresh S2, S4): the story on one side, a collage of taped prints of
  * different ratios on the other. The text comes first in the
  * DOM, so on a phone it leads and the photos follow as a simple stack; the
@@ -170,7 +170,7 @@ export function AboutIntro({
   const [main, ...rest] = loops.length > 0 ? [] : images;
   const [lead, ...others] = paragraphs;
   return (
-    <Section bleed tone="caramel" spacing="page" className="band-torn">
+    <Section bleed tone="sand" spacing="page" className="band-torn">
       <div
         className={`grid items-center gap-12 ${main || loops.length > 0 ? "lg:grid-cols-2 lg:gap-16" : ""}`}
       >
@@ -195,7 +195,7 @@ export function AboutIntro({
             <blockquote className="mt-1 flex items-center gap-4">
               <span
                 aria-hidden="true"
-                className="h-0.5 w-10 shrink-0 rounded-pill bg-espresso-950"
+                className="h-0.5 w-10 shrink-0 rounded-pill bg-tan-400"
               />
               <ScriptText as="p">{pullQuote}</ScriptText>
             </blockquote>

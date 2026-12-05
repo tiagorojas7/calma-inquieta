@@ -52,18 +52,14 @@ function inRouter(node: React.ReactNode) {
 }
 
 describe("TallerDetailPage", () => {
-  it("opens on the caramel intro band with the breadcrumb and the h1, and prints the photo with tape", () => {
+  it("opens on the warm sand intro band with the breadcrumb and the h1, and prints the photo with tape", () => {
     const { container } = inRouter(<TallerDetailPage {...taller} />);
     const band = screen.getByRole("heading", { level: 1 }).closest("section");
 
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveClass("band-torn");
     expect(band).toContainElement(
       screen.getByRole("navigation", { name: "Migas" }),
-    );
-    // Marked, so its links and ink switch to espresso on the caramel.
-    expect(screen.getByRole("navigation", { name: "Migas" })).toHaveAttribute(
-      "data-breadcrumb",
     );
     const print = container.querySelector(`img[src="${image.src}"]`)
       ?.parentElement as HTMLElement;
@@ -170,11 +166,11 @@ describe("IntensivoDetailPage", () => {
     ).toHaveAttribute("href", "/reserva");
   });
 
-  it("opens on the caramel intro band with the breadcrumb, the h1, the date and the pills, and prints the photo with tape", () => {
+  it("opens on the warm sand intro band with the breadcrumb, the h1, the date and the pills, and prints the photo with tape", () => {
     const { container } = inRouter(<IntensivoDetailPage {...intensivo} />);
     const band = screen.getByRole("heading", { level: 1 }).closest("section");
 
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveClass("band-torn");
     for (const text of ["Sábado 4 de abril", "10:00 a 14:00", "4 h"]) {
       expect(band).toContainElement(screen.getByText(text));
@@ -192,7 +188,7 @@ describe("IntensivoDetailPage", () => {
     const line = screen.getByText(intensivo.oneDay);
 
     expect(line.closest("header")).not.toBeNull();
-    // On the caramel it takes the band's espresso ink, not a brown of its own.
+    // It takes the band's brown ink, not a brown of its own.
     expect(line.className).not.toMatch(/\btext-ink-/);
     expect(
       screen.getByText("4 h").compareDocumentPosition(line) &

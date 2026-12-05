@@ -42,10 +42,10 @@ function setup(withPhoto = true) {
 }
 
 describe("ContactSection", () => {
-  it("is a full-bleed caramel band with a torn edge, a direct child of main, with no sprig", async () => {
+  it("is a full-bleed warm sand band with a torn edge, a direct child of main, with no sprig", async () => {
     const { container } = setup();
     const band = container.querySelector("main > section");
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveClass("band-torn");
     expect(container.querySelector("[data-variant]")).toBeNull();
     expect(band).toHaveAttribute("data-bleed", "true");

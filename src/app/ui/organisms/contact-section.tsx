@@ -22,7 +22,7 @@ type Item = ComponentProps<typeof ContactItem> & { id: string };
 const PHOTO_SIZES = "(min-width: 64rem) 42vw, calc(100vw - 2.5rem)";
 
 /**
- * Contacto: a full-bleed caramel band with a torn paper edge (brand refresh
+ * Contacto: a full-bleed warm sand band with a torn paper edge (brand refresh
  * S2, S4). The info sits on one side; the photo
  * bleeds to the right page edge on desktop and follows the info as a wide
  * card on a phone. The facade is dark blue at night, so a caramel colour
@@ -55,7 +55,7 @@ export function ContactSection({
   return (
     <Section
       bleed
-      tone="caramel"
+      tone="sand"
       spacing="page"
       className="band-torn lg:flex lg:min-h-144 lg:items-center"
     >

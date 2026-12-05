@@ -6,18 +6,17 @@ import type { HTMLAttributes, PropsWithChildren } from "react";
  * (`max-w-page` plus gutters). Boxed bands stay inside the page grid with
  * rounded corners.
  *
- * Tones: canvas (page colour), sand (sand-100), cocoa (chocolate, the closing band), clay (deep clay-800 with
- * light text; headings, paragraphs and eyebrows inherit the light colour and
- * `<em>` turns sand-200), caramel (the brand's primary brown with espresso
- * text, interior intros), toffee (the caramel lightened to #b39883 with the
- * same espresso text, the Inicio hero), white (surface). All text pairs are AA.
+ * Tones: canvas (page colour), sand (the warm sand cream sand-100 with brown
+ * ink: the Inicio hero, interior intros, Quiénes somos and Contacto), cocoa
+ * (chocolate, the closing band), clay (deep clay-800 with light text;
+ * headings, paragraphs and eyebrows inherit the light colour and `<em>`
+ * turns sand-200), white (surface). Brown never sits under dark text: the
+ * owners found it hard to read (brand refresh L10). All text pairs are AA.
  */
 const toneClasses = {
   canvas: "bg-canvas text-ink-700",
   sand: "bg-sand-100 text-ink-700",
   clay: "bg-clay-800 text-canvas tone-clay",
-  caramel: "bg-caramel-400 text-espresso-950 tone-caramel",
-  toffee: "bg-caramel-300 text-espresso-950 tone-caramel tone-toffee",
   cocoa: "bg-cocoa-900 text-canvas tone-cocoa",
   white: "bg-surface text-ink-700",
 } as const;

@@ -43,8 +43,8 @@ const socialIcon =
   "footer-social-icon inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-caramel-400 text-espresso-950 transition-[background-color,transform,box-shadow] duration-200 ease-calm group-hover:bg-sand-300 group-hover:shadow-card group-focus-visible:bg-sand-300 motion-safe:group-hover:-translate-y-0.5";
 
 /**
- * Closing footer on the deep brown (brand refresh S4): a caramel booking
- * panel (the call to action, its button in forest), then the brand block (logo, name, tagline in the script accent, address), the contact
+ * Closing footer on the deep brown (brand refresh S4): a warm sand booking
+ * panel with brown ink (the call to action, its button in forest), then the brand block (logo, name, tagline in the script accent, address), the contact
  * column with WhatsApp, Instagram and Google Maps icon links, and the page
  * navigation. Every footer control is at least 44 px tall.
  */
@@ -55,7 +55,7 @@ export function SiteFooter({ pages, profile, brand, inert }: SiteFooterProps) {
       inert={inert || undefined}
     >
       <div className="mx-auto flex max-w-page flex-col gap-12 px-gutter py-12 lg:py-16">
-        <div className="site-footer-cta tone-caramel relative flex overflow-hidden flex-col gap-6 rounded-md bg-caramel-400 px-8 py-10 text-espresso-950 shadow-lift lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-12">
+        <div className="site-footer-cta relative flex overflow-hidden flex-col gap-6 rounded-md bg-sand-100 px-8 py-10 text-ink-900 shadow-lift lg:flex-row lg:items-center lg:justify-between lg:px-14 lg:py-12">
           <div className="flex max-w-prose flex-col gap-2">
             <p className="font-headline text-h2 uppercase">
               Tu lugar te está esperando

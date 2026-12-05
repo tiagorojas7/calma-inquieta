@@ -119,7 +119,7 @@ describe("PrivateEventPage", () => {
     expect(screen.getByText(privateEventsCopy.intro)).toHaveClass("text-lead");
     expect(
       screen.getByRole("heading", { level: 1 }).closest("section"),
-    ).toHaveAttribute("data-tone", "caramel");
+    ).toHaveAttribute("data-tone", "sand");
   });
 
   it("groups the fields by meaning and pairs the short ones from sm", () => {

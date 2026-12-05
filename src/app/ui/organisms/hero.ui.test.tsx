@@ -69,14 +69,17 @@ const imgByAlt = (alt: string) => screen.getByAltText(alt);
 const motifsCss = readFileSync("src/app/ui/styles/motifs.css", "utf8");
 
 describe("HeroSection structure", () => {
-  it("is a full-bleed soft caramel band labelled by the h1, with the kraft note standing out on it", () => {
+  it("is a full-bleed warm sand band with brown ink labelled by the h1, with the kraft note standing out on it", () => {
     const { container } = renderHero();
     const band = container.querySelector("section");
 
     expect(band).toHaveAttribute("data-bleed", "true");
-    expect(band).toHaveAttribute("data-tone", "toffee");
-    expect(band).toHaveClass("bg-caramel-300", "text-espresso-950");
-    expect(band).not.toHaveClass("bg-sand-300", "bg-caramel-400");
+    expect(band).toHaveAttribute("data-tone", "sand");
+    expect(band).toHaveClass("bg-sand-100", "text-ink-700");
+    expect(band?.className).not.toMatch(/caramel/);
+    expect(container.querySelector(".hero-bajada")).toHaveClass(
+      "text-terracotta-700",
+    );
     expect(container.querySelector(".hero-note .paper-torn")).toHaveClass(
       "bg-sand-300",
     );

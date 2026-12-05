@@ -24,54 +24,6 @@
   color: inherit;
 }
 
-/* Caramel band (caramel-400), the brand's primary brown: espresso text (AA),
-   the accent word of a title in paper cream (large text only). Prints and
-   paper stickers keep their own surfaces, so the inherit rule skips them. */
-.tone-caramel {
-  --em-color: var(--color-canvas);
-}
-
-/* The soft caramel hero shares the caramel's espresso inks; cream would
-   fail on its lighter ground, so the accent italic takes the deep brown. */
-.tone-toffee {
-  --em-color: var(--color-cocoa-900);
-}
-
-.tone-caramel
-  :is(
-    h1,
-    h2,
-    h3,
-    h4,
-    p,
-    li,
-    dt,
-    dd,
-    figcaption,
-    blockquote,
-    [data-eyebrow]
-  ):not(.paper-note *, .paper-tag, .bg-surface *) {
-  color: inherit;
-}
-
-/* On the caramel, text links and focus rings take the espresso ink and the
-   drop cap the paper cream (large text), where the clay brown would vanish. */
-.tone-caramel .link-underline {
-  color: var(--color-espresso-950);
-}
-
-.tone-caramel :focus-visible {
-  outline-color: var(--color-espresso-950);
-}
-
-.tone-caramel .drop-cap::first-letter {
-  color: var(--color-canvas);
-}
-
-.tone-caramel [data-breadcrumb] :is(ol, a) {
-  color: var(--color-espresso-950);
-}
-
 .paper-grain {
   position: relative;
   isolation: isolate;

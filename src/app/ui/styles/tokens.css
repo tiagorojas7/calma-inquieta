@@ -16,7 +16,7 @@
      colour or the darker or lighter step its role needs to pass its pair. */
   --color-canvas: #f3f2ee; /* paper: page background */
   --color-surface: #ffffff; /* cards */
-  --color-sand-100: #e9e3dc; /* soft band: sand on paper */
+  --color-sand-100: #e9e3dc; /* warm sand cream: the hero, intros and soft bands */
   --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
   --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
   --color-ink-900: #3a2a1f; /* deep brown: headings, nav text */
@@ -29,8 +29,7 @@
   --color-sage-200: #d6dacd; /* secondary: pill background, sage on paper */
   --color-olive-800: #36412f; /* secondary: text on sage */
   --color-tan-400: #a28067; /* brand clay; restricted: decorative rules and ornaments only */
-  --color-caramel-300: #b39883; /* soft caramel: the brand clay lightened, the Inicio hero ground */
-  --color-caramel-400: #a28067; /* brand clay, the primary brown, as a ground: the caramel band */
+  --color-caramel-400: #a28067; /* brand clay, the primary brown: footer discs, photo warmth, tag holes */
   --color-espresso-950: #1f160f; /* text on the caramel band */
   --color-white: #ffffff; /* on-primary text */
   --color-cocoa-900: #4f3b2d; /* primary deep brown: the deep bands */

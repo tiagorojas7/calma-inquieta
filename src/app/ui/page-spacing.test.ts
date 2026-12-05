@@ -17,7 +17,7 @@ const TEMPLATES = [
   "coming-soon-page",
 ] as const;
 
-/** Templates that open on the caramel intro band, which owns the page-top. */
+/** Templates that open on the sand intro band, which owns the page-top. */
 const INTRO_TEMPLATES = [
   "catalog-listing-page",
   "private-event-page",
@@ -53,7 +53,7 @@ describe("space between the navbar and a page title", () => {
     expect(html).not.toMatch(/\bpy-16\b/);
   });
 
-  it("offers an intro spacing for an interior page's caramel band: close above, a short tail", () => {
+  it("offers an intro spacing for an interior page's intro band: close above, a short tail", () => {
     const html = renderToStaticMarkup(
       createElement(Section, { spacing: "intro" }, "x"),
     );

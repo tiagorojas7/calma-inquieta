@@ -29,13 +29,14 @@
   color: var(--color-terracotta-700);
 }
 
-/* Pull quote panel: blush ground, an oversized display quote mark. */
+/* Pull quote panel: white paper on the warm sand intro, an oversized
+   display quote mark. */
 .pull-quote {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-md);
-  background-color: var(--color-blush-100);
+  background-color: var(--color-surface);
   padding: 2.25rem 1.5rem 1.75rem;
   box-shadow: var(--shadow-rest);
 }

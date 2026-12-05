@@ -41,7 +41,7 @@ type Props = {
 };
 
 /**
- * The hero collage (S2, S3): two mirrored wings on the soft caramel, so the
+ * The hero collage (S2, S3): two mirrored wings on the warm sand, so the
  * band reads as one symmetric board. The left wing holds the tall photo and a
  * square print, the right wing the fan loop and the other square; every print
  * is white paper held by a strip of tape and turned away from the axis

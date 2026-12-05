@@ -192,18 +192,15 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("link", { name: /instagram/i })).toBeVisible();
   });
 
-  it("closes the page on the deep brown with light text, and sets the booking panel on the caramel", () => {
+  it("closes the page on the deep brown with light text, and sets the booking panel on the warm sand with brown ink", () => {
     renderFooter();
     const footer = screen.getByRole("contentinfo");
     const panel = footer.querySelector(".site-footer-cta");
 
     expect(footer).toHaveClass("bg-cocoa-900", "text-canvas", "tone-cocoa");
     expect(footer).not.toHaveClass("bg-sand-200");
-    expect(panel).toHaveClass(
-      "bg-caramel-400",
-      "text-espresso-950",
-      "tone-caramel",
-    );
+    expect(panel).toHaveClass("bg-sand-100", "text-ink-900");
+    expect(panel?.className).not.toMatch(/caramel/);
     expect(screen.getByRole("link", { name: /ver talleres/i })).toHaveClass(
       "bg-clay-600",
     );

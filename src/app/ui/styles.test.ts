@@ -617,26 +617,9 @@ describe("layout stylesheet", () => {
     );
   });
 
-  it("sets the accent italic in the deep brown on the soft caramel hero, where cream would fail", () => {
-    expect(css).toMatch(
-      /\.tone-toffee\s*\{[^}]*--em-color:\s*var\(--color-cocoa-900\)/,
-    );
-    expect(readStyles("tokens.css")).toMatch(/--color-caramel-300:\s*#b39883;/);
-  });
-
-  it("keeps links, focus rings and the drop cap legible on the caramel band", () => {
-    expect(css).toMatch(
-      /\.tone-caramel \.link-underline\s*\{[^}]*color:\s*var\(--color-espresso-950\)/,
-    );
-    expect(css).toMatch(
-      /\.tone-caramel :focus-visible\s*\{[^}]*outline-color:\s*var\(--color-espresso-950\)/,
-    );
-    expect(css).toMatch(
-      /\.tone-caramel \.drop-cap::first-letter\s*\{[^}]*color:\s*var\(--color-canvas\)/,
-    );
-    expect(css).toMatch(
-      /\.tone-caramel \[data-breadcrumb\] :is\(ol, a\)\s*\{[^}]*color:\s*var\(--color-espresso-950\)/,
-    );
+  it("keeps no brown ground under dark text: the caramel and toffee bands are gone", () => {
+    expect(css).not.toMatch(/\.tone-(caramel|toffee)\b/);
+    expect(readStyles("tokens.css")).not.toMatch(/--color-caramel-300:/);
   });
 
   it("lets the deep brown footer meet the closing band with no paper strip between them", () => {
@@ -871,6 +854,12 @@ describe("T7 home stylesheet", () => {
 
 describe("identity stylesheet", () => {
   const css = readStyles("identity.css");
+
+  it("sets the pull quote on the white surface, so it stands apart from the warm sand intro", () => {
+    expect(css).toMatch(
+      /\.pull-quote\s*\{[^}]*background-color:\s*var\(--color-surface\)/,
+    );
+  });
 
   it("is imported by the global entry", () => {
     expect(readStyles("app.css")).toContain('@import "./identity.css"');

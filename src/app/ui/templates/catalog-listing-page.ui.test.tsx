@@ -57,7 +57,7 @@ describe("CatalogListingPage", () => {
     await expectNoAxeViolations(container, { page: true });
   });
 
-  it("opens on the caramel intro band close to the navbar, with the grid below on the page", () => {
+  it("opens on the warm sand intro band close to the navbar, with the grid below on the page", () => {
     const { container } = render(
       <CatalogListingPage heading="Talleres mensuales" intro="Intro.">
         <p>Grilla</p>
@@ -65,7 +65,7 @@ describe("CatalogListingPage", () => {
     );
     const [band, content] = [...container.children];
 
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveClass("pt-page-top");
     expect(band).toContainElement(screen.getByRole("heading", { level: 1 }));
     expect(content).toHaveClass("pb-section", "gap-10");

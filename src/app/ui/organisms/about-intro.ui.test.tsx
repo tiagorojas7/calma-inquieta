@@ -108,10 +108,10 @@ describe("AboutIntro", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  it("sits in a full-bleed caramel band with a torn paper edge", () => {
+  it("sits in a full-bleed warm sand band with a torn paper edge", () => {
     const { container } = render(<AboutIntro {...props} />);
     const band = container.querySelector("section");
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveAttribute("data-bleed", "true");
     expect(band).toHaveClass("band-torn");
   });

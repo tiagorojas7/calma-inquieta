@@ -7,7 +7,7 @@ import { PageIntro } from "./page-intro";
 const motifsCss = readFileSync("src/app/ui/styles/motifs.css", "utf8");
 
 describe("PageIntro", () => {
-  it("opens the page on a full-bleed caramel band with the h1 and its lead", () => {
+  it("opens the page on a full-bleed warm sand band with the h1 and its lead", () => {
     const { container } = render(
       <main>
         <PageIntro
@@ -22,7 +22,7 @@ describe("PageIntro", () => {
     );
     const band = container.querySelector("section");
 
-    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveAttribute("data-tone", "sand");
     expect(band).toHaveAttribute("data-bleed", "true");
     expect(band).toHaveClass("pt-page-top", "band-torn");
     expect(band).toContainElement(screen.getByRole("heading", { level: 1 }));

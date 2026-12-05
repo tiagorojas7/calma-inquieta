@@ -42,10 +42,12 @@ function setup(withPhoto = true) {
 }
 
 describe("ContactSection", () => {
-  it("is a full-bleed sand band, a direct child of main", async () => {
+  it("is a full-bleed caramel band with a torn edge, a direct child of main, with no sprig", async () => {
     const { container } = setup();
     const band = container.querySelector("main > section");
-    expect(band).toHaveAttribute("data-tone", "sand");
+    expect(band).toHaveAttribute("data-tone", "caramel");
+    expect(band).toHaveClass("band-torn");
+    expect(container.querySelector("[data-variant]")).toBeNull();
     expect(band).toHaveAttribute("data-bleed", "true");
     await expectNoAxeViolations(container, { page: true });
   });
@@ -65,6 +67,8 @@ describe("ContactSection", () => {
     const bleed = container.querySelector("[data-photo-bleed]") as HTMLElement;
     const overlay = bleed.querySelector("[data-warm-overlay]");
     expect(overlay).toHaveAttribute("aria-hidden", "true");
+    expect(overlay?.firstElementChild).toHaveClass("bg-caramel-400/55");
+    expect(overlay?.innerHTML).not.toContain("clay-600");
     expect(bleed.textContent.trim()).toBe("");
   });
 
@@ -103,17 +107,18 @@ describe("ContactSection", () => {
     );
   });
 
-  it("puts the address and the directions on a glass card that rises over the photo", () => {
+  it("puts the address and the directions on a taped paper card that rises over the photo", () => {
     const { container } = setup();
-    const card = screen.getByText("Calle 1").closest(".glass");
+    const card = screen.getByText("Calle 1").closest(".band-card");
     const bleed = container.querySelector("[data-photo-bleed]");
 
     expect(card).not.toBeNull();
-    expect(card).toHaveClass("-mt-16", "rounded-md", "glass-dense");
+    expect(card).toHaveClass("-mt-16", "bg-canvas", "tape");
+    expect(card).not.toHaveClass("glass");
     expect(card).toContainElement(
       screen.getByRole("link", { name: /Cómo llegar/ }),
     );
-    // Text sits on the glass, never on the photo itself.
+    // Text sits on the paper card, never on the photo itself.
     expect(bleed).not.toContainElement(card as HTMLElement);
     // The address lives on the card only, not twice.
     expect(screen.getAllByText("Calle 1")).toHaveLength(1);

@@ -489,8 +489,11 @@
   pointer-events: none;
 }
 
-:where(.paper-note, .tape) {
-  position: relative;
+/* Layered, so a position utility on a taped card (lg:absolute) still wins. */
+@layer components {
+  :where(.paper-note, .tape) {
+    position: relative;
+  }
 }
 
 /* A strip of paper tape on a print, turned with its wing. */

@@ -617,6 +617,18 @@ describe("layout stylesheet", () => {
     );
   });
 
+  it("keeps links, focus rings and the drop cap legible on the caramel band", () => {
+    expect(css).toMatch(
+      /\.tone-caramel \.link-underline\s*\{[^}]*color:\s*var\(--color-espresso-950\)/,
+    );
+    expect(css).toMatch(
+      /\.tone-caramel :focus-visible\s*\{[^}]*outline-color:\s*var\(--color-espresso-950\)/,
+    );
+    expect(css).toMatch(
+      /\.tone-caramel \.drop-cap::first-letter\s*\{[^}]*color:\s*var\(--color-canvas\)/,
+    );
+  });
+
   it("lets the deep brown footer meet the closing band with no paper strip between them", () => {
     expect(css).toMatch(
       /:has\(\.closing-band\)\s+\.site-footer\s*\{[^}]*margin-top:\s*0/,
@@ -833,6 +845,12 @@ describe("T7 home stylesheet", () => {
       expect(block.body).toMatch(/transform:/);
       expect(block.body).not.toMatch(/\b(width|height|top|left|margin)\s*:/);
     }
+  });
+
+  it("anchors the tape inside the components layer, so a position utility on a taped card still wins", () => {
+    expect(css).toMatch(
+      /@layer components\s*\{\s*:where\(\.paper-note, \.tape\)\s*\{\s*position:\s*relative;\s*\}\s*\}/,
+    );
   });
 
   it("the paper note has a tape strip and no sheen layer", () => {

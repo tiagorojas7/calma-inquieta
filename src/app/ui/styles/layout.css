@@ -48,6 +48,20 @@
   color: inherit;
 }
 
+/* On the caramel, text links and focus rings take the espresso ink and the
+   drop cap the paper cream (large text), where the clay brown would vanish. */
+.tone-caramel .link-underline {
+  color: var(--color-espresso-950);
+}
+
+.tone-caramel :focus-visible {
+  outline-color: var(--color-espresso-950);
+}
+
+.tone-caramel .drop-cap::first-letter {
+  color: var(--color-canvas);
+}
+
 .paper-grain {
   position: relative;
   isolation: isolate;

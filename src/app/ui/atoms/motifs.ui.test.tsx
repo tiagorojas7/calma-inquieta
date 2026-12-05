@@ -1,6 +1,5 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BotanicalSprig } from "./botanical-sprig";
 import { CordDivider, twinedStrand } from "./cord-divider";
 
 /** Every cubic segment of a strand as [startX, endX, ...control xs]. */
@@ -92,59 +91,5 @@ describe("twinedStrand", () => {
     expect(a[2]?.ex).toBe((a[0]?.ex ?? 0) + 30);
     // The two strands mirror each other around the axis y = 12.
     expect(b[0]?.c1y).toBe(24 - (a[0]?.c1y ?? 0));
-  });
-});
-
-describe("BotanicalSprig", () => {
-  it.each([
-    ["sm", "size-15"],
-    ["md", "size-25"],
-    ["lg", "size-37.5"],
-  ] as const)("the %s size is %s (60 to 150 px)", (size, cls) => {
-    const { container } = render(<BotanicalSprig size={size} />);
-
-    expect(container.firstElementChild).toHaveClass(cls);
-    expect(container.firstElementChild).toHaveAttribute("data-size", size);
-  });
-
-  it.each(["olive", "sage", "wheat"] as const)(
-    "the %s variant is a decorative inline svg with no text or request",
-    (variant) => {
-      const { container } = render(<BotanicalSprig variant={variant} />);
-      const root = container.firstElementChild;
-
-      expect(root).toHaveAttribute("aria-hidden", "true");
-      expect(root).toHaveClass("pointer-events-none");
-      expect(root).toHaveAttribute("data-variant", variant);
-      expect(container.querySelector("svg")).toHaveAttribute(
-        "focusable",
-        "false",
-      );
-      expect(container.querySelectorAll("path").length).toBeGreaterThan(4);
-      expect(container.textContent).toBe("");
-      expect(container.innerHTML).not.toMatch(/href=|src=|url\(/);
-    },
-  );
-
-  it("the three variants draw different sprigs", () => {
-    const drawn = (["olive", "sage", "wheat"] as const).map(
-      (variant) =>
-        render(<BotanicalSprig variant={variant} />).container.innerHTML,
-    );
-
-    expect(new Set(drawn).size).toBe(3);
-  });
-
-  it("draws light stems for dark bands", () => {
-    const { container } = render(<BotanicalSprig light />);
-
-    expect(container.firstElementChild).toHaveClass("text-sand-200");
-    expect(container.firstElementChild).not.toHaveClass("text-olive-800");
-  });
-
-  it("takes a placement class", () => {
-    const { container } = render(<BotanicalSprig className="rotate-12" />);
-
-    expect(container.firstElementChild).toHaveClass("rotate-12");
   });
 });

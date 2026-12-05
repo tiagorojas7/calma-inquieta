@@ -86,15 +86,16 @@ describe("AboutIntro", () => {
     ).toBeTruthy();
   });
 
-  it("adds a decorative sprig and white frames", () => {
+  it("prints every photo on white paper held by tape, with no sprig and no backdrop disc", () => {
     const { container } = render(<AboutIntro {...props} />);
+    expect(container.querySelector("[data-variant]")).toBeNull();
     expect(
-      container.querySelectorAll('[aria-hidden="true"] svg').length,
-    ).toBeGreaterThan(0);
+      container.querySelector('[aria-hidden="true"].rounded-full'),
+    ).toBeNull();
     const figures = container.querySelectorAll("figure");
     expect(figures).toHaveLength(images.length);
     for (const figure of figures) {
-      expect(figure).toHaveClass("border-white");
+      expect(figure).toHaveClass("bg-surface", "tape", "shadow-lift");
     }
   });
 
@@ -107,11 +108,12 @@ describe("AboutIntro", () => {
     expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  it("sits in a full-bleed canvas band", () => {
+  it("sits in a full-bleed caramel band with a torn paper edge", () => {
     const { container } = render(<AboutIntro {...props} />);
     const band = container.querySelector("section");
-    expect(band).toHaveAttribute("data-tone", "canvas");
+    expect(band).toHaveAttribute("data-tone", "caramel");
     expect(band).toHaveAttribute("data-bleed", "true");
+    expect(band).toHaveClass("band-torn");
   });
 });
 
@@ -154,7 +156,7 @@ describe("AboutIntro with loops", () => {
     const figures = container.querySelectorAll("figure");
     expect(figures).toHaveLength(3);
     for (const figure of figures) {
-      expect(figure).toHaveClass("border-white");
+      expect(figure).toHaveClass("bg-surface", "tape");
       expect(figure.className).toMatch(/-?rotate-/);
       const poster = figure.querySelector("img");
       expect(poster).toHaveAttribute("alt", "");

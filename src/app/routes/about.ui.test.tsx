@@ -202,7 +202,7 @@ describe("Quiénes somos route", () => {
     const bands = [...container.querySelectorAll("main > section")].map(
       (band) => band.getAttribute("data-tone"),
     );
-    expect(bands).toEqual(["canvas", "sand", "canvas", "white", "cocoa"]);
+    expect(bands).toEqual(["caramel", "sand", "canvas", "white", "cocoa"]);
     for (const band of container.querySelectorAll("main > section")) {
       expect(band).toHaveAttribute("data-bleed", "true");
     }

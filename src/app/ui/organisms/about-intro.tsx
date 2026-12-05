@@ -1,5 +1,4 @@
 import { useCallback, useState } from "react";
-import { BotanicalSprig } from "../atoms/botanical-sprig";
 import { EmphasizedLastWord } from "../atoms/emphasis";
 import { Heading } from "../atoms/heading";
 import { Icon } from "../atoms/icons";
@@ -37,7 +36,7 @@ const LOOP_SIZES = "(min-width: 64rem) 14rem, 38vw";
 const MAIN_SIZES = "(min-width: 64rem) 22rem, 55vw";
 const SIDE_SIZES = "(min-width: 64rem) 20rem, 45vw";
 
-/** A photo in a white paper-style border; the tilt lives on the figure, not on the Reveal. */
+/** A photo printed on white paper held by tape; the tilt lives on the figure, not on the Reveal. */
 function Framed({
   image,
   sizes,
@@ -48,16 +47,14 @@ function Framed({
   className: string;
 }) {
   return (
-    <figure
-      className={`overflow-hidden rounded-sm border-6 border-white bg-white shadow-lift ${className}`}
-    >
+    <figure className={`tape bg-surface p-2 shadow-lift lg:p-3 ${className}`}>
       <Image {...image} sizes={sizes} className="block w-full object-cover" />
     </figure>
   );
 }
 
 /**
- * The collage of muted loops: three tilted white frames that autoplay once in
+ * The collage of muted loops: three tilted taped prints that autoplay once in
  * view. One shared control pauses all of them, and it exists only while a
  * video is really mounted (never under reduced motion or Save-Data), so the
  * poster-only state has nothing to pause.
@@ -76,10 +73,6 @@ function LoopCollage({ loops }: { loops: readonly IntroLoop[] }) {
   }, []);
   return (
     <div className="relative mx-auto w-full max-w-md pb-14 lg:max-w-none lg:pb-16">
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-4 bottom-6 top-16 rounded-full bg-sand-200/70 lg:inset-x-10"
-      />
       <div className="relative flex items-start justify-center gap-2 lg:gap-0">
         {loops.slice(0, LOOP_FRAMES.length).map((loop, at) => {
           const frame = LOOP_FRAMES[at] ?? LOOP_FRAMES[0];
@@ -112,16 +105,6 @@ function LoopCollage({ loops }: { loops: readonly IntroLoop[] }) {
           {paused ? microcopy.playAnimation : microcopy.pauseAnimation}
         </button>
       ) : null}
-      <BotanicalSprig
-        variant="olive"
-        size="lg"
-        className="absolute -bottom-2 -left-2 z-20 -rotate-12 lg:-left-8"
-      />
-      <BotanicalSprig
-        variant="sage"
-        size="md"
-        className="absolute -right-2 -top-6 z-20 rotate-6 lg:-right-6"
-      />
     </div>
   );
 }
@@ -146,9 +129,7 @@ function LoopFrame({
     [report, index],
   );
   return (
-    <figure
-      className={`frame-float overflow-hidden rounded-sm border-6 border-white bg-white shadow-lift ${tilt}`}
-    >
+    <figure className={`frame-float tape bg-surface p-2 shadow-lift ${tilt}`}>
       <VideoLoop
         poster={loop.poster}
         sizes={LOOP_SIZES}
@@ -163,8 +144,9 @@ function LoopFrame({
 }
 
 /**
- * Quiénes somos opening band: the story on one side, a collage of
- * framed photos of different ratios on the other. The text comes first in the
+ * Quiénes somos opening band, on the caramel with a torn paper edge (brand
+ * refresh S2, S4): the story on one side, a collage of taped prints of
+ * different ratios on the other. The text comes first in the
  * DOM, so on a phone it leads and the photos follow as a simple stack; the
  * overlap is reserved for large screens. Only the heading and the media
  * reveal on scroll, so the copy is readable immediately.
@@ -188,7 +170,7 @@ export function AboutIntro({
   const [main, ...rest] = loops.length > 0 ? [] : images;
   const [lead, ...others] = paragraphs;
   return (
-    <Section bleed tone="canvas" spacing="page">
+    <Section bleed tone="caramel" spacing="page" className="band-torn">
       <div
         className={`grid items-center gap-12 ${main || loops.length > 0 ? "lg:grid-cols-2 lg:gap-16" : ""}`}
       >
@@ -213,7 +195,7 @@ export function AboutIntro({
             <blockquote className="mt-1 flex items-center gap-4">
               <span
                 aria-hidden="true"
-                className="h-0.5 w-10 shrink-0 rounded-pill bg-tan-400"
+                className="h-0.5 w-10 shrink-0 rounded-pill bg-espresso-950"
               />
               <ScriptText as="p">{pullQuote}</ScriptText>
             </blockquote>
@@ -240,16 +222,6 @@ export function AboutIntro({
             >
               <Framed image={main} sizes={MAIN_SIZES} className="rotate-1" />
             </Reveal>
-            <BotanicalSprig
-              variant="olive"
-              size="lg"
-              className="absolute -bottom-2 -left-2 z-20 -rotate-12 lg:-left-8"
-            />
-            <BotanicalSprig
-              variant="sage"
-              size="md"
-              className="absolute -right-2 -top-6 z-20 rotate-6 lg:-right-6"
-            />
           </div>
         ) : null}
       </div>

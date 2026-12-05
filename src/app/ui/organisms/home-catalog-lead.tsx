@@ -1,4 +1,3 @@
-import { BotanicalSprig } from "../atoms/botanical-sprig";
 import { ButtonLink } from "../atoms/button";
 import { Frame } from "../atoms/frame";
 import { Heading } from "../atoms/heading";
@@ -21,8 +20,9 @@ const SECONDARY_SIZES = "(min-width: 64rem) 17rem, 48vw";
  * The booking lead above the Inicio catalog cards (S11, S17): a heading, a
  * line of copy and the two calls to action on one side (both lead into the
  * site: booking happens here, not on WhatsApp), and a layered photo
- * pair on the other (a tall 4:5 photo with a wide 3:2 print in a white frame
- * laid over it, a sprig crossing both). The cards below stay untouched, so
+ * pair on the other: a tall 4:5 print and a wide 3:2 print laid over it, both
+ * white paper held by tape and turned away from each other (motifs.css
+ * `.photo-pair`). The cards below stay untouched, so
  * the band still reads when the catalog is empty. Both photos are lazy: they
  * sit below the fold.
  */
@@ -49,16 +49,16 @@ export function HomeCatalogLead({
           </ButtonLink>
         </div>
       </Reveal>
-      <Reveal index={1} className="photo-pair">
-        <div className="photo-pair-a">
+      <Reveal index={1} className="photo-pair" data-side="right">
+        <Frame className="photo-pair-a tape">
           <Image
             {...primary}
             intrinsicRatio={false}
             sizes={PRIMARY_SIZES}
             className="aspect-4/5 h-auto w-full object-cover"
           />
-        </div>
-        <Frame tilt="left" className="photo-pair-b">
+        </Frame>
+        <Frame className="photo-pair-b tape">
           <Image
             {...secondary}
             intrinsicRatio={false}
@@ -66,11 +66,6 @@ export function HomeCatalogLead({
             className="aspect-3/2 h-auto w-full object-cover"
           />
         </Frame>
-        <BotanicalSprig
-          size="md"
-          variant="sage"
-          className="absolute -top-8 -left-4 z-20 -rotate-12"
-        />
       </Reveal>
     </div>
   );

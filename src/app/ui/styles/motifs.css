@@ -366,12 +366,21 @@
  * the contact band photo, the testimonials quote mark and the paper note
  * finish. Motion is transform and opacity only, behind no-preference.
  */
+/* Two taped prints: the tall one leans one way, the wide one hangs off the
+   outer corner and leans the other. data-side="left" mirrors the pair
+   through --pair-dir, like the hero wings. */
 .photo-pair {
+  --pair-dir: 1;
   position: relative;
   width: 100%;
   max-width: 28rem;
   margin-inline: auto;
+  padding-top: 0.75rem;
   padding-bottom: 3.5rem;
+}
+
+.photo-pair[data-side="left"] {
+  --pair-dir: -1;
 }
 
 @media (min-width: 64rem) {
@@ -379,13 +388,20 @@
     justify-self: end;
     margin-inline: 0;
   }
+
+  .photo-pair[data-side="left"] {
+    justify-self: start;
+  }
 }
 
 .photo-pair-a {
   width: 74%;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
   box-shadow: var(--shadow-lift);
+  rotate: calc(var(--pair-dir) * -2deg);
+}
+
+.photo-pair[data-side="left"] .photo-pair-a {
+  margin-inline-start: auto;
 }
 
 .photo-pair-a img {
@@ -398,6 +414,26 @@
   right: 0;
   bottom: 0;
   width: 60%;
+  rotate: calc(var(--pair-dir) * 3deg);
+}
+
+.photo-pair[data-side="left"] .photo-pair-b {
+  right: auto;
+  left: 0;
+}
+
+/* The kraft note pinned to the top outer corner of the pair. */
+.photo-pair-note {
+  position: absolute;
+  z-index: 20;
+  top: -1.5rem;
+  right: -0.5rem;
+  width: min(62%, 16rem);
+}
+
+.photo-pair[data-side="left"] .photo-pair-note {
+  right: auto;
+  left: -0.5rem;
 }
 
 .contact-photo {

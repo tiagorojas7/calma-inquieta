@@ -1,8 +1,8 @@
-import { BotanicalSprig } from "../atoms/botanical-sprig";
 import { ButtonLink } from "../atoms/button";
 import { Frame } from "../atoms/frame";
 import { Heading } from "../atoms/heading";
 import { Image } from "../atoms/image";
+import { PaperNote } from "../molecules/paper-note";
 import { ScriptText } from "../atoms/script-text";
 import { Text } from "../atoms/text";
 import { Reveal } from "./reveal";
@@ -20,9 +20,11 @@ const TEASER_SIZES = "(min-width: 64rem) 24rem, calc(100vw - 2.5rem)";
 const ACCENT_SIZES = "(min-width: 64rem) 16rem, 50vw";
 
 /**
- * Quiénes somos teaser on a full-bleed sand band (S7): the text with a
- * handwritten pull phrase, and two overlapping photos of different ratios
- * (4:5 and 4:3, the second in a white frame) with a sprig crossing them.
+ * Quiénes somos teaser on a full-bleed caramel band (S7; brand refresh S4):
+ * the text and a forest outline button, and two overlapping taped prints of
+ * different ratios (4:5 and 4:3). From lg the prints sit left of the copy,
+ * mirroring the catalog band above. The handwritten pull phrase is a kraft
+ * note pinned to the prints; without a photo it stays in the copy.
  */
 export function AboutTeaser({
   heading,
@@ -38,38 +40,38 @@ export function AboutTeaser({
   pull?: string;
 }) {
   return (
-    <Section bleed tone="sand" spacing="lg" className="overflow-x-clip">
+    <Section bleed tone="caramel" spacing="lg" className="overflow-x-clip">
       <div
         className={`grid items-center gap-12 ${image ? "lg:grid-cols-2 lg:gap-x-16" : ""}`}
       >
         <Reveal className="flex max-w-prose flex-col items-start gap-4">
           <Heading level={2}>{heading}</Heading>
-          {pull ? (
-            <ScriptText as="p" tone="accent">
+          {pull && !image ? (
+            <ScriptText as="p" tone="ink">
               {pull}
             </ScriptText>
           ) : null}
           <Text>{body}</Text>
-          <ButtonLink href="/quienes-somos" variant="text-arrow">
+          <ButtonLink href="/quienes-somos" variant="secondary">
             Conocé quiénes somos
           </ButtonLink>
         </Reveal>
         {image ? (
           <Reveal
             index={1}
-            className="teaser-collage relative pb-10 lg:justify-self-end lg:w-full lg:max-w-md"
+            className="photo-pair lg:order-first"
+            data-side="left"
           >
-            <Image
-              {...image}
-              intrinsicRatio={false}
-              sizes={TEASER_SIZES}
-              className="aspect-4/5 h-auto w-3/4 rounded-sm object-cover"
-            />
+            <Frame className="photo-pair-a tape">
+              <Image
+                {...image}
+                intrinsicRatio={false}
+                sizes={TEASER_SIZES}
+                className="aspect-4/5 h-auto w-full object-cover"
+              />
+            </Frame>
             {accentImage ? (
-              <Frame
-                tilt="right"
-                className="absolute right-0 bottom-0 z-10 w-1/2"
-              >
+              <Frame className="photo-pair-b tape">
                 <Image
                   {...accentImage}
                   intrinsicRatio={false}
@@ -78,11 +80,11 @@ export function AboutTeaser({
                 />
               </Frame>
             ) : null}
-            <BotanicalSprig
-              size="lg"
-              variant="sage"
-              className="absolute -top-8 right-4 z-20 rotate-12"
-            />
+            {pull ? (
+              <PaperNote tilt="right" className="photo-pair-note">
+                {pull}
+              </PaperNote>
+            ) : null}
           </Reveal>
         ) : null}
       </div>

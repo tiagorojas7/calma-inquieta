@@ -275,39 +275,59 @@ describe("home organisms", () => {
         </MemoryRouter>,
       );
 
-    it("is a full-bleed sand band", () => {
+    it("is a full-bleed caramel band whose link is a forest outline button", () => {
       const { container } = renderTeaser();
       const band = container.querySelector("section");
 
       expect(band).toHaveAttribute("data-bleed", "true");
-      expect(band).toHaveAttribute("data-tone", "sand");
+      expect(band).toHaveAttribute("data-tone", "caramel");
+      expect(
+        screen.getByRole("link", { name: "Conocé quiénes somos" }),
+      ).toHaveClass("border-clay-600", "bg-canvas");
     });
 
-    it("overlaps two lazy photos of different ratios, the second in a white frame", () => {
+    it("overlaps two lazy photos of different ratios as taped prints, mirrored to the left of the copy", () => {
       renderTeaser();
       const first = screen.getByAltText(main.alt);
       const second = screen.getByAltText(accent.alt);
+      const pair = first.closest(".photo-pair");
 
       expect(first).toHaveClass("aspect-4/5");
       expect(second).toHaveClass("aspect-4/3");
       expect(first).toHaveAttribute("loading", "lazy");
       expect(second).toHaveAttribute("loading", "lazy");
-      expect(second.closest(".bg-surface")).not.toBeNull();
-      expect(first.closest(".bg-surface")).toBeNull();
-      expect(first.closest(".teaser-collage")).toBe(
-        second.closest(".teaser-collage"),
-      );
+      for (const img of [first, second]) {
+        expect(img.closest(".bg-surface")).toHaveClass("tape");
+      }
+      expect(pair).toBe(second.closest(".photo-pair"));
+      expect(pair).toHaveAttribute("data-side", "left");
+      expect(pair).toHaveClass("lg:order-first");
     });
 
-    it("adds the script pull phrase and a decorative sprig", () => {
+    it("pins the pull phrase to the prints as a kraft note, and draws no sprig", () => {
       const { container } = renderTeaser();
       const pull = screen.getByText("Hecho a mano, compartido entre todas");
 
       expect(pull).toHaveAttribute("data-script", "true");
-      expect(container.querySelector("[data-variant]")).toHaveAttribute(
-        "aria-hidden",
-        "true",
+      expect(pull.closest(".paper-note")).not.toBeNull();
+      expect(pull.closest(".photo-pair")).not.toBeNull();
+      expect(container.querySelector("[data-variant]")).toBeNull();
+    });
+
+    it("keeps the pull phrase in the copy when there is no photo", () => {
+      render(
+        <MemoryRouter>
+          <AboutTeaser
+            heading="Quiénes somos"
+            body="Creamos juntas."
+            pull="Hecho a mano, compartido entre todas"
+          />
+        </MemoryRouter>,
       );
+
+      expect(
+        screen.getByText("Hecho a mano, compartido entre todas"),
+      ).toHaveAttribute("data-script", "true");
     });
 
     it("reveals its blocks with a stagger", () => {
@@ -349,24 +369,15 @@ describe("home organisms", () => {
         </MemoryRouter>,
       );
 
-    it("is a full-bleed cocoa band with a sprig and no butterfly", () => {
+    it("is a full-bleed cocoa band with no sprig and no butterfly", () => {
       const { container } = renderBand();
       const band = container.querySelector("section");
 
       expect(band).toHaveAttribute("data-bleed", "true");
       expect(band).toHaveAttribute("data-tone", "cocoa");
-      expect(container.querySelector(".motif-flight")).toBeNull();
-      expect(container.querySelector("[data-variant]")).not.toBeNull();
-    });
-
-    it("keeps the motifs and the stitched frame off the phone layout", () => {
-      const { container } = renderBand();
-      const band = container.querySelector("section");
-
       expect(band).not.toHaveClass("band-frame");
-      expect(container.querySelector("[data-variant]")).toHaveClass(
-        "max-lg:hidden",
-      );
+      expect(container.querySelector(".motif-flight")).toBeNull();
+      expect(container.querySelector("[data-variant]")).toBeNull();
     });
 
     it("is one flat solid colour: no glow, no grain overlay", () => {
@@ -378,7 +389,7 @@ describe("home organisms", () => {
       expect(band).not.toHaveClass("paper-grain");
     });
 
-    it("puts the invitation on a liquid-glass panel in strong dark text, with the last heading word in the accent italic", () => {
+    it("puts the invitation on a solid paper card held by tape, in strong dark text, with the last heading word in the accent", () => {
       render(
         <MemoryRouter>
           <ContactBand
@@ -389,10 +400,11 @@ describe("home organisms", () => {
         </MemoryRouter>,
       );
       const heading = screen.getByRole("heading", { level: 2 });
-      const panel = heading.closest(".glass");
+      const panel = heading.closest(".band-card");
 
       expect(panel).not.toBeNull();
-      expect(panel).toHaveClass("text-ink-900", "rounded-md");
+      expect(panel).toHaveClass("bg-canvas", "text-ink-900", "tape");
+      expect(panel).not.toHaveClass("glass");
       expect(panel).toContainElement(
         screen.getByText("Estamos para acompañarte."),
       );
@@ -453,7 +465,7 @@ describe("home organisms", () => {
       expect(container.querySelector("section")).toHaveClass("closing-band");
     });
 
-    it("styles both calls to action for the glass panel", async () => {
+    it("styles both calls to action for the paper card", async () => {
       const { container } = renderBand();
 
       expect(
@@ -512,7 +524,7 @@ describe("home organisms", () => {
       const veil = container.querySelector("[data-band-veil]");
       const panel = screen
         .getByRole("heading", { name: "Hablemos" })
-        .closest(".glass");
+        .closest(".band-card");
 
       expect(veil).not.toBeNull();
       expect(veil).toHaveClass(
@@ -527,19 +539,19 @@ describe("home organisms", () => {
       expect(panel?.parentElement).toHaveClass("min-h-128", "lg:min-h-112");
     });
 
-    it("sets the body in ink-900, because ink-700 falls below AA on glass over a dark photo", () => {
+    it("sets the body in ink-900 on the paper card", () => {
       const { container } = renderWithPhoto();
-      const panel = container.querySelector(".glass");
+      const panel = container.querySelector(".band-card");
 
       expect(panel?.querySelector("p")).toHaveClass("text-ink-900");
       expect(panel?.querySelector("p")).not.toHaveClass("text-ink-700");
     });
 
-    it("never prints text on the photo: the heading and the actions sit on the glass panel", () => {
+    it("never prints text on the photo: the heading and the actions sit on the paper card", () => {
       renderWithPhoto();
       const panel = screen
         .getByRole("heading", { name: "Hablemos" })
-        .closest(".glass");
+        .closest(".band-card");
 
       expect(panel).not.toBeNull();
       expect(panel).toContainElement(
@@ -548,13 +560,17 @@ describe("home organisms", () => {
       expect(panel).not.toContainElement(screen.getByAltText(hands.alt));
     });
 
-    it("uses the dense glass only on the flat band, where the regular sheet falls below AA", () => {
+    it("uses the same solid paper card with or without the photo: no glass", () => {
       const { container, unmount } = renderWithPhoto();
-      expect(container.querySelector(".glass")).not.toHaveClass("glass-dense");
+      expect(container.querySelector(".glass")).toBeNull();
+      expect(container.querySelector(".band-card")).toHaveClass("bg-canvas");
       unmount();
 
       const flat = renderWithPhoto({ image: undefined });
-      expect(flat.container.querySelector(".glass")).toHaveClass("glass-dense");
+      expect(flat.container.querySelector(".glass")).toBeNull();
+      expect(flat.container.querySelector(".band-card")).toHaveClass(
+        "bg-canvas",
+      );
     });
 
     it("keeps the band whole without a photo", () => {

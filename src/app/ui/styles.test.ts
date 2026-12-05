@@ -608,6 +608,12 @@ describe("layout stylesheet", () => {
     );
   });
 
+  it("lets the deep brown footer meet the closing band with no paper strip between them", () => {
+    expect(css).toMatch(
+      /:has\(\.closing-band\)\s+\.site-footer\s*\{[^}]*margin-top:\s*0/,
+    );
+  });
+
   it("app.css clips the horizontal overshoot of full-bleed bands", () => {
     expect(readStyles("app.css")).toMatch(/html\s*\{[^}]*overflow-x:\s*clip/);
   });

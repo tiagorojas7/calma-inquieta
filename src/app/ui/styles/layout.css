@@ -129,6 +129,12 @@ body:has(.closing-band) .site-footer-cta {
   display: none;
 }
 
+/* The closing band already ends the page on a full-bleed ground, so the
+   deep brown footer follows it directly instead of after a paper strip. */
+body:has(.closing-band) .site-footer {
+  margin-top: 0;
+}
+
 /* Footer: brand block, contact column and page navigation, on the deep
    brown, where the clay focus ring would not read. */
 .site-footer :focus-visible {

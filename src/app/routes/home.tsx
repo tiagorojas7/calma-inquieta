@@ -10,7 +10,6 @@ import {
   intensivoToUpcomingItem,
   tallerToActivityCard,
 } from "~/app/catalog/mappers";
-import { BotanicalSprig } from "~/app/ui/atoms/botanical-sprig";
 import { AboutTeaser } from "~/app/ui/organisms/about-teaser";
 import { ActivityShowcase } from "~/app/ui/organisms/activity-showcase";
 import { ContactBand } from "~/app/ui/organisms/contact-band";
@@ -146,11 +145,6 @@ function HomePage({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
       />
       <TrustRow claims={data.trustClaims} />
       <Section bleed tone="canvas" spacing="md" className="overflow-x-clip">
-        <BotanicalSprig
-          size="md"
-          variant="wheat"
-          className="absolute -top-14 right-6 rotate-12 lg:right-24"
-        />
         <HomeCatalogLead
           heading={data.catalogBand.heading}
           body={data.catalogBand.body}

@@ -1,4 +1,3 @@
-import { BotanicalSprig } from "../atoms/botanical-sprig";
 import { ButtonLink } from "../atoms/button";
 import { EmphasizedLastWord } from "../atoms/emphasis";
 import { Heading } from "../atoms/heading";
@@ -27,15 +26,14 @@ const PHOTO_SIZES = "100vw";
 
 /**
  * Shared closing call to action (Inicio and Quiénes somos). The photo, when
- * there is one, fills the whole band and the invitation sits on a liquid-glass
- * panel over it, so no text ever sits on the photo itself and the photo stays
- * the hero of the band. The panel is a 78 % canvas tint, so ink-900 text keeps
- * about 9:1 over any part of the photo. Without a photo the panel sits on the
- * flat cocoa band and uses the dense sheet, because the regular one leaves the
- * clay-800 secondary label at 4.45:1 there. Phones get one column: the heading, the invitation and
- * two full-width solid buttons, each with its glyph, with the photo showing
- * above the panel. The sprig only appears from lg, beside the
- * panel. A half-opaque solid cocoa veil (35 %, 55 % on hover or focus) deepens
+ * there is one, fills the whole band and the invitation sits on a solid paper
+ * card held by tape (brand refresh S3), so no text ever sits on the photo
+ * itself and the photo stays the hero of the band. The card is the canvas
+ * paper, so ink-900 text and the forest buttons keep their pairs on any part
+ * of the photo, and the same card sits on the flat cocoa band without one.
+ * Phones get one column: the heading, the invitation and two full-width solid
+ * buttons, each with its glyph, with the photo showing above the card. A
+ * half-opaque solid cocoa veil (35 %, 55 % on hover or focus) deepens
  * the photo so the panel stands out. The photo settles into place on its own
  * scroll timeline (motifs.css).
  */
@@ -74,20 +72,12 @@ export function ContactBand({
           />
         </div>
       ) : null}
-      <BotanicalSprig
-        size="lg"
-        variant="olive"
-        light
-        className="absolute max-lg:hidden lg:bottom-0 lg:right-72"
-      />
       <div
         className={
           image ? "flex min-h-128 items-end lg:min-h-112 lg:items-center" : ""
         }
       >
-        <Reveal
-          className={`glass ${image ? "" : "glass-dense"} flex w-full max-w-xl flex-col items-start gap-6 rounded-md p-6 text-ink-900 [--em-color:var(--color-terracotta-700)] sm:p-8`}
-        >
+        <Reveal className="band-card tape flex w-full max-w-xl flex-col items-start gap-6 rounded-sm bg-canvas p-6 text-ink-900 shadow-lift [--em-color:var(--color-terracotta-700)] sm:p-8">
           <Heading level={2}>
             <EmphasizedLastWord text={heading} />
           </Heading>

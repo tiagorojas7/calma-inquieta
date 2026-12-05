@@ -9,15 +9,15 @@ import type { HTMLAttributes, PropsWithChildren } from "react";
  * Tones: canvas (page colour), sand (sand-100), cocoa (chocolate, the closing band), clay (deep clay-800 with
  * light text; headings, paragraphs and eyebrows inherit the light colour and
  * `<em>` turns sand-200), caramel (the brand's primary brown with espresso
- * text, interior intros), dune (the brand sand #ccbeb1, the Inicio hero),
- * white (surface). All text pairs are AA.
+ * text, interior intros), toffee (the caramel lightened to #b39883 with the
+ * same espresso text, the Inicio hero), white (surface). All text pairs are AA.
  */
 const toneClasses = {
   canvas: "bg-canvas text-ink-700",
   sand: "bg-sand-100 text-ink-700",
   clay: "bg-clay-800 text-canvas tone-clay",
   caramel: "bg-caramel-400 text-espresso-950 tone-caramel",
-  dune: "bg-sand-300 text-ink-700",
+  toffee: "bg-caramel-300 text-espresso-950 tone-caramel tone-toffee",
   cocoa: "bg-cocoa-900 text-canvas tone-cocoa",
   white: "bg-surface text-ink-700",
 } as const;

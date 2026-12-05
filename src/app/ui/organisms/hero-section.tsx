@@ -48,7 +48,8 @@ type Props = {
 
 /**
  * Inicio hero (S2, S16; brand refresh S4, S7). A full-bleed band on the brand
- * sand (owner choice over the caramel), built on one axis: the copy is centred, and
+ * caramel lightened to #b39883 (owner choice: brown, softer than the caramel),
+ * built on one axis: the copy is centred, and
  * the collage is two mirrored wings, beside the copy from lg and below it on
  * phones. The band fills the viewport under the header.
  */
@@ -67,7 +68,7 @@ export function HeroSection({
     <Section
       bleed
       spacing="none"
-      tone="dune"
+      tone="toffee"
       aria-labelledby="hero-title"
       className="hero-stage band-torn"
     >

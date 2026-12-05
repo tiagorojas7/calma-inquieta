@@ -31,6 +31,12 @@
   --em-color: var(--color-canvas);
 }
 
+/* The soft caramel hero shares the caramel's espresso inks; cream would
+   fail on its lighter ground, so the accent italic takes the deep brown. */
+.tone-toffee {
+  --em-color: var(--color-cocoa-900);
+}
+
 .tone-caramel
   :is(
     h1,

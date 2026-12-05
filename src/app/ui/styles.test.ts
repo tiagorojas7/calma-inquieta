@@ -617,6 +617,13 @@ describe("layout stylesheet", () => {
     );
   });
 
+  it("sets the accent italic in the deep brown on the soft caramel hero, where cream would fail", () => {
+    expect(css).toMatch(
+      /\.tone-toffee\s*\{[^}]*--em-color:\s*var\(--color-cocoa-900\)/,
+    );
+    expect(readStyles("tokens.css")).toMatch(/--color-caramel-300:\s*#b39883;/);
+  });
+
   it("keeps links, focus rings and the drop cap legible on the caramel band", () => {
     expect(css).toMatch(
       /\.tone-caramel \.link-underline\s*\{[^}]*color:\s*var\(--color-espresso-950\)/,

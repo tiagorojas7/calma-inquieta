@@ -68,12 +68,10 @@ describe("ContactSection", () => {
     expect(bleed.textContent.trim()).toBe("");
   });
 
-  it("decorates the photo with a sprig and a butterfly", () => {
+  it("decorates the photo without a butterfly", () => {
     const { container } = setup();
     const bleed = container.querySelector("[data-photo-bleed]") as HTMLElement;
-    expect(
-      bleed.querySelectorAll('[aria-hidden="true"] svg').length,
-    ).toBeGreaterThanOrEqual(2);
+    expect(bleed.querySelector(".motif-flight")).toBeNull();
   });
 
   it("puts the info before the photo in reading order", () => {

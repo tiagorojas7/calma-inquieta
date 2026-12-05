@@ -1,5 +1,4 @@
 import { BotanicalSprig } from "../atoms/botanical-sprig";
-import { Butterfly } from "../atoms/butterfly";
 import { Frame } from "../atoms/frame";
 import { Image } from "../atoms/image";
 import { Picture } from "../atoms/picture";
@@ -47,7 +46,7 @@ type Props = {
  * different ratios on a coordinate board (motifs.css `.hero-collage`): the
  * lead bleeds past the page edge, the second photo sits in a white frame,
  * the third has a torn-paper edge, the ambient loop is one more tile, and a
- * kraft note, sprigs, a big butterfly and a tracked word list are laid on
+ * kraft note, sprigs and a tracked word list are laid on
  * top. On phones the same board follows the copy, scaled to the page width.
  */
 export function HeroCollage({ photos, note, keywords, loop }: Props) {
@@ -113,7 +112,6 @@ export function HeroCollage({ photos, note, keywords, loop }: Props) {
         variant="wheat"
         className="hero-sprig hero-sprig-b"
       />
-      <Butterfly size="lg" className="hero-butterfly" />
       <ul className="hero-keywords max-lg:hidden">
         {keywords.map((word) => (
           <li key={word}>{word}</li>

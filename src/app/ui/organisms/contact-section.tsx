@@ -1,6 +1,5 @@
 import { ButtonLink } from "../atoms/button";
 import { BotanicalSprig } from "../atoms/botanical-sprig";
-import { Butterfly } from "../atoms/butterfly";
 import { Heading } from "../atoms/heading";
 import { Icon } from "../atoms/icons";
 import { Image } from "../atoms/image";
@@ -121,10 +120,6 @@ export function ContactSection({
               variant="sage"
               size="lg"
               className="absolute -bottom-6 -left-3 z-10 -rotate-6 lg:-left-10 lg:bottom-10"
-            />
-            <Butterfly
-              size="lg"
-              className="right-8 top-16 lg:right-20 lg:top-36"
             />
           </div>
         ) : null}

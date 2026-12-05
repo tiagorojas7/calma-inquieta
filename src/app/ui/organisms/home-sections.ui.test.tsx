@@ -349,15 +349,13 @@ describe("home organisms", () => {
         </MemoryRouter>,
       );
 
-    it("is a full-bleed cocoa band with a big butterfly and a sprig", () => {
+    it("is a full-bleed cocoa band with a sprig and no butterfly", () => {
       const { container } = renderBand();
       const band = container.querySelector("section");
 
       expect(band).toHaveAttribute("data-bleed", "true");
       expect(band).toHaveAttribute("data-tone", "cocoa");
-      expect(
-        container.querySelector('[data-size="xl"].motif-flight'),
-      ).not.toBeNull();
+      expect(container.querySelector(".motif-flight")).toBeNull();
       expect(container.querySelector("[data-variant]")).not.toBeNull();
     });
 
@@ -366,9 +364,6 @@ describe("home organisms", () => {
       const band = container.querySelector("section");
 
       expect(band).not.toHaveClass("band-frame");
-      expect(
-        container.querySelector('[data-size="xl"].motif-flight'),
-      ).toHaveClass("max-lg:hidden");
       expect(container.querySelector("[data-variant]")).toHaveClass(
         "max-lg:hidden",
       );

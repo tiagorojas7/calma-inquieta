@@ -1,6 +1,5 @@
 import { BotanicalSprig } from "../atoms/botanical-sprig";
 import { ButtonLink } from "../atoms/button";
-import { Butterfly } from "../atoms/butterfly";
 import { EmphasizedLastWord } from "../atoms/emphasis";
 import { Heading } from "../atoms/heading";
 import { Icon } from "../atoms/icon";
@@ -35,7 +34,7 @@ const PHOTO_SIZES = "100vw";
  * flat cocoa band and uses the dense sheet, because the regular one leaves the
  * clay-800 secondary label at 4.45:1 there. Phones get one column: the heading, the invitation and
  * two full-width solid buttons, each with its glyph, with the photo showing
- * above the panel. The butterfly and the sprig only appear from lg, beside the
+ * above the panel. The sprig only appears from lg, beside the
  * panel. A half-opaque solid cocoa veil (35 %, 55 % on hover or focus) deepens
  * the photo so the panel stands out. The photo settles into place on its own
  * scroll timeline (motifs.css).
@@ -75,14 +74,6 @@ export function ContactBand({
           />
         </div>
       ) : null}
-      <Butterfly
-        size="xl"
-        className={
-          image
-            ? "max-lg:hidden lg:right-24 lg:top-14"
-            : "max-lg:hidden lg:right-24 lg:top-1/2 lg:-translate-y-1/2"
-        }
-      />
       <BotanicalSprig
         size="lg"
         variant="olive"

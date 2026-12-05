@@ -19,9 +19,9 @@
   --color-sand-100: #e9e3dc; /* soft band: sand on paper */
   --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
   --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
-  --color-ink-900: #2a221c; /* warm near-black: headings, nav text */
-  --color-ink-700: #4b4038; /* body text */
-  --color-ink-600: #5f554c; /* muted text, light backgrounds only */
+  --color-ink-900: #3a2a1f; /* deep brown: headings, nav text */
+  --color-ink-700: #5a4333; /* brown: body text */
+  --color-ink-600: #6b5242; /* muted brown text, light backgrounds only */
   --color-clay-600: #2d3a28; /* secondary forest: button fill, outline button, selected states */
   --color-clay-700: #43523c; /* button hover/pressed */
   --color-clay-800: #6b4f3c; /* brown links, focus ring */
@@ -30,7 +30,7 @@
   --color-olive-800: #36412f; /* secondary: text on sage */
   --color-tan-400: #a28067; /* brand clay; restricted: decorative rules and ornaments only */
   --color-white: #ffffff; /* on-primary text */
-  --color-cocoa-900: #5a4333; /* primary deep brown: the deep bands */
+  --color-cocoa-900: #4f3b2d; /* primary deep brown: the deep bands */
   --color-apricot-300: #dcc3ad; /* light clay: accent text on forest only */
   --color-moss-600: #46633a; /* success: create, add, confirm buttons (white label) */
   --color-moss-700: #365530; /* success hover/pressed */
@@ -85,10 +85,10 @@
   --radius-pill: 9999px; /* CTAs, pills */
 
   /* Elevation (§3.3): rest for inset details, raised for cards, floating for chrome. */
-  --shadow-rest: 0 1px 2px rgb(42 34 28 / 0.05);
+  --shadow-rest: 0 1px 2px rgb(58 42 31 / 0.05);
   --shadow-raised:
-    0 1px 2px rgb(42 34 28 / 0.05), 0 6px 20px rgb(42 34 28 / 0.08);
-  --shadow-floating: 0 6px 24px rgb(42 34 28 / 0.1);
+    0 1px 2px rgb(58 42 31 / 0.05), 0 6px 20px rgb(58 42 31 / 0.08);
+  --shadow-floating: 0 6px 24px rgb(58 42 31 / 0.1);
   /* Buttons: a top highlight and a warm two-layer drop give the fill body. */
   --shadow-button:
     inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(45 58 40 / 0.22),
@@ -96,7 +96,7 @@
   /* Legacy utility aliases preserve existing component treatment. */
   --shadow-card: var(--shadow-raised);
   --shadow-lift:
-    0 2px 4px rgb(42 34 28 / 0.06), 0 16px 36px rgb(42 34 28 / 0.16);
+    0 2px 4px rgb(58 42 31 / 0.06), 0 16px 36px rgb(58 42 31 / 0.16);
   --shadow-header: var(--shadow-floating);
 
   /* Motion (§3.3). app.css reduces durations under prefers-reduced-motion. */

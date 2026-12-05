@@ -1,7 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { BotanicalSprig } from "./botanical-sprig";
-import { Butterfly } from "./butterfly";
 import { CordDivider, twinedStrand } from "./cord-divider";
 
 /** Every cubic segment of a strand as [startX, endX, ...control xs]. */
@@ -93,73 +92,6 @@ describe("twinedStrand", () => {
     expect(a[2]?.ex).toBe((a[0]?.ex ?? 0) + 30);
     // The two strands mirror each other around the axis y = 12.
     expect(b[0]?.c1y).toBe(24 - (a[0]?.c1y ?? 0));
-  });
-});
-
-describe("Butterfly", () => {
-  it("is aria-hidden, pointer-events-none and absolutely positioned", () => {
-    const { container } = render(<Butterfly />);
-    const root = container.firstElementChild;
-
-    expect(root).toHaveAttribute("aria-hidden", "true");
-    expect(root).not.toHaveAttribute("tabindex");
-    expect(root).toHaveClass("pointer-events-none", "absolute", "motif-flight");
-    expect(container.querySelector("svg")).toHaveAttribute(
-      "focusable",
-      "false",
-    );
-    expect(container.querySelector("img")).toBeNull();
-  });
-
-  it("wings carry motif-wing-left and motif-wing-right", () => {
-    const { container } = render(<Butterfly />);
-
-    expect(
-      container.querySelector("g.motif-wing.motif-wing-left"),
-    ).not.toBeNull();
-    expect(
-      container.querySelector("g.motif-wing.motif-wing-right"),
-    ).not.toBeNull();
-  });
-
-  it("is small on phones and larger from lg", () => {
-    const { container } = render(<Butterfly />);
-
-    expect(container.firstElementChild).toHaveClass("size-7", "lg:size-10");
-  });
-});
-
-describe("Butterfly sizes", () => {
-  it.each([
-    ["lg", ["size-30", "lg:size-44"]],
-    ["xl", ["size-40", "lg:size-56"]],
-  ] as const)(
-    "the %s variant is 120 to 224 px and keeps the flight and wings",
-    (size, classes) => {
-      const { container } = render(<Butterfly size={size} />);
-
-      expect(container.firstElementChild).toHaveClass(
-        "motif-flight",
-        ...classes,
-      );
-      expect(container.firstElementChild).toHaveAttribute("data-size", size);
-      expect(container.querySelectorAll("g.motif-wing")).toHaveLength(2);
-    },
-  );
-
-  it("takes its own placement and drops the default corner anchor", () => {
-    const { container } = render(
-      <Butterfly size="lg" className="left-4 top-4" />,
-    );
-
-    expect(container.firstElementChild).toHaveClass("left-4", "top-4");
-    expect(container.firstElementChild).not.toHaveClass("-top-5", "right-6");
-  });
-
-  it("keeps the small default", () => {
-    const { container } = render(<Butterfly />);
-
-    expect(container.firstElementChild).toHaveAttribute("data-size", "sm");
   });
 });
 

@@ -602,18 +602,10 @@ describe("Inicio bands and motifs", () => {
     expect(hero?.nextElementSibling).toBe(trust);
   });
 
-  it("shows a big butterfly in the hero and a bigger one in the contact band", async () => {
+  it("shows no butterfly anywhere on Inicio", async () => {
     const { container } = await renderInicio({});
-    const hero = screen.getByRole("heading", { level: 1 }).closest("section");
-    const contact = screen
-      .getByRole("heading", { name: "Hablemos" })
-      .closest("section");
 
-    expect(container.querySelectorAll(".motif-flight")).toHaveLength(2);
-    expect(hero?.querySelector('[data-size="lg"].motif-flight')).not.toBeNull();
-    expect(
-      contact?.querySelector('[data-size="xl"].motif-flight'),
-    ).not.toBeNull();
+    expect(container.querySelectorAll(".motif-flight")).toHaveLength(0);
   });
 
   it("scatters sprigs over the hero, the catalog edge, the teaser and the contact band", async () => {

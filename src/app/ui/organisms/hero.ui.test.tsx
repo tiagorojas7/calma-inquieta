@@ -138,7 +138,7 @@ describe("HeroSection structure", () => {
     expect(narrowCollage).toMatch(/margin-inline: auto/);
     expect(narrowCollage).not.toMatch(/height: clamp/);
     expect(motifsCss).toMatch(
-      /@media \(max-width: 63\.999rem\)[\s\S]*?\.hero-sprig-a,[\s\S]*?\.hero-butterfly[\s\S]*?display: none/,
+      /@media \(max-width: 63\.999rem\)[\s\S]*?\.hero-sprig-a \{[\s\S]*?display: none/,
     );
   });
 
@@ -189,13 +189,11 @@ describe("HeroSection collage (from lg)", () => {
     expect(words).toEqual(["Arte", "Manos", "Encuentro", "Bienestar"]);
   });
 
-  it("layers decorative motifs: a big butterfly and at least two sprigs", () => {
+  it("layers decorative motifs: at least two sprigs and no butterfly", () => {
     const { container } = renderHero();
-    const butterfly = container.querySelector('[data-size="lg"].motif-flight');
     const sprigs = container.querySelectorAll("[data-variant]");
 
-    expect(butterfly).not.toBeNull();
-    expect(butterfly).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".motif-flight")).toBeNull();
     expect(sprigs.length).toBeGreaterThanOrEqual(2);
     for (const sprig of sprigs) {
       expect(sprig).toHaveAttribute("aria-hidden", "true");

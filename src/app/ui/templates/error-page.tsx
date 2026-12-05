@@ -1,4 +1,4 @@
-import { Butterfly } from "../atoms/butterfly";
+import { PaperNote } from "../molecules/paper-note";
 import { Button, ButtonLink } from "../atoms/button";
 import { EmphasizedLastWord } from "../atoms/emphasis";
 import { Heading } from "../atoms/heading";
@@ -26,12 +26,10 @@ export function ErrorPage({
   const copy = notFound ? microcopy.notFound : microcopy.serverError;
   return (
     <section className="mx-auto flex max-w-prose flex-col items-start gap-5 pt-page-top pb-section">
-      <div
-        aria-hidden="true"
-        data-error-art
-        className="relative h-32 w-full lg:h-44"
-      >
-        <Butterfly size="lg" className="left-0 top-0" />
+      <div aria-hidden="true" data-error-art className="pt-4">
+        <PaperNote tilt="left" className="px-8 py-4">
+          <span className="font-script text-script font-bold">{status}</span>
+        </PaperNote>
       </div>
       <Heading level={1}>
         <EmphasizedLastWord text={copy.title} />

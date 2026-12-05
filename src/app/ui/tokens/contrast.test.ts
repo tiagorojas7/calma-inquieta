@@ -162,7 +162,7 @@ describe("declared color token pairs (design §3.2)", () => {
     }
   });
 
-  it("keeps ink-600 on sand-200 (5.01) out of the declared pairs", () => {
+  it("keeps ink-600 on sand-200 (4.98) out of the declared pairs", () => {
     const computed = round2(
       contrastRatio(
         requiredToken(tokens, "ink-600"),
@@ -170,7 +170,7 @@ describe("declared color token pairs (design §3.2)", () => {
       ),
     );
 
-    expect(computed).toBe(5.01);
+    expect(computed).toBe(4.98);
     expect(
       COLOR_TOKEN_PAIRS.some(
         (pair) => pair.fg === "ink-600" && pair.bg === "sand-200",
@@ -193,16 +193,16 @@ describe("declared color token pairs (design §3.2)", () => {
  * drifts a single value fails this list and names the pair.
  */
 const REFERENCE_RATIOS = [
-  { fg: "ink-900", bg: "canvas", kind: "text", ratio: 13.95 },
-  { fg: "ink-900", bg: "surface", kind: "text", ratio: 15.62 },
-  { fg: "ink-900", bg: "sand-200", kind: "text", ratio: 10.78 },
-  { fg: "ink-700", bg: "canvas", kind: "text", ratio: 8.97 },
-  { fg: "ink-700", bg: "surface", kind: "text", ratio: 10.05 },
-  { fg: "ink-700", bg: "sand-100", kind: "text", ratio: 7.89 },
-  { fg: "ink-700", bg: "sand-200", kind: "text", ratio: 6.93 },
-  { fg: "ink-600", bg: "canvas", kind: "text", ratio: 6.49 },
-  { fg: "ink-600", bg: "surface", kind: "text", ratio: 7.27 },
-  { fg: "ink-600", bg: "sand-100", kind: "text", ratio: 5.7 },
+  { fg: "ink-900", bg: "canvas", kind: "text", ratio: 12.25 },
+  { fg: "ink-900", bg: "surface", kind: "text", ratio: 13.72 },
+  { fg: "ink-900", bg: "sand-200", kind: "text", ratio: 9.46 },
+  { fg: "ink-700", bg: "canvas", kind: "text", ratio: 8.2 },
+  { fg: "ink-700", bg: "surface", kind: "text", ratio: 9.19 },
+  { fg: "ink-700", bg: "sand-100", kind: "text", ratio: 7.21 },
+  { fg: "ink-700", bg: "sand-200", kind: "text", ratio: 6.34 },
+  { fg: "ink-600", bg: "canvas", kind: "text", ratio: 6.44 },
+  { fg: "ink-600", bg: "surface", kind: "text", ratio: 7.21 },
+  { fg: "ink-600", bg: "sand-100", kind: "text", ratio: 5.66 },
   { fg: "white", bg: "clay-600", kind: "text", ratio: 12.02 },
   { fg: "white", bg: "clay-700", kind: "text", ratio: 8.36 },
   { fg: "clay-800", bg: "canvas", kind: "text", ratio: 6.67 },
@@ -221,13 +221,13 @@ const REFERENCE_RATIOS = [
   { fg: "clay-800", bg: "canvas", kind: "ui", ratio: 6.67 },
   { fg: "clay-800", bg: "surface", kind: "ui", ratio: 7.48 },
   { fg: "clay-800", bg: "sand-200", kind: "ui", ratio: 5.16 },
-  { fg: "canvas", bg: "cocoa-900", kind: "text", ratio: 8.2 },
-  { fg: "sand-200", bg: "cocoa-900", kind: "text", ratio: 6.34 },
-  { fg: "apricot-300", bg: "cocoa-900", kind: "text", ratio: 5.45 },
-  { fg: "cocoa-900", bg: "canvas", kind: "text", ratio: 8.2 },
-  { fg: "cocoa-900", bg: "sand-200", kind: "text", ratio: 6.34 },
-  { fg: "ink-900", bg: "blush-100", kind: "text", ratio: 12.75 },
-  { fg: "ink-700", bg: "blush-100", kind: "text", ratio: 8.2 },
+  { fg: "canvas", bg: "cocoa-900", kind: "text", ratio: 9.39 },
+  { fg: "sand-200", bg: "cocoa-900", kind: "text", ratio: 7.26 },
+  { fg: "apricot-300", bg: "cocoa-900", kind: "text", ratio: 6.24 },
+  { fg: "cocoa-900", bg: "canvas", kind: "text", ratio: 9.39 },
+  { fg: "cocoa-900", bg: "sand-200", kind: "text", ratio: 7.26 },
+  { fg: "ink-900", bg: "blush-100", kind: "text", ratio: 11.19 },
+  { fg: "ink-700", bg: "blush-100", kind: "text", ratio: 7.5 },
   { fg: "terracotta-700", bg: "blush-100", kind: "text", ratio: 5.96 },
   { fg: "clay-800", bg: "blush-100", kind: "text", ratio: 6.1 },
   { fg: "white", bg: "moss-600", kind: "text", ratio: 6.76 },

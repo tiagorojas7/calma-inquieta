@@ -9,16 +9,18 @@
   --color-*: initial;
 
   /* Palette (§3.1), brand palette option 2 of the 2026-12 branding: clay
-     brown #a28067 is the primary colour (deep bands, links, accents, rules),
+     brown #a28067 is the primary colour (ink, details, the deep footer),
      sage #5b6751 the secondary, worn by every button and pill (owner
-     choice: lighter than the forest #2d3a28), sand #ccbeb1 and paper #f3f2ee the cream details and grounds. The
-     token names predate it and keep their roles; each value is a brand
+     choice: lighter than the forest #2d3a28). The grounds are warm creams
+     chosen on the rendered page (sand #ccbeb1, paper #f3f2ee and #e9e3dc
+     read grey): ivory paper, linen bands and a honey kraft for the notes.
+     The token names predate it and keep their roles; each value is a brand
      colour or the darker or lighter step its role needs to pass its pair. */
-  --color-canvas: #f3f2ee; /* paper: page background */
+  --color-canvas: #f9f5ef; /* ivory paper: page background */
   --color-surface: #ffffff; /* cards */
   --color-sand-100: #f0e6d8; /* linen cream: the hero, intros and soft bands (#e9e3dc read grey) */
   --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
-  --color-sand-300: #ccbeb1; /* sand: tonal fills, stickers, icon circles (decorative) */
+  --color-sand-300: #d8c3a5; /* honey kraft: notes, tonal fills, rules (decorative) */
   --color-ink-900: #3a2a1f; /* deep brown: headings, nav text */
   --color-ink-700: #5a4333; /* brown: body text */
   --color-ink-600: #6b5242; /* muted brown text, light backgrounds only */

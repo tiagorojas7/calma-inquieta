@@ -856,6 +856,13 @@ describe("warm grounds", () => {
   it("sets the light bands on the linen cream, warm enough not to read grey", () => {
     expect(readStyles("tokens.css")).toMatch(/--color-sand-100:\s*#f0e6d8;/);
   });
+
+  it("sets the page on a warm ivory paper and the notes on a honey kraft, so nothing reads grey", () => {
+    const tokens = readStyles("tokens.css");
+
+    expect(tokens).toMatch(/--color-canvas:\s*#f9f5ef;/);
+    expect(tokens).toMatch(/--color-sand-300:\s*#d8c3a5;/);
+  });
 });
 
 describe("button greens", () => {

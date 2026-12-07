@@ -13,7 +13,7 @@ export function runDatabaseProbeContract(
 
       await expect(probe.probe()).resolves.toEqual({
         reachable: true,
-        latestMigration: "0020_materials_requested_before_payment",
+        latestMigration: "0021_drop_intensive_materials",
       });
     });
 

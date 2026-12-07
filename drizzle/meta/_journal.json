@@ -148,6 +148,13 @@
       "when": 1796156071483,
       "tag": "0020_materials_requested_before_payment",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796741151274,
+      "tag": "0021_drop_intensive_materials",
+      "breakpoints": true
     }
   ]
 }

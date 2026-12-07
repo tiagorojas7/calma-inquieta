@@ -118,8 +118,6 @@ describe("runMigrations", () => {
       { table_name: "enrollment_order" },
       { table_name: "intensive_image" },
       { table_name: "intensive_project" },
-      { table_name: "intensive_project_material" },
-      { table_name: "intensive_request_material" },
       { table_name: "intensive_seat_request" },
       { table_name: "intensive_workshop" },
       { table_name: "material" },

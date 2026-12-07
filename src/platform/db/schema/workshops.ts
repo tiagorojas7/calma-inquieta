@@ -365,38 +365,6 @@ export const intensiveProject = pgTable(
   ],
 );
 
-/**
- * The bill of materials of a project: variants and units per participant. It
- * deliberately has no foreign key to `material_variant`: saving a material
- * deletes and re-inserts its variant rows, and the bill must survive that
- * (the same reason `variant_stock` has none).
- */
-export const intensiveProjectMaterial = pgTable(
-  "intensive_project_material",
-  {
-    projectId: uuid("project_id")
-      .notNull()
-      .references(() => intensiveProject.id, { onDelete: "cascade" }),
-    position: integer("position").notNull(),
-    variantId: uuid("variant_id").notNull(),
-    quantity: integer("quantity").notNull(),
-  },
-  (table) => [
-    primaryKey({
-      name: "intensive_project_material_pkey",
-      columns: [table.projectId, table.position],
-    }),
-    check(
-      "intensive_project_material_position_check",
-      sql`${table.position} >= 0`,
-    ),
-    check(
-      "intensive_project_material_quantity_check",
-      sql`${table.quantity} BETWEEN 1 AND 20`,
-    ),
-  ],
-);
-
 export const workshopImage = pgTable(
   "workshop_image",
   {

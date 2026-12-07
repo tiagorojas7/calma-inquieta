@@ -382,14 +382,11 @@ export interface IntensiveWorkshopDraft {
   readonly images: readonly ImageUseDraft[];
 }
 /**
- * One project a new workshop is created with: its fields, its optional image
- * and the optional bill of materials it starts with. The workshop itself has
- * no price: it is not a project, so the owner must type at least one.
+ * One project a new workshop is created with: its fields and its optional
+ * image. The workshop itself has no price: it is not a project, so the owner
+ * must type at least one.
  */
-export interface NewProjectDraft extends IntensiveProjectDraft {
-  /** Catalog variants per participant, in the order the owner listed them. */
-  readonly materials: readonly IntensiveProjectMaterialDraft[];
-}
+export type NewProjectDraft = IntensiveProjectDraft;
 /** The workshop fields plus one or more projects, stored together or not at all. */
 export interface NewIntensiveWorkshopDraft extends IntensiveWorkshopDraft {
   readonly projects: readonly NewProjectDraft[];
@@ -397,12 +394,10 @@ export interface NewIntensiveWorkshopDraft extends IntensiveWorkshopDraft {
 /**
  * Where an issue of a new workshop's project is reported, apart from the
  * workshop fields. Every name carries the block's index (from 0, in the order
- * submitted): `project0Name`, `project1Price`, and for the bill the line's
- * index too: `project0MaterialVariant2`, `project0MaterialQuantity2`.
+ * submitted): `project0Name`, `project1Price`.
  */
 export type NewProjectField =
-  | `project${string}${"Name" | "Price" | "Deposit" | "Description" | "Image"}`
-  | `project${string}Material${"Variant" | "Quantity"}${string}`;
+  `project${string}${"Name" | "Price" | "Deposit" | "Description" | "Image"}`;
 export type IntensiveWorkshopField =
   | "name"
   | "slug"
@@ -456,25 +451,6 @@ export type IntensiveProjectField =
   "name" | "price" | "deposit" | "description" | "image";
 /** Why a project cannot be deleted: a request chose it, or it is the last of a live workshop. */
 export type IntensiveProjectRule = "in-use" | "last-project";
-/**
- * One line of a project's bill of materials: units of a catalog variant each
- * participant uses. The price already covers them; nothing is sold again.
- */
-export interface IntensiveProjectMaterial {
-  readonly projectId: string;
-  readonly variantId: string;
-  readonly quantity: number;
-  /** Order the lines were added in, per project. */
-  readonly position: number;
-}
-/** A line as the owner submits it; the quantity stays as typed. */
-export interface IntensiveProjectMaterialDraft {
-  readonly variantId: string;
-  readonly quantity: string;
-}
-export type IntensiveProjectMaterialField = "variantId" | "quantity";
-/** Why a line cannot be added: the project already lists that variant. */
-export type IntensiveProjectMaterialRule = "duplicate-variant";
 export interface IntensivesService {
   list(
     a: AdminActor,
@@ -560,35 +536,6 @@ export interface IntensivesService {
     id: string,
     projectId: string,
   ): R<void, RulesUnmet<IntensiveProjectRule>>;
-  /** The bill of materials of every project of a workshop, by project order. */
-  listProjectMaterials(
-    a: AdminActor,
-    id: string,
-  ): R<readonly IntensiveProjectMaterial[]>;
-  /** Adds a catalog variant with a quantity; a variant already listed is refused. */
-  addProjectMaterial(
-    a: AdminActor,
-    id: string,
-    projectId: string,
-    d: IntensiveProjectMaterialDraft,
-  ): R<
-    IntensiveProjectMaterial,
-    | Invalid<IntensiveProjectMaterialField>
-    | RulesUnmet<IntensiveProjectMaterialRule>
-  >;
-  setProjectMaterialQuantity(
-    a: AdminActor,
-    id: string,
-    projectId: string,
-    variantId: string,
-    quantity: string,
-  ): R<void, Invalid<"quantity">>;
-  removeProjectMaterial(
-    a: AdminActor,
-    id: string,
-    projectId: string,
-    variantId: string,
-  ): R<void>;
 }
 
 /** Confirmed enrollment seats per period turno; infrastructure failures reject. */

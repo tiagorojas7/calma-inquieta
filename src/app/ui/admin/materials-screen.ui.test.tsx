@@ -71,24 +71,10 @@ const base: MaterialsScreenProps = {
             },
           ],
         },
-        {
-          label: "Arcilla Grande",
-          quantity: 2,
-          origin: "Torno intensivo",
-          originId: "w1",
-          forWhom: [
-            {
-              student: "Carla Torres",
-              place: "Torno intensivo · Taza de torno",
-              quantity: 2,
-            },
-          ],
-        },
       ],
       total: "$ 3.600",
       summary: "Pedido a Papelería Sur\n- Arcilla Grande x5",
       orderIds: ["o1", "o2"],
-      workshops: [{ id: "w1", name: "Torno intensivo" }],
     },
   ],
   toDeliver: [
@@ -425,15 +411,15 @@ describe("Materiales screen: Catálogo", () => {
 });
 
 describe("Materiales screen: Para pedir", () => {
-  it("shows each supplier with its lines, the workshop of a workshop line and one total", () => {
+  it("shows each supplier with its lines and one total, with no workshop rows", () => {
     view();
     const card = screen.getByRole("article", { name: "Papelería Sur" });
     expect(within(card).getByText("Total $ 3.600")).toBeVisible();
     expect(within(card).getAllByText("Cantidad: 3")).toHaveLength(1);
-    expect(within(card).getByText("Workshop: Torno intensivo")).toBeVisible();
+    expect(within(card).queryByText(/^Workshop:/)).not.toBeInTheDocument();
   });
 
-  it("says which student, workshop and turno or project each line is for", () => {
+  it("says which student, workshop and turno each line is for", () => {
     view();
     const card = screen.getByRole("article", { name: "Papelería Sur" });
     const monthly = within(card).getByRole("list", {
@@ -447,14 +433,9 @@ describe("Materiales screen: Para pedir", () => {
       "Ana Pérez · Cerámica · Lunes 18:00 · 2 unidades",
       "Bea Gómez · Cerámica · Jueves 10:00 · 1 unidad",
     ]);
-    expect(
-      within(card).getByText("Carla Torres").closest("li"),
-    ).toHaveTextContent(
-      "Carla Torres · Torno intensivo · Taza de torno · 2 unidades",
-    );
   });
 
-  it("has one Ya lo pedí per supplier that carries the monthly orders and the workshops", () => {
+  it("has one Ya lo pedí per supplier that carries the monthly orders", () => {
     view();
     const buttons = screen.getAllByRole("button", { name: /^Ya lo pedí/ });
     expect(buttons).toHaveLength(1);
@@ -469,11 +450,7 @@ describe("Materiales screen: Para pedir", () => {
         (input) => (input as HTMLInputElement).value,
       ),
     ).toEqual(["o1", "o2"]);
-    expect(
-      [...form.querySelectorAll('[name="workshopId"]')].map(
-        (input) => (input as HTMLInputElement).value,
-      ),
-    ).toEqual(["w1"]);
+    expect(form.querySelector('[name="workshopId"]')).toBeNull();
     expect(form.querySelector('[name="mes"]')).toHaveValue("2026-11");
     expect(form.querySelector('[name="anchor"]')).toHaveValue("pedir-s1");
   });
@@ -481,7 +458,7 @@ describe("Materiales screen: Para pedir", () => {
   it("hides Ya lo pedí when nothing can be marked", () => {
     const [supplier] = base.suppliers;
     if (!supplier) throw new Error("missing supplier");
-    view({ suppliers: [{ ...supplier, orderIds: [], workshops: [] }] });
+    view({ suppliers: [{ ...supplier, orderIds: [] }] });
     expect(
       screen.queryByRole("button", { name: /^Ya lo pedí/ }),
     ).not.toBeInTheDocument();

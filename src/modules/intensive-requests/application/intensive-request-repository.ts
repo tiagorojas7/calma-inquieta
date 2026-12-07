@@ -6,38 +6,6 @@ import type {
   Refund,
 } from "../domain/intensive-request-core";
 
-/** Who moved stock and when; the stock row keeps it. */
-export interface RequestStockStamp {
-  readonly by: string;
-  readonly at: Date;
-}
-
-/**
- * The stock movements a confirmed request makes, consumer-defined. They join
- * the repository's transaction (`Tx` is that handle, opaque here), so the
- * units move in the same transaction that confirms or cancels the request.
- * Composition adapts the materials stock to this port.
- */
-export interface RequestStockPort<Tx> {
-  /**
-   * Removes `quantity` units only while at least that many remain. Resolves
-   * true when taken and false when the stock is insufficient (nothing changed).
-   */
-  take(
-    tx: Tx,
-    variantId: string,
-    quantity: number,
-    stamp: RequestStockStamp,
-  ): Promise<boolean>;
-  /** Adds `quantity` units back. */
-  put(
-    tx: Tx,
-    variantId: string,
-    quantity: number,
-    stamp: RequestStockStamp,
-  ): Promise<void>;
-}
-
 /** The one full balance payment of a confirmed request. */
 export interface RequestBalance {
   readonly amount: Money;
@@ -184,10 +152,7 @@ export interface IntensiveRequestRepository {
   ): Promise<number>;
   /**
    * Atomically confirms a pending request while confirmed seats stay under
-   * `capacity`. Two concurrent confirmations never exceed it. In the same
-   * transaction the chosen project's materials are copied to the request and
-   * taken from the studio stock (a line whose stock is short waits on a
-   * supplier order instead).
+   * `capacity`. Two concurrent confirmations never exceed it.
    */
   confirm(
     input: ConfirmInput,
@@ -208,9 +173,8 @@ export interface IntensiveRequestRepository {
   >;
   /**
    * Cancels a pending or confirmed request in one transaction: a confirmed
-   * one frees its seat, returns the units it took from the stock once and
-   * records the refund (checked against what it paid). Cancelling again
-   * changes nothing.
+   * one frees its seat and records the refund (checked against what it
+   * paid). Cancelling again changes nothing.
    */
   cancel(
     input: CancelInput,

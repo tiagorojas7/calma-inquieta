@@ -22,7 +22,6 @@ import { requireAdmin } from "./require-admin";
 const CORDOBA_OFFSET_MS = 10_800_000;
 const PERIOD_KEY = /^\d{4}-(0[1-9]|1[0-2])$/;
 const MAX_ORDERS = 200;
-const MAX_WORKSHOPS = 50;
 
 /** Where the page that shows "Para pedir" and "Para entregar" lives. */
 export const MATERIALS_PATH = "/admin/materiales";
@@ -30,11 +29,7 @@ export const ORDER_ANCHOR = "para-pedir";
 export const DELIVER_ANCHOR = "para-entregar";
 
 /** The notice codes the page announces after an action, with the `n` count. */
-export const CONSOLIDATION_FEEDBACK = [
-  "requested",
-  "received",
-  "workshop-requested",
-] as const;
+export const CONSOLIDATION_FEEDBACK = ["requested", "received"] as const;
 export type ConsolidationFeedback = (typeof CONSOLIDATION_FEEDBACK)[number];
 
 const MAX_NOTICE_COUNT = MAX_ORDERS;
@@ -94,57 +89,36 @@ export async function loadConsolidation({ request, context }: Args) {
   const consolidation = found.value;
   const toDeliver = delivered.value.filter(toHandOver).map(cardOf);
   const suppliers: OrderSupplierView[] = consolidation.suppliers.map(
-    (supplier) => {
-      const workshops = new Map<string, string>();
-      for (const item of supplier.materials)
-        if (item.originId !== undefined && item.origin !== undefined)
-          workshops.set(
-            item.originId,
-            workshops.get(item.originId) ?? item.origin,
-          );
-      return {
-        supplierId: supplier.supplierId,
-        supplierName: supplier.supplierName,
-        materials: supplier.materials.map((item) => ({
-          label: `${item.materialName} ${item.variantLabel}`,
-          quantity: item.quantity,
-          forWhom: item.forWhom.map((who) => ({
-            student: who.student,
-            place: [who.workshop, who.detail]
-              .filter((part): part is string => part !== null && part !== "")
-              .join(" · "),
-            quantity: who.quantity,
-            ...(who.unpaid === true ? { unpaid: true } : {}),
-          })),
-          ...(item.origin === undefined || item.originId === undefined
-            ? {}
-            : { origin: item.origin, originId: item.originId }),
+    (supplier) => ({
+      supplierId: supplier.supplierId,
+      supplierName: supplier.supplierName,
+      materials: supplier.materials.map((item) => ({
+        label: `${item.materialName} ${item.variantLabel}`,
+        quantity: item.quantity,
+        forWhom: item.forWhom.map((who) => ({
+          student: who.student,
+          place: [who.workshop, who.detail]
+            .filter((part): part is string => part !== null && part !== "")
+            .join(" · "),
+          quantity: who.quantity,
+          ...(who.unpaid === true ? { unpaid: true } : {}),
         })),
-        total: formatPesos(supplier.total),
-        summary: supplier.summary,
-        orderIds: supplier.pendingRequestOrderIds,
-        workshops: [...workshops].map(([id, name]) => ({ id, name })),
-      };
-    },
+      })),
+      total: formatPesos(supplier.total),
+      summary: supplier.summary,
+      orderIds: supplier.pendingRequestOrderIds,
+    }),
   );
-  // A workshop with lines to buy counts once, like an order to request.
   const requestable = new Set(
     consolidation.suppliers.flatMap(
       (supplier) => supplier.pendingRequestOrderIds,
-    ),
-  );
-  const workshopsToOrder = new Set(
-    consolidation.suppliers.flatMap((supplier) =>
-      supplier.materials.flatMap((item) =>
-        item.originId === undefined ? [] : [item.originId],
-      ),
     ),
   );
   return {
     period,
     periodLabel: monthLabel(period),
     counts: {
-      pedir: requestable.size + workshopsToOrder.size,
+      pedir: requestable.size,
       entregar: toDeliver.length,
     },
     grandTotal: formatPesos(consolidation.grandTotal),
@@ -201,7 +175,7 @@ function refusalText(failures: readonly { readonly kind: string }[]): string {
  * The posts of "Para pedir" and "Para entregar", from this page or from the
  * old Materiales page: each goes back to the page it came from, at its card,
  * with how many moved. `mark-supplier-requested` marks, in one press, the
- * monthly orders and the workshop lines a supplier is owed.
+ * monthly orders a supplier is owed.
  */
 export async function consolidationAction({ request, context }: Args) {
   const actor = requireAdmin(request, context);
@@ -218,61 +192,21 @@ export async function consolidationAction({ request, context }: Args) {
     return redirect(count > 0 ? withCount(to, count) : to);
   };
 
-  if (intent === "mark-workshop-requested") {
-    const workshopId = form.get("workshopId");
-    const supplierId = form.get("supplierId");
-    if (
-      typeof workshopId !== "string" ||
-      typeof supplierId !== "string" ||
-      !isUuid(workshopId) ||
-      !isUuid(supplierId)
-    )
-      throw data(null, { status: 400 });
-    const marked = await services.consolidation.markWorkshopOrdered(
-      actor,
-      workshopId,
-      supplierId,
-    );
-    if (!marked.ok) throw enrollmentFailureResponse(marked.error);
-    // Pressed again (or by the other owner meanwhile): nothing moved, no notice.
-    return marked.value.count === 0
-      ? redirect(stayOnPageWithoutCode(form, fallback, ORDER_ANCHOR))
-      : back("workshop-requested", marked.value.count, ORDER_ANCHOR);
-  }
-
   if (intent === "mark-supplier-requested") {
-    const supplierId = form.get("supplierId");
     const orderIds = uuids(form, "orderId", MAX_ORDERS);
-    const workshopIds = uuids(form, "workshopId", MAX_WORKSHOPS);
-    if (orderIds.length === 0 && workshopIds.length === 0)
+    if (orderIds.length === 0)
       return data(
         { formError: "No hay pedidos para marcar." },
         { status: 422 },
       );
-    if (
-      workshopIds.length > 0 &&
-      (typeof supplierId !== "string" || !isUuid(supplierId))
-    )
-      throw data(null, { status: 400 });
-    const outcomes =
-      orderIds.length > 0
-        ? await services.enrollments.markMaterialsRequestedBulk(actor, orderIds)
-        : [];
+    const outcomes = await services.enrollments.markMaterialsRequestedBulk(
+      actor,
+      orderIds,
+    );
     const failures: { readonly kind: string }[] = outcomes.flatMap((outcome) =>
       outcome.result.ok ? [] : [outcome.result.error],
     );
-    let moved = outcomes.length - failures.length;
-    for (const workshopId of workshopIds) {
-      const marked = await services.consolidation.markWorkshopOrdered(
-        actor,
-        workshopId,
-        supplierId as string,
-      );
-      if (marked.ok) moved += marked.value.count;
-      else if (marked.error.kind === "denied")
-        throw enrollmentFailureResponse(marked.error);
-      else failures.push(marked.error);
-    }
+    const moved = outcomes.length - failures.length;
     if (failures.length === 0) return back("requested", moved, ORDER_ANCHOR);
     const denied = failures.find((failure) => failure.kind === "denied");
     if (denied) throw enrollmentFailureResponse(denied);
@@ -311,13 +245,4 @@ export async function consolidationAction({ request, context }: Args) {
     },
     { status: 409 },
   );
-}
-
-function stayOnPageWithoutCode(
-  form: FormData,
-  fallback: string,
-  anchor: string,
-): string {
-  if (!form.get("anchor")) form.set("anchor", anchor);
-  return stayOnPage(form, { fallback });
 }

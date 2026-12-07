@@ -8,7 +8,6 @@ import type {
   NewProjectField,
 } from "~/modules/workshops";
 import type { NewProjectBlockValues } from "~/app/ui/admin/intensive-new-projects";
-import { adminMicrocopy } from "~/app/ui/admin/microcopy";
 import { parseGallery } from "./gallery-form-data";
 import { PROJECT_FIELD_MESSAGES } from "./intensive-project-form-data";
 import {
@@ -35,9 +34,6 @@ const INTENTS = [
   "project-save",
   "project-move",
   "project-delete",
-  "project-material-add",
-  "project-material-set",
-  "project-material-remove",
 ] as const;
 export type IntensiveIntent = (typeof INTENTS)[number];
 
@@ -75,22 +71,10 @@ export function parseIntensiveDraft(form: FormData): IntensiveWorkshopDraft {
 
 const BLOCK_FIELD = /^project(\d+)[A-Z]/;
 
-/** The numbers found after `prefix` in the posted names, ascending. */
-function numbersAfter(form: FormData, prefix: string): number[] {
-  const found = new Set<number>();
-  for (const key of form.keys())
-    if (key.startsWith(prefix)) {
-      const rest = key.slice(prefix.length);
-      if (/^\d+$/.test(rest)) found.add(Number(rest));
-    }
-  return [...found].sort((x, y) => x - y);
-}
-
 /**
  * One project block as the new-workshop form posts it: fields named
- * `project<i>Name`, `project<i>Price`, ... , the image slot
- * `project<i>Image{AssetId,Src,Alt}` and the bill lines
- * `project<i>MaterialVariant<j>` / `project<i>MaterialQuantity<j>`.
+ * `project<i>Name`, `project<i>Price`, ... and the image slot
+ * `project<i>Image{AssetId,Src,Alt}`.
  */
 function parseNewProjectBlock(
   form: FormData,
@@ -112,10 +96,6 @@ function parseNewProjectBlock(
             ...(src === "" ? {} : { src }),
             alt: text(form, `${prefix}ImageAlt`),
           },
-    materials: numbersAfter(form, `${prefix}MaterialVariant`).map((line) => ({
-      variantId: text(form, `${prefix}MaterialVariant${String(line)}`),
-      quantity: text(form, `${prefix}MaterialQuantity${String(line)}`),
-    })),
   };
 }
 
@@ -147,7 +127,6 @@ export function newProjectDrafts(
     image: block.image
       ? { assetId: block.image.assetId, alt: block.image.alt }
       : null,
-    materials: block.materials,
   }));
 }
 
@@ -175,8 +154,6 @@ export function parseIntensiveFilter(
   return FILTERS[parseIntensiveFilterKey(value)];
 }
 
-const BILL_MESSAGES = adminMicrocopy.intensives.projects.errors;
-
 /** The message of an issue of a project block: its own wording, else the generic one. */
 function projectMessage(kind: string | undefined, code: IssueCode): string {
   const own = (messages: FieldMessages<string>[string]) => messages?.[code];
@@ -185,12 +162,6 @@ function projectMessage(kind: string | undefined, code: IssueCode): string {
       return own(PROJECT_FIELD_MESSAGES.image) ?? issueMessage(code);
     case "Description":
       return own(PROJECT_FIELD_MESSAGES.description) ?? issueMessage(code);
-    case "MaterialVariant":
-      return code === "duplicate"
-        ? BILL_MESSAGES.materialDuplicate
-        : BILL_MESSAGES.materialUnavailable;
-    case "MaterialQuantity":
-      return BILL_MESSAGES.materialQuantity;
     default:
       return issueMessage(code);
   }

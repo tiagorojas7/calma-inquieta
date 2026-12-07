@@ -8,17 +8,12 @@ import type {
   ConfirmInput,
   IntensiveRequestRepository,
   RequestFilter,
-  RequestStockPort,
   StoredIntensiveRequest,
 } from "../application/intensive-request-repository";
 import {
   checkRefund,
   isIntensiveRequestStatus,
 } from "../domain/intensive-request-core";
-import {
-  allocateProjectMaterials,
-  returnRequestStock,
-} from "./request-material-lines";
 
 type Db = Awaited<ReturnType<DbSessionFactory>>["db"];
 type Row = typeof intensiveSeatRequest.$inferSelect;
@@ -113,13 +108,9 @@ function isLiveEmailConflict(error: unknown): boolean {
   return false;
 }
 
-/**
- * One short-lived session per call. `stock` is the port confirm and cancel
- * move the project materials through, inside their own transaction.
- */
+/** One short-lived session per call. */
 export function createDrizzleIntensiveRequestRepository(
   openSession: DbSessionFactory,
-  stock: RequestStockPort<Db>,
 ): IntensiveRequestRepository {
   async function withSession<T>(run: (db: Db) => Promise<T>): Promise<T> {
     const session = await openSession();
@@ -339,16 +330,7 @@ export function createDrizzleIntensiveRequestRepository(
             )
             .returning();
           const row = updated[0];
-          if (row) {
-            // Same transaction as the seat: the units come out of the stock
-            // exactly when the request takes its place, or neither happens.
-            if (row.projectId !== null)
-              await allocateProjectMaterials(tx, stock, row.id, row.projectId, {
-                by: input.by,
-                at: input.at,
-              });
-            return ok(toStored(row));
-          }
+          if (row) return ok(toStored(row));
           const latest = await byId(tx, input.id);
           if (!latest) return err({ kind: "not-found" as const });
           if (latest.status !== "pending_confirmation")
@@ -397,7 +379,7 @@ export function createDrizzleIntensiveRequestRepository(
       withSession((db) =>
         db.transaction(async (tx): Promise<CancelResult> => {
           // The row lock makes a repeated or concurrent cancel see the result
-          // of the first, so the units go back to the stock exactly once.
+          // of the first, so the refund is recorded exactly once.
           const [current] = await tx
             .select()
             .from(intensiveSeatRequest)
@@ -436,11 +418,6 @@ export function createDrizzleIntensiveRequestRepository(
             .where(eq(intensiveSeatRequest.id, input.id))
             .returning();
           if (!row) throw new Error("cancel update lost its row");
-          if (stored.status === "confirmed")
-            await returnRequestStock(tx, stock, input.id, {
-              by: input.by,
-              at: input.at,
-            });
           return ok(toStored(row));
         }),
       ),

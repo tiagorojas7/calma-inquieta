@@ -80,7 +80,6 @@ import { createDrizzleEnrollmentInsightsReader } from "~/modules/enrollments/inf
 import { createDrizzleWorkshopInsightsReader } from "~/modules/workshops/infrastructure/drizzle-insights-reader";
 import { createDrizzleIntensiveInsightsReader } from "~/modules/workshops/infrastructure/drizzle-intensive-insights-reader";
 import { createDrizzleIntensiveRequestInsightsReader } from "~/modules/intensive-requests/infrastructure/drizzle-intensive-request-insights-reader";
-import { createDrizzleWorkshopSupplierLinesReader } from "~/modules/intensive-requests/infrastructure/drizzle-workshop-supplier-lines-reader";
 import {
   createInsightsService,
   type InsightsUseCases,
@@ -112,7 +111,6 @@ import { createDrizzleOrderLineUsageLookup } from "~/modules/enrollments/infrast
 import { createDrizzleSeatLedger } from "~/modules/enrollments/infrastructure/drizzle-seat-ledger";
 import { createConfirmedSeatsAdapter } from "./confirmed-seats-adapter";
 import { createOrderStockAdapter } from "./order-stock-adapter";
-import { createRequestStockAdapter } from "./request-stock-adapter";
 import { createPolicyVersionAdapter } from "./policy-version-adapter";
 import { createSaleCatalogAdapter } from "./sale-catalog-adapter";
 import { createEnrollmentOfferAdapter } from "./enrollment-offer-adapter";
@@ -355,8 +353,6 @@ export function createRequestServices(
         }),
         consolidation: createSupplierConsolidationService({
           store: adminEnrollmentStore,
-          // Workshop lines the stock could not cover join the monthly list.
-          workshopLines: createDrizzleWorkshopSupplierLinesReader(openSession),
         }),
       }
     : {
@@ -472,10 +468,7 @@ export function createRequestServices(
     intensiveRequests: config.databaseUrl
       ? withIntensiveRequestEmails(
           createIntensiveRequestService({
-            repository: createDrizzleIntensiveRequestRepository(
-              openSession,
-              createRequestStockAdapter(stockStore),
-            ),
+            repository: createDrizzleIntensiveRequestRepository(openSession),
             offers: createIntensiveSeatOfferLookup({
               repository: intensiveRepository,
               media,

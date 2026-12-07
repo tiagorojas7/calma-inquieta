@@ -228,7 +228,7 @@ describe("createDrizzleMaterialRepository", () => {
     }
   });
 
-  it("refuses each historical sale, offer, project bill and request line until all are removed", async () => {
+  it("refuses each historical sale and offer until both are removed", async () => {
     const { openSession, repository } = await freshRepository();
     const stored = buildStoredMaterial();
     await repository.insert(stored);
@@ -239,9 +239,6 @@ describe("createDrizzleMaterialRepository", () => {
     const periodId = crypto.randomUUID();
     const studentId = crypto.randomUUID();
     const orderId = crypto.randomUUID();
-    const intensiveId = crypto.randomUUID();
-    const projectId = crypto.randomUUID();
-    const requestId = crypto.randomUUID();
     const session = await openSession();
     try {
       await session.db
@@ -276,28 +273,6 @@ describe("createDrizzleMaterialRepository", () => {
          unit_price_centavos, quantity, supplier_id, supplier_name)
         VALUES (${orderId}, 0, ${stored.id}, ${variantId}, 'Ámbar', 'Única',
           10000, 1, ${MATERIAL_SUPPLIER_ID}, 'Proveedor')`);
-      await session.db.execute(sql`INSERT INTO intensive_workshop
-        (id, slug, name, summary, description, event_date, starts_at, ends_at,
-         price_centavos, deposit_centavos, capacity, min_seats, policy_text,
-         materials_included, status, updated_by, updated_at)
-        VALUES (${intensiveId}, 'deletion-intensive', 'Intensive', '', '', '2026-11-20',
-          '10:00', '12:00', 10000, 5000, 10, 1, 'Policy', false, 'draft', 'seed', now())`);
-      await session.db.execute(sql`INSERT INTO intensive_project
-        (id, intensive_id, position, name, price_centavos, deposit_centavos, updated_by, updated_at)
-        VALUES (${projectId}, ${intensiveId}, 0, 'Project', 10000, 5000, 'seed', now())`);
-      await session.db.execute(sql`INSERT INTO intensive_project_material
-        (project_id, position, variant_id, quantity)
-        VALUES (${projectId}, 0, ${variantId}, 1)`);
-      await session.db.execute(sql`INSERT INTO intensive_seat_request
-        (id, public_id, intensive_id, status, full_name, email, phone_digits,
-         policy_accepted_at, created_at)
-        VALUES (${requestId}, 'delete-request', ${intensiveId}, 'pending_confirmation',
-          'Ana Perez', 'delete-request@example.com', '5493515551234', now(), now())`);
-      await session.db.execute(sql`INSERT INTO intensive_request_material
-        (request_id, position, variant_id, material_name, variant_label,
-         supplier_id, supplier_name, quantity, source)
-        VALUES (${requestId}, 0, ${variantId}, 'Ámbar', 'Única',
-          ${MATERIAL_SUPPLIER_ID}, 'Proveedor', 1, 'supplier')`);
     } finally {
       await session.close();
     }
@@ -316,12 +291,6 @@ describe("createDrizzleMaterialRepository", () => {
       sql`DELETE FROM period_material_offer WHERE period_id = ${periodId}`,
     );
     await removeOne(sql`DELETE FROM order_line WHERE order_id = ${orderId}`);
-    await removeOne(
-      sql`DELETE FROM intensive_project_material WHERE project_id = ${projectId}`,
-    );
-    await removeOne(
-      sql`DELETE FROM intensive_request_material WHERE request_id = ${requestId}`,
-    );
     expect(await repository.deleteIfUnused(stored.id)).toBe("deleted");
   });
   it("owns exactly the material and variant persistence columns", async () => {

@@ -128,45 +128,17 @@ async function createWithUniqueSlug(
 }
 
 /**
- * The bill lines whose variant is not in the catalog. The workshops module
- * never reads the catalog, so the delivery layer checks them against the same
- * list the picker offered; a blank variant is left for the service to refuse.
- */
-function unknownVariants(
-  projects: readonly NewProjectBlockValues[],
-  catalog: ReadonlySet<string>,
-): FieldIssue<NewProjectField>[] {
-  return projects.flatMap((project, block) =>
-    project.materials.flatMap((line, index) =>
-      line.variantId.trim() === "" || catalog.has(line.variantId.trim())
-        ? []
-        : [
-            {
-              field:
-                `project${String(block)}MaterialVariant${String(index)}` as const,
-              code: "unknown-reference" as const,
-            },
-          ],
-    ),
-  );
-}
-
-/**
  * The one-page "Nuevo intensivo" flow over the existing service, so every
  * domain rule still applies: create, and for the publish intent publish it.
- * The workshop, every project, their images and bills are stored together or
- * not at all, and a variant missing from `catalog` refuses the whole form
- * before anything is stored. When publishing is refused the intensivo stays a
- * draft and the missing publish rules are returned.
+ * The workshop, every project and their images are stored together or not at
+ * all. When publishing is refused the intensivo stays a draft and the missing
+ * publish rules are returned.
  */
 export async function publishQuickIntensive(
   intensives: IntensivesService,
   actor: AdminActor,
   input: QuickIntensiveInput,
-  catalog: ReadonlySet<string>,
 ): Promise<QuickIntensiveOutcome> {
-  const unknown = unknownVariants(input.projects, catalog);
-  if (unknown.length > 0) return { kind: "invalid", issues: unknown };
   const created = await createWithUniqueSlug(intensives, actor, input.draft);
   if (!created.ok) {
     if (created.error.kind === "invalid")

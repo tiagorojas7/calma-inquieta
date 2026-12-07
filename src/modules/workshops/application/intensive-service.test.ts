@@ -39,7 +39,6 @@ const project = (
   deposit: "10000",
   description: "",
   image: null,
-  materials: [],
   ...overrides,
 });
 
@@ -277,28 +276,21 @@ describe("create", () => {
   });
 
   describe("with several projects", () => {
-    const V1 = "d0000000-0000-4000-8000-000000000001";
-    const V2 = "d0000000-0000-4000-8000-000000000002";
     const three = () => [
       project({
         name: "Taza",
         price: "45000",
         deposit: "15000",
         image: { assetId: "a1", alt: "Una taza" },
-        materials: [
-          { variantId: V1, quantity: "2" },
-          { variantId: V2, quantity: " 20 " },
-        ],
       }),
       project({ name: "Plato", price: "30000", deposit: "10000" }),
       project({
         name: "Cuenco",
         description: "Hondo.",
-        materials: [{ variantId: V1, quantity: "1" }],
       }),
     ];
 
-    it("stores the workshop, every project in order, their images and their bills", async () => {
+    it("stores the workshop, every project in order and their images", async () => {
       const { repository, service } = setup();
 
       const created = valueOf(
@@ -314,18 +306,6 @@ describe("create", () => {
       expect(stored[0]?.image).toEqual({ assetId: "a1", alt: "Una taza" });
       expect(stored[1]?.image).toBeNull();
       expect(stored[2]?.description).toBe("Hondo.");
-      expect(
-        (await repository.listProjectMaterials(created.id)).map((l) => [
-          l.projectId,
-          l.variantId,
-          l.quantity,
-          l.position,
-        ]),
-      ).toEqual([
-        [stored[0]?.id, V1, 2, 0],
-        [stored[0]?.id, V2, 20, 1],
-        [stored[2]?.id, V1, 1, 0],
-      ]);
     });
 
     it("copies the workshop price and deposit from the first project only", async () => {
@@ -385,7 +365,6 @@ describe("create", () => {
       );
       expect(repository.items.size).toBe(0);
       expect(repository.projects.size).toBe(0);
-      expect(repository.materials.size).toBe(0);
     });
 
     it("asks for the image description of a block that has an image", async () => {
@@ -404,54 +383,6 @@ describe("create", () => {
       expect(result).toEqual(
         invalid({ field: "project1Image", code: "required" }),
       );
-    });
-
-    it("names the bill line and the field of each refused line", async () => {
-      const { repository, service } = setup();
-
-      const result = await service.create(
-        owner,
-        draft({
-          projects: [
-            project({
-              materials: [
-                { variantId: V1, quantity: "1" },
-                { variantId: V2, quantity: "0" },
-                { variantId: "no-es-un-id", quantity: "2" },
-                { variantId: V1, quantity: "3" },
-                { variantId: V2, quantity: "x" },
-              ],
-            }),
-          ],
-        }),
-      );
-
-      expect(result).toEqual(
-        invalid(
-          { field: "project0MaterialQuantity1", code: "out-of-range" },
-          { field: "project0MaterialVariant2", code: "unknown-reference" },
-          { field: "project0MaterialVariant3", code: "duplicate" },
-          { field: "project0MaterialQuantity4", code: "invalid-format" },
-        ),
-      );
-      expect(repository.items.size).toBe(0);
-    });
-
-    it("allows the same variant on different projects and a blank bill", async () => {
-      const { service } = setup();
-
-      const result = await service.create(
-        owner,
-        draft({
-          projects: [
-            project({ materials: [{ variantId: V1, quantity: "1" }] }),
-            project({ materials: [{ variantId: V1, quantity: "2" }] }),
-            project(),
-          ],
-        }),
-      );
-
-      expect(result.ok).toBe(true);
     });
   });
 

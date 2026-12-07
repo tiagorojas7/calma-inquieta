@@ -421,11 +421,11 @@ export function createInsightsService(
         (item) => item.intensiveId === row.intensiveId,
       );
       // Collected shows every payment received, deposits included; the
-      // teacher, the materials and the profit count only fully paid
-      // reservations, on what they actually received.
+      // teacher and the profit count only fully paid reservations, on what
+      // they actually received. Teachers bring a workshop's materials, so the
+      // studio spends nothing on them.
       const collected = registration?.collectedCentavos ?? 0;
       const settled = registration?.settledCentavos ?? 0;
-      const materialsCost = registration?.materialsCostCentavos ?? 0;
       const teacher =
         row.teacherId === null ? undefined : known.get(row.teacherId);
       const pay =
@@ -443,8 +443,8 @@ export function createInsightsService(
         teacherName: teacher?.name ?? null,
         teacherModality: teacher?.modality ?? null,
         teacherPay: pesos(pay),
-        materialsCost: pesos(materialsCost),
-        profit: pesos(settled - pay - materialsCost),
+        materialsCost: pesos(0),
+        profit: pesos(settled - pay),
       };
     });
     const byActivityName = (a: ActivityRow, b: ActivityRow) =>

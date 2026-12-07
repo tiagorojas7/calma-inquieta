@@ -82,7 +82,7 @@ describe("intensive form data", () => {
   });
 
   describe("the project blocks of a new workshop", () => {
-    it("reads every block by its index, in order, with its image and its bill as typed", () => {
+    it("reads every block by its index, in order, with its image as typed, ignoring stale bill lines", () => {
       const blocks = parseNewProjectBlocks(
         form([
           ["project0Name", " Taza de torno "],
@@ -115,10 +115,6 @@ describe("intensive form data", () => {
             src: "/imagenes/img-1.webp",
             alt: "Una taza",
           },
-          materials: [
-            { variantId: "v-1", quantity: "2" },
-            { variantId: "v-2", quantity: " x " },
-          ],
         },
         {
           name: "Plato",
@@ -126,12 +122,11 @@ describe("intensive form data", () => {
           deposit: "10000",
           description: "",
           image: null,
-          materials: [],
         },
       ]);
     });
 
-    it("orders the blocks and the bill lines by their numbers, not by where they were posted", () => {
+    it("orders the blocks by their numbers, not by where they were posted", () => {
       const blocks = parseNewProjectBlocks(
         form([
           ["project10Name", "Tercero"],
@@ -148,10 +143,6 @@ describe("intensive form data", () => {
         "Primero",
         "Segundo",
         "Tercero",
-      ]);
-      expect(blocks[0]?.materials).toEqual([
-        { variantId: "v-a", quantity: "1" },
-        { variantId: "v-b", quantity: "5" },
       ]);
     });
 
@@ -203,9 +194,6 @@ describe("intensive form data", () => {
           { field: "project1Deposit", code: "exceeds-price" },
           { field: "project1Description", code: "too-long" },
           { field: "project1Image", code: "required" },
-          { field: "project1MaterialVariant0", code: "unknown-reference" },
-          { field: "project1MaterialVariant1", code: "duplicate" },
-          { field: "project1MaterialQuantity1", code: "out-of-range" },
         ],
         blocks,
       );
@@ -219,12 +207,6 @@ describe("intensive form data", () => {
         project1Deposit: "No puede superar el precio.",
         project1Description: "La descripción es demasiado larga. Acortala.",
         project1Image: "Describí la imagen en el texto alternativo.",
-        project1MaterialVariant0:
-          "Ese material no está disponible en el catálogo.",
-        project1MaterialVariant1:
-          "Ese material ya está en la lista de este proyecto. Cambiá su cantidad.",
-        project1MaterialQuantity1:
-          "La cantidad tiene que ser un número entero de 1 a 20.",
       });
     });
   });

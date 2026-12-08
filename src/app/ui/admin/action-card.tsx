@@ -34,6 +34,7 @@ export function AdminActionCard({
   primary,
   secondary,
   headingLevel = 3,
+  fullRow = false,
 }: {
   /** The anchor id of this item. */
   id?: string | undefined;
@@ -48,6 +49,8 @@ export function AdminActionCard({
   primary: ReactNode;
   secondary?: readonly AdminCardLink[] | undefined;
   headingLevel?: 2 | 3 | 4;
+  /** Takes the whole row of a desktop grid, for a card opened in place. */
+  fullRow?: boolean;
 }) {
   const titleId = id ? `${id}-title` : undefined;
   return (
@@ -55,7 +58,7 @@ export function AdminActionCard({
       {...(id ? { id } : {})}
       {...(titleId ? { "aria-labelledby": titleId } : {})}
       aria-label={titleId ? undefined : title}
-      className="flex h-full scroll-mt-20 flex-col gap-3 rounded-md bg-surface p-5 shadow-card"
+      className={`flex h-full scroll-mt-20 flex-col gap-3 rounded-md bg-surface p-5 shadow-card ${fullRow ? "lg:col-span-full" : ""}`}
     >
       <div className="flex items-center gap-3">
         {area ? <AreaChip area={area} size={28} /> : null}

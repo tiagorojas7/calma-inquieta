@@ -1,4 +1,5 @@
 import { AdminActionCard } from "./action-card";
+import { ADMIN_CARD_GRID } from "./admin-sections";
 import { AdminButton as Button } from "./admin-button";
 import { adminCopy } from "./copy";
 import { FormError, ReturnToFields, TextField } from "./form-fields";
@@ -505,14 +506,18 @@ export function ReservationList({
           {browse.search === "" ? copy.browse.noneInState : copy.browse.noMatch}
         </p>
       ) : null}
-      {cards.map(({ status, row }) => (
-        <PersonCard
-          key={row.id}
-          status={status}
-          row={row}
-          context={contextFor(row.id)}
-        />
-      ))}
+      {cards.length > 0 ? (
+        <div className={ADMIN_CARD_GRID}>
+          {cards.map(({ status, row }) => (
+            <PersonCard
+              key={row.id}
+              status={status}
+              row={row}
+              context={contextFor(row.id)}
+            />
+          ))}
+        </div>
+      ) : null}
       {cancelled && cancelled.rows.length > 0 ? (
         <MoreOptions
           label={copy.seeCancelled(cancelled.rows.length)}

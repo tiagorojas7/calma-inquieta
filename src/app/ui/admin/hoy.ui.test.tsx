@@ -244,10 +244,15 @@ describe("Hoy para hacer", () => {
 });
 
 describe("Hoy para hacer layout", () => {
-  it("lays the task cards in two even columns on wide screens and one on phones", () => {
+  it("lays the task cards in the shared card grid, one column on phones", () => {
     renderHoy();
     const list = within(section("Para hacer")).getByRole("list");
-    expect(list).toHaveClass("grid", "lg:grid-cols-2");
+    expect(list).toHaveClass(
+      "grid",
+      "grid-cols-1",
+      "lg:grid-cols-2",
+      "xl:grid-cols-3",
+    );
     for (const item of within(list).getAllByRole("listitem"))
       expect(item).toHaveClass("grid");
   });
@@ -315,6 +320,12 @@ describe("Hoy classes desktop width", () => {
   it("lays today's classes in the shared card grid", () => {
     renderHoy();
     const list = within(section("Clases de hoy")).getByRole("list");
+    expect(list).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
+  });
+
+  it("lays the news in the shared card grid", () => {
+    renderHoy();
+    const list = within(section("Lo nuevo")).getByRole("list");
     expect(list).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
   });
 });

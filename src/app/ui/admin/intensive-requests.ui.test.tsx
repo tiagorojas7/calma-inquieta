@@ -118,6 +118,15 @@ describe("IntensiveRequestsScreen", () => {
     expect(card("Bea Gómez")).toHaveTextContent("Pagó todo");
   });
 
+  it("lays the people three to a laptop row, so a desktop needs less scroll", () => {
+    render(<IntensiveRequestsScreen view={view} feedback={undefined} />);
+
+    const people = card("Ana Pérez").parentElement;
+    // Each card stacks its actions, so a third of a laptop row is enough.
+    expect(people).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
+    expect(people).toContainElement(card("Bea Gómez"));
+  });
+
   it("gives a pending request one button with the deposit and a form that returns to her card", () => {
     render(<IntensiveRequestsScreen view={view} feedback={undefined} />);
 

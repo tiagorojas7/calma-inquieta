@@ -1,4 +1,5 @@
 import { AdminPageHeader } from "./admin-page";
+import { ADMIN_CARD_GRID } from "./admin-sections";
 
 export interface ReminderRecipientRow {
   readonly key: string;
@@ -168,7 +169,7 @@ export function RemindersList({
               El mensaje queda preparado: no se envía automáticamente.
             </p>
           </div>
-          <ul className="grid min-w-0 grid-cols-1 gap-3 lg:grid-cols-2">
+          <ul className={`${ADMIN_CARD_GRID} min-w-0`}>
             {result.recipients.map((recipient) => (
               <li
                 key={recipient.key}

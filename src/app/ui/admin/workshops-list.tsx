@@ -3,6 +3,7 @@ import { AdminButton } from "./admin-button";
 import { AdminButtonLink } from "./admin-button-link";
 import { AdminFeedback, AdminPageHeader } from "./admin-page";
 import {
+  ADMIN_CARD_GRID,
   ADMIN_CARD_TITLE,
   ADMIN_TAP_CARD,
   adminFilterClasses,
@@ -101,10 +102,7 @@ export function WorkshopsList({
           }}
         />
       ) : (
-        <ul
-          aria-label={copy.title}
-          className="grid grid-cols-1 gap-3 lg:grid-cols-2"
-        >
+        <ul aria-label={copy.title} className={ADMIN_CARD_GRID}>
           {rows.map((row) => (
             <li
               key={row.id}

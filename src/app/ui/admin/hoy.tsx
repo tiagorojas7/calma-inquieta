@@ -279,7 +279,7 @@ function ToDo({
       {cards.length === 0 ? (
         <p className="text-lg text-ink-900">{copy.todo.empty}</p>
       ) : (
-        <ul className="grid gap-3 lg:grid-cols-2">
+        <ul className={ADMIN_CARD_GRID}>
           {cards.map((card) => (
             <li key={card.id} className="grid">
               <Task card={card} returnTo={returnTo} failure={failure} />
@@ -347,7 +347,7 @@ function News({ screen }: { screen: HoyScreen }): ReactNode {
       {screen.novelties.length === 0 ? (
         <p className="text-lg text-ink-900">{copy.news.empty}</p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <ul className={ADMIN_CARD_GRID}>
           {screen.novelties.map((item) => (
             <li key={item.key}>
               <AdminHubCard

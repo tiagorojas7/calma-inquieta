@@ -11,8 +11,6 @@ export type {
   OwedPayment,
   RequestBalance,
   RequestFilter,
-  RequestStockPort,
-  RequestStockStamp,
   StoredIntensiveRequest,
   UnknownProject,
 } from "./application/intensive-request-repository";
@@ -48,7 +46,3 @@ export type {
   PendingSeatPaymentRow,
   UnseenSeatRequestRow,
 } from "./application/intensive-request-insights-reader";
-export type {
-  WorkshopSupplierLineRow,
-  WorkshopSupplierLinesReader,
-} from "./application/workshop-supplier-lines-reader";

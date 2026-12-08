@@ -65,7 +65,6 @@ const consolidation: SupplierConsolidation = {
 type Consolidate = SupplierConsolidationUseCases["consolidate"];
 type Deliveries = SupplierConsolidationUseCases["deliveries"];
 type Bulk = AdminEnrollmentUseCases["markMaterialsRequestedBulk"];
-type MarkWorkshop = SupplierConsolidationUseCases["markWorkshopOrdered"];
 
 const deliveryOrder = (overrides: Partial<DeliveryOrder>): DeliveryOrder => ({
   id: "0b8f5c1e-4d3a-4f6b-9a7e-1c2d3e4f5a6b",
@@ -99,7 +98,6 @@ function services(overrides: {
   deliveries?: Deliveries;
   bulk?: Bulk;
   received?: Bulk;
-  markWorkshop?: MarkWorkshop;
 }) {
   return {
     consolidation: withOverrides(
@@ -109,9 +107,6 @@ function services(overrides: {
           ? { consolidate: overrides.consolidate }
           : {}),
         deliveries: overrides.deliveries ?? (() => Promise.resolve(ok([]))),
-        ...(overrides.markWorkshop
-          ? { markWorkshopOrdered: overrides.markWorkshop }
-          : {}),
       },
     ),
     enrollments: withOverrides(createUnavailableAdminEnrollmentService(), {
@@ -190,7 +185,7 @@ describe("admin supplier consolidation loader", () => {
     });
   });
 
-  it("says who each line is for: the student, her workshop and turno or project", async () => {
+  it("says who each line is for: the student, her workshop and turno", async () => {
     const result = await load(
       vi.fn<Consolidate>().mockResolvedValue(ok(consolidation)),
     );
@@ -248,60 +243,7 @@ describe("admin supplier consolidation loader", () => {
     ]);
   });
 
-  it("names the workshop on its lines, keeps monthly lines as they were and counts the workshop in Para pedir", async () => {
-    const withWorkshop: SupplierConsolidation = {
-      ...consolidation,
-      suppliers: [
-        {
-          supplierId: "s1",
-          supplierName: "Papelería Sur",
-          materials: [
-            ...(consolidation.suppliers[0]?.materials ?? []),
-            {
-              materialName: "Arcilla",
-              variantLabel: "Grande",
-              quantity: 2,
-              total: pesos(600),
-              origin: "Torno intensivo",
-              originId: "w1",
-              forWhom: [
-                {
-                  student: "Carla Torres",
-                  workshop: "Torno intensivo",
-                  detail: "Taza de torno",
-                  quantity: 2,
-                },
-              ],
-            },
-          ],
-          total: pesos(3_600),
-          summary: "Pedido a Papelería Sur",
-          pendingRequestOrderIds: [],
-        },
-      ],
-      grandTotal: pesos(3_600),
-    };
-    const result = await load(
-      vi.fn<Consolidate>().mockResolvedValue(ok(withWorkshop)),
-    );
-
-    expect(result).toMatchObject({
-      counts: { pedir: 1, entregar: 0 },
-      suppliers: [
-        {
-          materials: [
-            { label: "Arcilla Grande", quantity: 3 },
-            {
-              label: "Arcilla Grande",
-              quantity: 2,
-              origin: "Torno intensivo",
-              originId: "w1",
-            },
-          ],
-          orderIds: [],
-        },
-      ],
-    });
+  it("lists only monthly lines and counts only orders in Para pedir: teachers bring the workshop materials", async () => {
     const monthly = await load(
       vi.fn<Consolidate>().mockResolvedValue(ok(consolidation)),
     );
@@ -320,48 +262,8 @@ describe("admin supplier consolidation loader", () => {
         ],
       },
     ]);
+    expect(monthly.suppliers[0]).not.toHaveProperty("workshops");
     expect(monthly.counts.pedir).toBe(2);
-  });
-
-  it("tells each workshop row apart by id and counts two workshops with the same name twice", async () => {
-    const materials = ["w1", "w2"].map((originId) => ({
-      materialName: "Arcilla",
-      variantLabel: "Grande",
-      quantity: 1,
-      total: pesos(300),
-      forWhom: [],
-      origin: "Torno intensivo",
-      originId,
-    }));
-    const result = await load(
-      vi.fn<Consolidate>().mockResolvedValue(
-        ok({
-          ...consolidation,
-          suppliers: [
-            {
-              supplierId: "s1",
-              supplierName: "Papelería Sur",
-              materials,
-              total: pesos(600),
-              summary: "Pedido a Papelería Sur",
-              pendingRequestOrderIds: [],
-            },
-          ],
-        }),
-      ),
-    );
-
-    expect(result).toMatchObject({
-      counts: { pedir: 2, entregar: 0 },
-      suppliers: [
-        {
-          materials: [
-            { origin: "Torno intensivo", originId: "w1" },
-            { origin: "Torno intensivo", originId: "w2" },
-          ],
-        },
-      ],
-    });
   });
 
   it("defaults the deliveries to the current Córdoba month when none is given", async () => {
@@ -398,52 +300,10 @@ describe("admin supplier consolidation loader", () => {
       kind: "received",
       count: 3,
     });
-    expect(await noticeOf("&ok=workshop-requested&n=2")).toEqual({
-      kind: "workshop-requested",
-      count: 2,
-    });
+    expect(await noticeOf("&ok=workshop-requested&n=2")).toBeNull();
     expect(await noticeOf("&ok=hacked&n=3")).toBeNull();
     expect(await noticeOf("&ok=received&n=-1")).toBeNull();
     expect(await noticeOf("&ok=received&n=abc")).toBeNull();
-  });
-
-  it("lists the workshops each supplier is owed lines for, once each", async () => {
-    const result = await load(
-      vi.fn<Consolidate>().mockResolvedValue(
-        ok({
-          ...consolidation,
-          suppliers: [
-            {
-              ...(consolidation
-                .suppliers[0] as SupplierConsolidation["suppliers"][number]),
-              materials: [
-                {
-                  materialName: "Arcilla",
-                  variantLabel: "Grande",
-                  quantity: 2,
-                  total: pesos(600),
-                  forWhom: [],
-                  origin: "Torno",
-                  originId: "w1",
-                },
-                {
-                  materialName: "Esmalte",
-                  variantLabel: "Azul",
-                  quantity: 1,
-                  total: pesos(300),
-                  forWhom: [],
-                  origin: "Torno",
-                  originId: "w1",
-                },
-              ],
-            },
-          ],
-        }),
-      ),
-    );
-    expect(result.suppliers[0]?.workshops).toStrictEqual([
-      { id: "w1", name: "Torno" },
-    ]);
   });
 
   it("projects each student order with her own lines and WhatsApp link", async () => {
@@ -834,130 +694,33 @@ describe("admin supplier consolidation action", () => {
     });
   });
 
-  describe("mark-workshop-requested", () => {
-    const workshop = "2d0a7e3b-6f5c-4b8d-9c9a-3e4f5a6b7c8d";
-    const supplier = "3e1b8f4c-7a6d-4c9e-8dab-4f5a6b7c8d9e";
-    const fields: [string, string][] = [
-      ["intent", "mark-workshop-requested"],
-      ["mes", "2026-11"],
-      ["seccion", "pedir"],
-      ["workshopId", workshop],
-      ["supplierId", supplier],
-    ];
-
-    function submitWorkshop(
-      markWorkshop: MarkWorkshop,
-      body: [string, string][] = fields,
-      options: { admin?: boolean; headers?: Record<string, string> } = {},
-    ) {
-      const request = postRequest(
-        "/admin/inscripciones/materiales",
-        {},
-        options.headers ?? { Origin: ORIGIN },
-      );
-      return action({
-        request: new Request(request.url, {
-          method: "POST",
-          headers: request.headers,
-          body: new URLSearchParams(body),
-        }),
-        params: {},
-        context: adminContext(
-          services({ markWorkshop, bulk: vi.fn<Bulk>() }),
-          options.admin === undefined ? {} : { admin: options.admin },
-        ),
-      } as never);
-    }
-
-    it("marks that workshop's lines of that supplier and goes back to Para pedir with how many moved", async () => {
-      const mark = vi.fn<MarkWorkshop>().mockResolvedValue(ok({ count: 3 }));
-
-      const result = await submitWorkshop(mark);
-
-      expect(mark).toHaveBeenCalledExactlyOnceWith(
-        expect.anything(),
-        workshop,
-        supplier,
-      );
-      expect((result as Response).headers.get("Location")).toBe(
-        "/admin/materiales?mes=2026-11&ok=workshop-requested&n=3#para-pedir",
-      );
-    });
-
-    it("goes back without a notice when nothing was left to mark", async () => {
-      const result = await submitWorkshop(
-        vi.fn<MarkWorkshop>().mockResolvedValue(ok({ count: 0 })),
-      );
-
-      expect((result as Response).headers.get("Location")).toBe(
-        "/admin/materiales?mes=2026-11#para-pedir",
-      );
-    });
-
-    it("does not touch any order and answers 400 to an id that is not a uuid", async () => {
-      const mark = vi.fn<MarkWorkshop>();
-
-      for (const bad of ["workshopId", "supplierId"])
-        expect(
-          await thrownStatus(() =>
-            submitWorkshop(
-              mark,
-              fields.map(([key, value]): [string, string] =>
-                key === bad ? [key, "not-a-uuid"] : [key, value],
-              ),
-            ),
-          ),
-        ).toBe(400);
-      expect(mark).not.toHaveBeenCalled();
-    });
-
-    it("refuses a cross-origin post and a non-admin without marking anything", async () => {
-      const mark = vi.fn<MarkWorkshop>();
-
+  it("answers 400 to an unknown intent, the old workshop mark included", async () => {
+    const bulk = vi.fn<Bulk>();
+    for (const intent of ["delete", "mark-workshop-requested"])
       expect(
         await thrownStatus(() =>
-          submitWorkshop(mark, fields, {
-            headers: { Origin: "https://evil.test" },
-          }),
+          submit(bulk, [
+            ["intent", intent],
+            ["workshopId", "2d0a7e3b-6f5c-4b8d-9c9a-3e4f5a6b7c8d"],
+            ["supplierId", "3e1b8f4c-7a6d-4c9e-8dab-4f5a6b7c8d9e"],
+          ]),
         ),
-      ).toBe(403);
-      expect(
-        await thrownStatus(() =>
-          submitWorkshop(mark, fields, { admin: false }),
-        ),
-      ).toBe(403);
-      expect(mark).not.toHaveBeenCalled();
-    });
-
-    it.each([
-      ["denied", 403],
-      ["unavailable", 503],
-    ] as const)("fails closed on %s", async (kind, status) => {
-      const mark = vi.fn<MarkWorkshop>().mockResolvedValue(err({ kind }));
-
-      expect(await thrownStatus(() => submitWorkshop(mark))).toBe(status);
-    });
-  });
-
-  it("answers 400 to an unknown intent", async () => {
-    expect(
-      await thrownStatus(() => submit(vi.fn<Bulk>(), [["intent", "delete"]])),
-    ).toBe(400);
+      ).toBe(400);
+    expect(bulk).not.toHaveBeenCalled();
   });
 });
 
 describe("admin supplier consolidation action: one Ya lo pedí per supplier", () => {
   const order1 = "0b8f5c1e-4d3a-4f6b-9a7e-1c2d3e4f5a6b";
   const order2 = "1c9a6d2f-5e4b-4a7c-8b8f-2d3e4f5a6b7c";
-  const workshop1 = "2d0a7e3b-6f5c-4b8d-9c9a-3e4f5a6b7c8d";
-  const workshop2 = "4f2c9a5d-8b7e-4d0f-9ebc-5a6b7c8d9e0f";
+  const workshop = "2d0a7e3b-6f5c-4b8d-9c9a-3e4f5a6b7c8d";
   const supplier = "3e1b8f4c-7a6d-4c9e-8dab-4f5a6b7c8d9e";
   const allOk = (ids: readonly string[]) =>
     ids.map((orderId) => ({ orderId, result: ok(undefined) }));
 
   function submitSupplier(
     fields: [string, string][],
-    overrides: { bulk?: Bulk; markWorkshop?: MarkWorkshop },
+    overrides: { bulk?: Bulk },
     admin?: boolean,
   ) {
     const request = postRequest("/admin/materiales", {});
@@ -980,58 +743,26 @@ describe("admin supplier consolidation action: one Ya lo pedí per supplier", ()
     } as never);
   }
 
-  it("marks the monthly orders and every workshop in one press and counts them all", async () => {
+  it("marks the monthly orders of the supplier in one press and counts them", async () => {
     const bulk = vi.fn<Bulk>((_, ids) => Promise.resolve(allOk(ids)));
-    const markWorkshop = vi
-      .fn<MarkWorkshop>()
-      .mockResolvedValueOnce(ok({ count: 2 }))
-      .mockResolvedValueOnce(ok({ count: 1 }));
 
     const result = await submitSupplier(
       [
         ["orderId", order1],
         ["orderId", order2],
-        ["workshopId", workshop1],
-        ["workshopId", workshop2],
         ["returnTo", "/admin/materiales?mes=2026-11"],
         ["anchor", `pedir-${supplier}`],
       ],
-      { bulk, markWorkshop },
+      { bulk },
     );
 
     expect(bulk).toHaveBeenCalledExactlyOnceWith(expect.anything(), [
       order1,
       order2,
     ]);
-    expect(markWorkshop.mock.calls.map((call) => call.slice(1))).toEqual([
-      [workshop1, supplier],
-      [workshop2, supplier],
-    ]);
     expect((result as Response).headers.get("Location")).toBe(
-      `/admin/materiales?mes=2026-11&ok=requested&n=5#pedir-${supplier}`,
+      `/admin/materiales?mes=2026-11&ok=requested&n=2#pedir-${supplier}`,
     );
-  });
-
-  it("marks a supplier that only has workshop lines without touching orders", async () => {
-    const bulk = vi.fn<Bulk>();
-    const markWorkshop = vi
-      .fn<MarkWorkshop>()
-      .mockResolvedValue(ok({ count: 4 }));
-    const result = await submitSupplier([["workshopId", workshop1]], {
-      bulk,
-      markWorkshop,
-    });
-    expect(bulk).not.toHaveBeenCalled();
-    expect((result as Response).headers.get("Location")).toBe(
-      "/admin/materiales?mes=2026-11&ok=requested&n=4#para-pedir",
-    );
-  });
-
-  it("marks a supplier that only has monthly orders without touching workshops", async () => {
-    const bulk = vi.fn<Bulk>((_, ids) => Promise.resolve(allOk(ids)));
-    const markWorkshop = vi.fn<MarkWorkshop>();
-    await submitSupplier([["orderId", order1]], { bulk, markWorkshop });
-    expect(markWorkshop).not.toHaveBeenCalled();
   });
 
   it("reports what could not move, keeps the rest and stays on the page", async () => {
@@ -1041,53 +772,39 @@ describe("admin supplier consolidation action: one Ya lo pedí per supplier", ()
         { orderId: order2, result: err({ kind: "turno-full" }) },
       ] as never),
     );
-    const markWorkshop = vi
-      .fn<MarkWorkshop>()
-      .mockResolvedValue(ok({ count: 2 }));
     const result = (await submitSupplier(
       [
         ["orderId", order1],
         ["orderId", order2],
-        ["workshopId", workshop1],
       ],
-      { bulk, markWorkshop },
+      { bulk },
     )) as { data: { formError: string }; init: { status: number } };
     expect(result.init.status).toBe(409);
-    expect(result.data.formError).toContain("Se marcaron 3");
+    expect(result.data.formError).toContain("Se marcaron 1");
     expect(result.data.formError).toContain("El turno está completo");
   });
 
-  it("asks for at least one order or workshop", async () => {
+  it("asks for at least one order, even when an old page posts a workshop", async () => {
     const bulk = vi.fn<Bulk>();
-    const result = (await submitSupplier([], { bulk })) as {
-      init: { status: number };
-    };
-    expect(result.init.status).toBe(422);
+    for (const fields of [[], [["workshopId", workshop]]] as [
+      string,
+      string,
+    ][][]) {
+      const result = (await submitSupplier(fields, { bulk })) as {
+        init: { status: number };
+      };
+      expect(result.init.status).toBe(422);
+    }
     expect(bulk).not.toHaveBeenCalled();
   });
 
-  it("answers 400 to a workshop with a supplier that is not a uuid, and 403 to a non-admin", async () => {
-    const markWorkshop = vi.fn<MarkWorkshop>();
-    const request = postRequest("/admin/materiales", {});
-    const badSupplier = action({
-      request: new Request(request.url, {
-        method: "POST",
-        headers: request.headers,
-        body: new URLSearchParams([
-          ["intent", "mark-supplier-requested"],
-          ["supplierId", "nope"],
-          ["workshopId", workshop1],
-        ]),
-      }),
-      params: {},
-      context: adminContext(services({ markWorkshop })),
-    } as never);
-    expect(await thrownStatus(() => badSupplier)).toBe(400);
+  it("answers 403 to a non-admin without touching orders", async () => {
+    const bulk = vi.fn<Bulk>();
     expect(
       await thrownStatus(() =>
-        submitSupplier([["workshopId", workshop1]], { markWorkshop }, false),
+        submitSupplier([["orderId", order1]], { bulk }, false),
       ),
     ).toBe(403);
-    expect(markWorkshop).not.toHaveBeenCalled();
+    expect(bulk).not.toHaveBeenCalled();
   });
 });

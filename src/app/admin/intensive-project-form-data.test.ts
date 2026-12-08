@@ -1,20 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { formatPesos } from "~/app/catalog/format";
 import { Money } from "~/modules/_shared";
-import type { SaleVariantOption } from "~/modules/materials";
 import type { IntensiveProject } from "~/modules/workshops";
 import {
-  materialChoices,
-  materialIssueMessage,
-  materialRuleMessage,
-  parseMaterialDraft,
   parseProjectDirection,
   parseProjectDraft,
   parseProjectId,
-  parseQuantity,
-  parseVariantId,
   projectCards,
-  stockedMaterialChoices,
   rejectedProject,
 } from "./intensive-project-form-data";
 
@@ -167,107 +159,7 @@ describe("rejectedProject", () => {
   });
 });
 
-const variant = (
-  variantId: string,
-  materialName: string,
-  variantLabel: string,
-): SaleVariantOption => ({
-  materialId: `m-${variantId}`,
-  variantId,
-  materialName,
-  variantLabel,
-  unitPrice: Money.zero(),
-  keptInStudio: false,
-});
-
-describe("bill of materials form data", () => {
-  it("reads the variant and the quantity as typed, empty when absent", () => {
-    expect(
-      parseMaterialDraft(form({ variantId: "v1", quantity: " 3 " })),
-    ).toEqual({ variantId: "v1", quantity: " 3 " });
-    expect(parseMaterialDraft(form({}))).toEqual({
-      variantId: "",
-      quantity: "",
-    });
-    expect(parseVariantId(form({ variantId: "v9" }))).toBe("v9");
-    expect(parseQuantity(form({ quantity: "4" }))).toBe("4");
-    expect(parseQuantity(form({}))).toBe("");
-  });
-
-  it("offers the catalog variants with the units on hand, or none when stock could not be read", () => {
-    const variants = [
-      variant("v1", "Arcilla blanca", "5 kg"),
-      variant("v2", "Esmalte", "Celeste"),
-    ];
-
-    expect(materialChoices(variants, new Map([["v1", 7]]))).toEqual([
-      { variantId: "v1", name: "Arcilla blanca", label: "5 kg", onHand: 7 },
-      { variantId: "v2", name: "Esmalte", label: "Celeste", onHand: 0 },
-    ]);
-    expect(
-      materialChoices(variants, null).map((choice) => choice.onHand),
-    ).toEqual([null, null]);
-  });
-
-  it("tells the new-workshop picker which materials the studio keeps, leaving the others as they are", () => {
-    const variants = [
-      { ...variant("v1", "Arcilla blanca", "5 kg"), keptInStudio: true },
-      variant("v2", "Esmalte", "Celeste"),
-    ];
-
-    expect(stockedMaterialChoices(variants, new Map([["v1", 7]]))).toEqual([
-      {
-        variantId: "v1",
-        name: "Arcilla blanca",
-        label: "5 kg",
-        onHand: 7,
-        keptInStudio: true,
-      },
-      {
-        variantId: "v2",
-        name: "Esmalte",
-        label: "Celeste",
-        onHand: 0,
-        keptInStudio: false,
-      },
-    ]);
-    expect(
-      materialChoices(variants, new Map([["v1", 7]]))[0],
-    ).not.toHaveProperty("keptInStudio");
-  });
-
-  it("puts each project's lines on its card, named from the catalog and flagged when the variant is gone", () => {
-    const choices = materialChoices(
-      [variant("v1", "Arcilla blanca", "5 kg")],
-      new Map([["v1", 7]]),
-    );
-    const projects = [project("p1", "Taza"), project("p2", "Plato")];
-    const lines = [
-      { projectId: "p1", variantId: "v1", quantity: 2, position: 0 },
-      { projectId: "p1", variantId: "v-gone", quantity: 1, position: 1 },
-    ];
-
-    const [taza, plato] = projectCards(projects, lines, choices);
-
-    expect(taza?.materials).toEqual([
-      {
-        variantId: "v1",
-        name: "Arcilla blanca",
-        label: "5 kg",
-        quantity: 2,
-        onHand: 7,
-      },
-      {
-        variantId: "v-gone",
-        name: null,
-        label: null,
-        quantity: 1,
-        onHand: null,
-      },
-    ]);
-    expect(plato?.materials).toEqual([]);
-  });
-
+describe("projectCards", () => {
   it("keeps the cards of the existing project fields unchanged", () => {
     const [card] = projectCards([project("p1", "Taza")]);
 
@@ -287,8 +179,9 @@ describe("bill of materials form data", () => {
         image: null,
       },
       description: null,
-      materials: [],
     });
+    // Teachers bring the materials: a project card carries no bill.
+    expect(card).not.toHaveProperty("materials");
   });
 
   it("carries the description on the card and prefills the form with it", () => {
@@ -298,20 +191,5 @@ describe("bill of materials form data", () => {
 
     expect(card?.description).toBe("Una taza al torno.");
     expect(card?.values.description).toBe("Una taza al torno.");
-  });
-
-  it("words a refused line in the owner's terms, one message per cause", () => {
-    expect(
-      materialIssueMessage([{ field: "quantity", code: "out-of-range" }]),
-    ).toBe("La cantidad tiene que ser un número entero de 1 a 20.");
-    expect(
-      materialIssueMessage([
-        { field: "variantId", code: "unknown-reference" },
-        { field: "quantity", code: "required" },
-      ]),
-    ).toBe("Ese material no está disponible en el catálogo.");
-    expect(materialRuleMessage(["duplicate-variant"])).toBe(
-      "Ese material ya está en la lista de este proyecto. Cambiá su cantidad.",
-    );
   });
 });

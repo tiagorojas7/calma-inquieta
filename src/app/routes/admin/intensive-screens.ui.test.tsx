@@ -71,7 +71,6 @@ describe("intensive admin screens", () => {
         Component: AdminIntensiveNew,
         loader: () => ({
           teachers: [{ id: "t1", name: "Ana", modality: "own" }],
-          materialChoices: [],
         }),
         action: () => null,
       },
@@ -83,7 +82,6 @@ describe("intensive admin screens", () => {
           loaderData: {
             "intensive-new": {
               teachers: [{ id: "t1", name: "Ana", modality: "own" }],
-              materialChoices: [],
             },
           },
         }}
@@ -92,6 +90,11 @@ describe("intensive admin screens", () => {
     expect(await screen.findByLabelText("Nombre")).toBeVisible();
     expect(screen.getByLabelText("Fecha")).toHaveAttribute("type", "date");
     expect(screen.getByLabelText("Incluye materiales")).not.toBeChecked();
+    // Teachers bring the materials: a new project offers no bill of materials.
+    expect(
+      screen.queryByText("Materiales por participante (opcional)"),
+    ).toBeNull();
+    expect(screen.queryByText("Agregar material")).toBeNull();
     expect(screen.getAllByLabelText("Imagen")).toHaveLength(6);
     // The workshop has no price: its first project does.
     expect(container.querySelector("input[name=price]")).toBeNull();
@@ -184,7 +187,6 @@ describe("intensive admin screens", () => {
             deposit: "2000",
             description: "Mi texto",
             image: null,
-            materials: [],
           },
           {
             name: "Plato",
@@ -192,10 +194,8 @@ describe("intensive admin screens", () => {
             deposit: "",
             description: "",
             image: null,
-            materials: [],
           },
         ]}
-        materialChoices={[]}
         errors={{
           capacity: "Completá este campo.",
           project0Name: "Completá el nombre del proyecto.",

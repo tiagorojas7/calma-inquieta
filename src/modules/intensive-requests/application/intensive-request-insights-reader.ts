@@ -11,12 +11,6 @@ export interface IntensiveRegistrationRow {
    * the whole price; the others wait and settle nothing yet.
    */
   readonly settledCentavos: number;
-  /**
-   * The supplier cost captured on the materials allocated to those same
-   * requests (quantity times each line's frozen unit cost); a line without a
-   * captured cost adds nothing.
-   */
-  readonly materialsCostCentavos: number;
 }
 
 /** A seat request no owner opened yet, as the panel bell shows it. */

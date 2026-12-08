@@ -10,20 +10,17 @@ import { StatusChip } from "./status-chip";
 
 const copy = adminCopy.materiales;
 
-/** What one supplier is owed: monthly orders and workshop lines together. */
+/** What one supplier is owed by the monthly orders. */
 export interface OrderSupplierView {
   readonly supplierId: string;
   readonly supplierName: string;
   readonly materials: readonly {
     label: string;
     quantity: number;
-    /** The workshop the units are for; absent on monthly lines. */
-    origin?: string | undefined;
-    originId?: string | undefined;
     /** Who the units are for: the owner's context, never the supplier text. */
     forWhom: readonly {
       student: string;
-      /** Workshop and turno, or workshop and project. */
+      /** Workshop and turno. */
       place: string;
       quantity: number;
       /** The order of these units is not paid yet. */
@@ -34,8 +31,6 @@ export interface OrderSupplierView {
   readonly summary: string;
   /** Orders, paid or not, that can still be marked as requested. */
   readonly orderIds: readonly string[];
-  /** The workshops with lines for this supplier, each once. */
-  readonly workshops: readonly { id: string; name: string }[];
 }
 
 /** One order to hand over: the student, her workshop and her own lines. */
@@ -84,7 +79,7 @@ function SupplierCard({
   returnTo: string;
 }) {
   const anchor = `pedir-${supplier.supplierId}`;
-  const canMark = supplier.orderIds.length > 0 || supplier.workshops.length > 0;
+  const canMark = supplier.orderIds.length > 0;
   return (
     <li>
       <article id={anchor} aria-labelledby={`${anchor}-title`} className={card}>
@@ -102,16 +97,11 @@ function SupplierCard({
         >
           {supplier.materials.map((item) => (
             <li
-              key={`${item.label}|${item.originId ?? ""}`}
+              key={item.label}
               className="flex flex-wrap items-baseline justify-between gap-x-4 py-2 text-lg"
             >
               <span className="min-w-0 font-semibold text-ink-900">
                 {item.label}
-                {item.origin === undefined ? null : (
-                  <span className="block text-base font-normal text-ink-700">
-                    {copy.order.workshop(item.origin)}
-                  </span>
-                )}
               </span>
               <span className="whitespace-nowrap text-ink-700">
                 {copy.order.quantity(item.quantity)}
@@ -163,14 +153,6 @@ function SupplierCard({
               />
               {supplier.orderIds.map((id) => (
                 <input key={id} type="hidden" name="orderId" value={id} />
-              ))}
-              {supplier.workshops.map((workshop) => (
-                <input
-                  key={workshop.id}
-                  type="hidden"
-                  name="workshopId"
-                  value={workshop.id}
-                />
               ))}
               <ReturnToFields to={returnTo} anchor={anchor} />
               <Button

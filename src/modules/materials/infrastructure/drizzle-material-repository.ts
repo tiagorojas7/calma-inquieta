@@ -306,8 +306,7 @@ export function createDrizzleMaterialRepository(
           // These writers have no catalog FK. Hold their tables until the check
           // and deletion commit, so simultaneous inserts cannot slip between them.
           await tx.execute(sql`LOCK TABLE material_variant, variant_stock,
-            stock_adjustment, order_line, period_material_offer,
-            intensive_project_material, intensive_request_material
+            stock_adjustment, order_line, period_material_offer
             IN SHARE ROW EXCLUSIVE MODE`);
           const root = await tx.execute<{ id: string }>(
             sql`SELECT id FROM material WHERE id = ${id} FOR UPDATE`,
@@ -321,10 +320,6 @@ export function createDrizzleMaterialRepository(
               EXISTS (SELECT 1 FROM period_material_offer WHERE material_id = ${id})
               OR EXISTS (SELECT 1 FROM order_line WHERE material_id = ${id}
                 OR variant_id IN (SELECT id FROM own_variants))
-              OR EXISTS (SELECT 1 FROM intensive_project_material
-                WHERE variant_id IN (SELECT id FROM own_variants))
-              OR EXISTS (SELECT 1 FROM intensive_request_material
-                WHERE variant_id IN (SELECT id FROM own_variants))
               OR EXISTS (SELECT 1 FROM variant_stock
                 WHERE variant_id IN (SELECT id FROM own_variants) AND on_hand <> 0)
               OR EXISTS (SELECT 1 FROM stock_adjustment

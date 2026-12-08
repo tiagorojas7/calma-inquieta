@@ -1,8 +1,5 @@
 import { count, eq, sql } from "drizzle-orm";
-import {
-  intensiveRequestMaterial,
-  intensiveSeatRequest as requests,
-} from "~/platform/db/schema/intensive-requests";
+import { intensiveSeatRequest as requests } from "~/platform/db/schema/intensive-requests";
 import type { DbSessionFactory } from "~/platform/db/session";
 import type { IntensiveRequestInsightsReader } from "../application/intensive-request-insights-reader";
 
@@ -24,7 +21,6 @@ export function createDrizzleIntensiveRequestInsightsReader(
           confirmed_seats: number;
           collected: string;
           settled: string;
-          materials_cost: string;
         }>(sql`
           SELECT request.intensive_id,
                  count(*)::int AS confirmed_seats,
@@ -32,20 +28,13 @@ export function createDrizzleIntensiveRequestInsightsReader(
                    + coalesce(request.balance_centavos, 0)), 0) AS collected,
                  coalesce(sum(CASE WHEN paid.in_full
                    THEN request.paid_centavos + coalesce(request.balance_centavos, 0)
-                   ELSE 0 END), 0) AS settled,
-                 coalesce(sum(CASE WHEN paid.in_full
-                   THEN allocated.cost ELSE 0 END), 0) AS materials_cost
+                   ELSE 0 END), 0) AS settled
           FROM ${requests} AS request
           CROSS JOIN LATERAL (
             SELECT (request.balance_centavos IS NOT NULL
                     OR (request.price_centavos IS NOT NULL
                         AND request.deposit_centavos = request.price_centavos)) AS in_full
           ) AS paid
-          LEFT JOIN LATERAL (
-            SELECT sum(line.quantity * line.unit_cost_centavos) AS cost
-            FROM ${intensiveRequestMaterial} AS line
-            WHERE line.request_id = request.id
-          ) AS allocated ON true
           WHERE request.status = 'confirmed'
             AND request.intensive_id IN (${sql.join(
               intensiveIds.map((id) => sql`${id}`),
@@ -57,7 +46,6 @@ export function createDrizzleIntensiveRequestInsightsReader(
           confirmedSeats: row.confirmed_seats,
           collectedCentavos: Number(row.collected),
           settledCentavos: Number(row.settled),
-          materialsCostCentavos: Number(row.materials_cost),
         }));
       } finally {
         await session.close();

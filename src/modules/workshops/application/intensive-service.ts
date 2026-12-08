@@ -33,7 +33,6 @@ import {
   type PercentageSubmission,
 } from "../domain/intensive-core";
 import type { IntensiveProjectField } from "../domain/intensive-project-core";
-import { validateProjectMaterial } from "../domain/intensive-project-material-core";
 import {
   parsePercentage,
   slugify,
@@ -47,14 +46,12 @@ import {
   type NewProjectField,
   type Percentage,
 } from "./contracts";
-import { createIntensiveProjectMaterialsUseCases } from "./intensive-project-materials-use-cases";
 import {
   createIntensiveProjectUseCases,
   createProjectDraftResolver,
 } from "./intensive-project-use-cases";
 import type {
   IntensiveRepository,
-  NewBillLine,
   NewWorkshopProject,
   StoredIntensive,
 } from "./intensive-repository";
@@ -327,59 +324,20 @@ export function createIntensivesService(
     issues: [duplicateSlug],
   } as const);
 
-  /** The bill of one new project, each refused line named by its block and its own index. */
-  function resolveBill(
-    block: number,
-    lines: NewProjectDraft["materials"],
-  ): Result<readonly NewBillLine[], readonly FieldIssue<NewProjectField>[]> {
-    const issues: FieldIssue<NewProjectField>[] = [];
-    const bill: NewBillLine[] = [];
-    const listed = new Set<string>();
-    lines.forEach((line, index) => {
-      const checked = validateProjectMaterial(line);
-      if (!checked.ok) {
-        issues.push(
-          ...checked.error.issues.map((issue) => ({
-            field:
-              issue.field === "variantId"
-                ? (`project${String(block)}MaterialVariant${String(index)}` as const)
-                : (`project${String(block)}MaterialQuantity${String(index)}` as const),
-            code: issue.code,
-          })),
-        );
-        return;
-      }
-      const variant = checked.value.variantId.toLowerCase();
-      if (listed.has(variant))
-        issues.push({
-          field: `project${String(block)}MaterialVariant${String(index)}`,
-          code: "duplicate",
-        });
-      else bill.push(checked.value);
-      listed.add(variant);
-    });
-    return issues.length > 0 ? err(issues) : ok(bill);
-  }
-
   /**
    * Every project block of a new workshop: the editor's own rules for its
-   * fields and image, plus its bill. Each issue names its block, and every
-   * block is checked so the owner sees all the problems at once.
+   * fields and image. Each issue names its block, and every block is checked
+   * so the owner sees all the problems at once.
    */
   async function resolveProjects(
     drafts: readonly NewProjectDraft[],
   ): Promise<
-    Result<
-      readonly (ResolvedProject & { readonly bill: readonly NewBillLine[] })[],
-      readonly FieldIssue<NewProjectField>[]
-    >
+    Result<readonly ResolvedProject[], readonly FieldIssue<NewProjectField>[]>
   > {
     if (drafts.length === 0)
       return err([{ field: "project0Name", code: "required" }]);
     const issues: FieldIssue<NewProjectField>[] = [];
-    const resolved: (ResolvedProject & {
-      readonly bill: readonly NewBillLine[];
-    })[] = [];
+    const resolved: ResolvedProject[] = [];
     for (const [block, draft] of drafts.entries()) {
       const fields = await resolveProjectDraft(draft);
       if (!fields.ok)
@@ -390,10 +348,7 @@ export function createIntensivesService(
             code: issue.code,
           })),
         );
-      const bill = resolveBill(block, draft.materials);
-      if (!bill.ok) issues.push(...bill.error);
-      if (fields.ok && bill.ok)
-        resolved.push({ ...fields.value, bill: bill.value });
+      if (fields.ok) resolved.push(fields.value);
     }
     return issues.length > 0 ? err(issues) : ok(resolved);
   }
@@ -492,7 +447,6 @@ export function createIntensivesService(
 
   return {
     ...createIntensiveProjectUseCases({ repository, media, clock, newId }),
-    ...createIntensiveProjectMaterialsUseCases({ repository }),
     async list(actor, filter) {
       const authorized = requireAdminActor(actor);
       if (!authorized.ok) return authorized;
@@ -531,8 +485,8 @@ export function createIntensivesService(
         authorized.value,
         first,
       );
-      // A new workshop is written with every project the owner typed, their
-      // images and bills, in one atomic write, so it can be published without
+      // A new workshop is written with every project the owner typed and
+      // their images, in one atomic write, so it can be published without
       // further steps; the projects are projects, the workshop is not.
       const inserted = await repository.insert(
         stored,
@@ -545,7 +499,6 @@ export function createIntensivesService(
           price: project.price,
           deposit: project.deposit,
           audit: stored.audit,
-          materials: project.bill,
         })),
       );
       return inserted.ok ? ok(await readModel(stored)) : duplicateSlugResult;

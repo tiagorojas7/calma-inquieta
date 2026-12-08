@@ -514,15 +514,11 @@ describe("materials screen action: Lo tenemos en el estudio", () => {
 describe("materials screen action: ordering and handing over", () => {
   const order = "0b8f5c1e-4d3a-4f6b-9a7e-1c2d3e4f5a6b";
 
-  it("marks one supplier requested, monthly orders and workshop lines together, and stays on its card", async () => {
+  it("marks one supplier's monthly orders requested and stays on its card", async () => {
     const env = await seeded();
-    const workshop = "7a8f5c1e-4d3a-4f6b-9a7e-1c2d3e4f5a6b";
     const bulk = vi.fn<AdminEnrollmentUseCases["markMaterialsRequestedBulk"]>(
       () => Promise.resolve([{ orderId: order, result: ok(undefined) }]),
     );
-    const markWorkshop = vi.fn<
-      SupplierConsolidationUseCases["markWorkshopOrdered"]
-    >(() => Promise.resolve(ok({ count: 2 })));
     const result = (await submit(
       env,
       {
@@ -530,25 +526,14 @@ describe("materials screen action: ordering and handing over", () => {
         mes: "2026-11",
         supplierId: MATERIAL_SUPPLIER_ID,
         orderId: order,
-        workshopId: workshop,
         returnTo: "/admin/materiales?mes=2026-11",
         anchor: `pedir-${MATERIAL_SUPPLIER_ID}`,
       },
-      {
-        extra: {
-          enrollments: { markMaterialsRequestedBulk: bulk },
-          consolidation: { markWorkshopOrdered: markWorkshop },
-        },
-      },
+      { extra: { enrollments: { markMaterialsRequestedBulk: bulk } } },
     )) as Response;
     expect(bulk).toHaveBeenCalledWith(expect.anything(), [order]);
-    expect(markWorkshop).toHaveBeenCalledWith(
-      expect.anything(),
-      workshop,
-      MATERIAL_SUPPLIER_ID,
-    );
     expect(result.headers.get("Location")).toBe(
-      `/admin/materiales?mes=2026-11&ok=requested&n=3#pedir-${MATERIAL_SUPPLIER_ID}`,
+      `/admin/materiales?mes=2026-11&ok=requested&n=1#pedir-${MATERIAL_SUPPLIER_ID}`,
     );
   });
 

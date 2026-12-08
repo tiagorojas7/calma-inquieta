@@ -102,7 +102,7 @@ function StatsTable({
     header,
     ...(index === 0 || textColumns.includes(index)
       ? {}
-      : { align: "right" as const }),
+      : { align: "right" as const, nowrap: true }),
     cell: (row: StatisticsRow) => {
       const value = row.cells[index] ?? "";
       const classes =
@@ -146,6 +146,7 @@ function StatsTable({
         </>
       )}
       empty={empty}
+      compact
     />
   );
 }
@@ -259,7 +260,7 @@ export function StatisticsScreen(props: StatisticsScreenProps) {
           <li key={figure.key} className={figureClasses(figure)}>
             <p className="font-semibold text-ink-900">{figure.label}</p>
             <p
-              className={`font-display text-h2 font-semibold lining-nums ${figure.tone === undefined ? "text-ink-900" : ADMIN_TONE_TEXT[figure.tone]}`}
+              className={`whitespace-nowrap font-display text-4xl font-semibold lining-nums min-[1760px]:text-h2 ${figure.tone === undefined ? "text-ink-900" : ADMIN_TONE_TEXT[figure.tone]}`}
             >
               {figure.value}
             </p>

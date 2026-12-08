@@ -18,6 +18,7 @@ export function ResponsiveList<Row>({
   rowClassName,
   card,
   empty,
+  compact,
 }: {
   label: string;
   columns: readonly DataTableColumn<Row>[];
@@ -26,6 +27,8 @@ export function ResponsiveList<Row>({
   /** Sets one table row apart, such as a totals row. */
   rowClassName?: ((row: Row) => string) | undefined;
   card: (row: Row) => ReactNode;
+  /** Passed to the table: see `DataTable`. */
+  compact?: boolean;
   empty: {
     title: string;
     message: string;
@@ -56,6 +59,7 @@ export function ResponsiveList<Row>({
           rowKey={rowKey}
           rowClassName={rowClassName}
           empty={empty}
+          {...(compact === undefined ? {} : { compact })}
         />
       </div>
     </>

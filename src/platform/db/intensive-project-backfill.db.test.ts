@@ -225,14 +225,4 @@ describe("0018 backfill of workshop projects", () => {
       true,
     );
   });
-
-  it("starts with no bills of materials and no allocated materials", async () => {
-    for (const table of [
-      "intensive_project_material",
-      "intensive_request_material",
-    ]) {
-      const { rows } = await client.query(`SELECT 1 FROM ${table}`);
-      expect(rows).toHaveLength(0);
-    }
-  });
 });

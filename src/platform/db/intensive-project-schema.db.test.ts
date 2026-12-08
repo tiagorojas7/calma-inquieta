@@ -5,8 +5,6 @@ import { runMigrations } from "./migrate";
 
 const INTENSIVE = "00000000-0000-4000-8000-0000000000a1";
 const ASSET = "00000000-0000-4000-8000-0000000000b1";
-const VARIANT = "00000000-0000-4000-8000-0000000000c1";
-const SUPPLIER = "00000000-0000-4000-8000-0000000000d1";
 
 let counter = 0;
 const nextId = (): string =>
@@ -233,36 +231,6 @@ describe("workshop project schema", () => {
     ).rejects.toMatchObject({ code: "23503" });
   });
 
-  it("guards the bill of materials: quantity 1 to 20, one row per position, no variant foreign key", async () => {
-    const owner = nextId();
-    await client.query(INSERT_PROJECT, project({ id: owner, position: 30 }));
-    const insert = (position: number, quantity: number) =>
-      client.query(
-        `INSERT INTO intensive_project_material
-           (project_id, position, variant_id, quantity)
-         VALUES ($1, $2, $3, $4)`,
-        [owner, position, VARIANT, quantity],
-      );
-    for (const quantity of [0, 21]) {
-      await expect(insert(0, quantity)).rejects.toMatchObject({
-        constraint: "intensive_project_material_quantity_check",
-      });
-    }
-    await expect(insert(-1, 1)).rejects.toMatchObject({
-      constraint: "intensive_project_material_position_check",
-    });
-    // The variant is not in material_variant: saving a material deletes and
-    // re-inserts its variants, so the bill keeps no foreign key to them.
-    await expect(insert(0, 2)).resolves.toBeDefined();
-    await expect(insert(0, 1)).rejects.toMatchObject({ code: "23505" });
-    await client.query("DELETE FROM intensive_project WHERE id = $1", [owner]);
-    const { rows } = await client.query(
-      "SELECT 1 FROM intensive_project_material WHERE project_id = $1",
-      [owner],
-    );
-    expect(rows).toHaveLength(0);
-  });
-
   it("lets a request hold no project yet and snapshots price and deposit together", async () => {
     await expect(
       client.query(
@@ -479,53 +447,6 @@ describe("workshop project schema", () => {
         code: "23514",
         constraint: "intensive_seat_request_refund_complete_check",
       });
-  });
-
-  it("guards the allocated materials of a request and removes them with it", async () => {
-    const requestId = nextId();
-    await client.query(INSERT_REQUEST, request({ id: requestId }));
-    const insert = (
-      position: number,
-      overrides: { source?: string; quantity?: number; cost?: number | null },
-    ) =>
-      client.query(
-        `INSERT INTO intensive_request_material (
-           request_id, position, variant_id, material_name, variant_label,
-           supplier_id, supplier_name, quantity, unit_cost_centavos, source,
-           requested_at
-         ) VALUES ($1, $2, $3, 'Arcilla', 'Blanca', $4, 'Proveedor', $5, $6, $7, NULL)`,
-        [
-          requestId,
-          position,
-          VARIANT,
-          SUPPLIER,
-          overrides.quantity ?? 2,
-          overrides.cost === undefined ? 150000 : overrides.cost,
-          overrides.source ?? "stock",
-        ],
-      );
-    await expect(insert(0, { source: "gift" })).rejects.toMatchObject({
-      constraint: "intensive_request_material_source_check",
-    });
-    await expect(insert(0, { quantity: 0 })).rejects.toMatchObject({
-      constraint: "intensive_request_material_quantity_check",
-    });
-    await expect(insert(0, { cost: 0 })).rejects.toMatchObject({
-      constraint: "intensive_request_material_unit_cost_check",
-    });
-    await expect(insert(-1, {})).rejects.toMatchObject({
-      constraint: "intensive_request_material_position_check",
-    });
-    await expect(insert(0, { cost: null })).resolves.toBeDefined();
-    await expect(insert(0, {})).rejects.toMatchObject({ code: "23505" });
-    await client.query("DELETE FROM intensive_seat_request WHERE id = $1", [
-      requestId,
-    ]);
-    const { rows } = await client.query(
-      "SELECT 1 FROM intensive_request_material WHERE request_id = $1",
-      [requestId],
-    );
-    expect(rows).toHaveLength(0);
   });
 
   it("removes the projects of a deleted intensivo", async () => {

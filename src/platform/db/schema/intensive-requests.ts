@@ -5,7 +5,6 @@ import {
   index,
   integer,
   pgTable,
-  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -154,55 +153,6 @@ export const intensiveSeatRequest = pgTable(
           OR (${table.refundCentavos} >= 0 AND ${table.refundCentavos} % 100 = 0
               AND ${table.paidCentavos} IS NOT NULL
               AND ${table.refundCentavos} <= ${table.paidCentavos} + COALESCE(${table.balanceCentavos}, 0))`,
-    ),
-  ],
-);
-
-/**
- * The materials a request took from its project when the deposit was
- * confirmed, with the names, supplier and cost frozen at that moment. It has
- * no foreign keys to the catalog: later edits never rewrite it (a catalog
- * save deletes and re-inserts variants, like `order_line`). `source` says
- * whether the units came from the studio's stock or wait on a supplier order.
- */
-export const intensiveRequestMaterial = pgTable(
-  "intensive_request_material",
-  {
-    requestId: uuid("request_id")
-      .notNull()
-      .references(() => intensiveSeatRequest.id, { onDelete: "cascade" }),
-    position: integer("position").notNull(),
-    variantId: uuid("variant_id").notNull(),
-    materialName: text("material_name").notNull(),
-    variantLabel: text("variant_label").notNull(),
-    supplierId: uuid("supplier_id").notNull(),
-    supplierName: text("supplier_name").notNull(),
-    quantity: integer("quantity").notNull(),
-    unitCostCentavos: bigint("unit_cost_centavos", { mode: "number" }),
-    source: text("source").notNull(),
-    // Set when the line joins a supplier purchase.
-    requestedAt: timestamp("requested_at", { withTimezone: true }),
-  },
-  (table) => [
-    primaryKey({
-      name: "intensive_request_material_pkey",
-      columns: [table.requestId, table.position],
-    }),
-    check(
-      "intensive_request_material_position_check",
-      sql`${table.position} >= 0`,
-    ),
-    check(
-      "intensive_request_material_quantity_check",
-      sql`${table.quantity} BETWEEN 1 AND 20`,
-    ),
-    check(
-      "intensive_request_material_unit_cost_check",
-      sql`${table.unitCostCentavos} > 0`,
-    ),
-    check(
-      "intensive_request_material_source_check",
-      sql`${table.source} IN ('stock', 'supplier')`,
     ),
   ],
 );

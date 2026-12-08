@@ -165,10 +165,11 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       "SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at",
     );
     expect(rows).toHaveLength(entries.length);
-    expect(entries.map((entry) => entry.tag).slice(-3)).toEqual([
+    expect(entries.map((entry) => entry.tag).slice(-4)).toEqual([
       "0018_durable_student_identity",
       "0019_project_description",
       "0020_materials_requested_before_payment",
+      "0021_drop_intensive_materials",
     ]);
     expect(rows.map((row) => Number(row.created_at))).toEqual(
       entries.map((entry) => entry.when),
@@ -301,9 +302,7 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
               (SELECT count(*)::int FROM policy_version) AS policy,
               (SELECT count(*)::int FROM variant_stock) AS variant_stock,
               (SELECT count(*)::int FROM stock_adjustment) AS stock_adjustment,
-              (SELECT count(*)::int FROM order_correction) AS correction,
-              (SELECT count(*)::int FROM intensive_request_material) AS request_material,
-              (SELECT count(*)::int FROM intensive_project_material) AS project_material`,
+              (SELECT count(*)::int FROM order_correction) AS correction`,
     );
     expect(counts).toEqual({
       student: new Set(dataset.orders.map((order) => normalize(order.email)))
@@ -313,8 +312,6 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       variant_stock: 0,
       stock_adjustment: 0,
       correction: 0,
-      request_material: 0,
-      project_material: 0,
     });
   });
 
@@ -563,9 +560,17 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
         WHERE connamespace = 'public'::regnamespace`,
     );
     const known = new Map(present.rows.map((row) => [row.conname, row.valid]));
+    // 0021 drops these tables (teachers bring the workshop materials), so
+    // their constraints are gone on purpose.
+    const droppedLater = [
+      "intensive_project_material_",
+      "intensive_request_material_",
+    ];
     // PostgreSQL truncates identifiers to 63 bytes (drizzle-kit names one foreign key with 66).
     const missing = [...constraints].filter(
-      (name) => !known.has(name.slice(0, 63)),
+      (name) =>
+        !droppedLater.some((table) => name.startsWith(table)) &&
+        !known.has(name.slice(0, 63)),
     );
     expect(missing).toEqual([]);
     expect(present.rows.filter((row) => !row.valid)).toEqual([]);

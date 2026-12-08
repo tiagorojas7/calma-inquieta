@@ -673,11 +673,7 @@ describe("MaterialsScreen desktop width", () => {
     const stock = within(studio).getByRole("list", {
       name: "Materiales en el estudio",
     });
-    expect(stock).toHaveClass(
-      "grid",
-      "lg:grid-cols-2",
-      "min-[1760px]:grid-cols-3",
-    );
+    expect(stock).toHaveClass("grid", "lg:grid-cols-2", "3xl:grid-cols-3");
     expect(stock).not.toHaveClass("xl:grid-cols-3");
     expect(container.querySelector(".max-w-3xl, .max-w-4xl")).toBeNull();
   });
@@ -701,11 +697,7 @@ describe("MaterialsScreen desktop width", () => {
     const deliver = within(
       screen.getByRole("region", { name: /Para entregar/ }),
     ).getAllByRole("list")[0] as HTMLElement;
-    expect(deliver).toHaveClass(
-      "grid",
-      "lg:grid-cols-2",
-      "min-[1760px]:grid-cols-3",
-    );
+    expect(deliver).toHaveClass("grid", "lg:grid-cols-2", "3xl:grid-cols-3");
     expect(deliver).not.toHaveClass("xl:grid-cols-3");
   });
 });

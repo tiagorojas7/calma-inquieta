@@ -260,7 +260,7 @@ export function StatisticsScreen(props: StatisticsScreenProps) {
           <li key={figure.key} className={figureClasses(figure)}>
             <p className="font-semibold text-ink-900">{figure.label}</p>
             <p
-              className={`whitespace-nowrap font-display text-4xl font-semibold lining-nums min-[1760px]:text-h2 ${figure.tone === undefined ? "text-ink-900" : ADMIN_TONE_TEXT[figure.tone]}`}
+              className={`whitespace-nowrap font-display text-4xl font-semibold lining-nums 3xl:text-h2 ${figure.tone === undefined ? "text-ink-900" : ADMIN_TONE_TEXT[figure.tone]}`}
             >
               {figure.value}
             </p>

@@ -99,4 +99,6 @@
      manual check overflows, move to xl and record it in the Deviation
      Register. */
   --breakpoint-lg: 64rem;
+  /* A wide desktop (1760px): the panel's card grids add a column. */
+  --breakpoint-3xl: 110rem;
 }

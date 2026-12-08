@@ -30,7 +30,7 @@ describe("panel surfaces", () => {
     expect(classes).toContain("lg:grid-cols-2");
     // A 1366 px laptop has a 1031 px main column: three cards, not two half-empty ones.
     expect(classes).toContain("xl:grid-cols-3");
-    expect(classes).toContain("min-[1760px]:grid-cols-4");
+    expect(classes).toContain("3xl:grid-cols-4");
     expect(classes.filter((name) => name.startsWith("2xl:"))).toEqual([]);
     const cardList = screens.find(({ name }) => name === "admin-sections.tsx");
     expect(cardList?.source).toContain(
@@ -42,7 +42,7 @@ describe("panel surfaces", () => {
     const classes = ADMIN_WIDE_CARD_GRID.split(" ");
     expect(classes).toContain("grid-cols-1");
     expect(classes).toContain("lg:grid-cols-2");
-    expect(classes).toContain("min-[1760px]:grid-cols-3");
+    expect(classes).toContain("3xl:grid-cols-3");
     expect(classes.filter((name) => /^(xl|2xl):/.test(name))).toEqual([]);
   });
 

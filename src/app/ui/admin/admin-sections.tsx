@@ -15,7 +15,7 @@ export const ADMIN_SHEET =
  * laptop and four on a wide screen, so a list fills the desktop width.
  */
 export const ADMIN_CARD_GRID =
-  "grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 min-[1760px]:grid-cols-4";
+  "grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4";
 
 /**
  * Cards that end in a row of actions (pay, another amount, cancel) need about
@@ -23,7 +23,7 @@ export const ADMIN_CARD_GRID =
  * wide screen.
  */
 export const ADMIN_WIDE_CARD_GRID =
-  "grid grid-cols-1 gap-3 lg:grid-cols-2 min-[1760px]:grid-cols-3";
+  "grid grid-cols-1 gap-3 lg:grid-cols-2 3xl:grid-cols-3";
 
 /**
  * Two balanced columns on a desktop, one after the other below it. The start

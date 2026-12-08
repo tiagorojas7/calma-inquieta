@@ -52,11 +52,7 @@ describe("IntensiveProjects", () => {
 
     const list = screen.getByRole("list", { name: "Proyectos" });
     // Each card ends in Subir, Bajar and Eliminar: two to a laptop row.
-    expect(list).toHaveClass(
-      "grid",
-      "lg:grid-cols-2",
-      "min-[1760px]:grid-cols-3",
-    );
+    expect(list).toHaveClass("grid", "lg:grid-cols-2", "3xl:grid-cols-3");
     expect(list).not.toHaveClass("xl:grid-cols-3");
   });
 

@@ -162,7 +162,7 @@ describe("StudentsList desktop width", () => {
     expect(screen.getByRole("list", { name: "Alumnas" })).toHaveClass(
       "grid",
       "lg:grid-cols-2",
-      "2xl:grid-cols-3",
+      "xl:grid-cols-3",
     );
     const search = screen.getByRole("search", { name: "Buscar alumna" });
     expect(search).not.toHaveClass("max-w-3xl");

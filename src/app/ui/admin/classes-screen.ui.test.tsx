@@ -385,7 +385,7 @@ describe("AdminClassesScreen desktop width", () => {
     render(<AdminClassesScreen data={base} />);
     const section = screen.getByRole("region", { name: "Talleres del mes" });
     const grid = section.querySelector("div.grid") as HTMLElement;
-    expect(grid).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    expect(grid).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
     expect(grid.className).toContain("only-child");
   });
 });

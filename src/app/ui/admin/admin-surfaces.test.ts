@@ -4,6 +4,7 @@ import {
   ADMIN_CARD_GRID,
   ADMIN_CARD_TITLE,
   ADMIN_SHEET,
+  ADMIN_WIDE_CARD_GRID,
   adminFilterClasses,
 } from "./admin-sections";
 
@@ -24,10 +25,25 @@ describe("panel surfaces", () => {
   });
 
   it("flows list cards into more columns as the screen widens", () => {
-    expect(ADMIN_CARD_GRID).toContain("lg:grid-cols-2");
-    expect(ADMIN_CARD_GRID).toContain("2xl:grid-cols-3");
+    const classes = ADMIN_CARD_GRID.split(" ");
+    expect(classes).toContain("grid-cols-1");
+    expect(classes).toContain("lg:grid-cols-2");
+    // A 1366 px laptop has a 1031 px main column: three cards, not two half-empty ones.
+    expect(classes).toContain("xl:grid-cols-3");
+    expect(classes).toContain("min-[1760px]:grid-cols-4");
+    expect(classes.filter((name) => name.startsWith("2xl:"))).toEqual([]);
     const cardList = screens.find(({ name }) => name === "admin-sections.tsx");
-    expect(cardList?.source).toContain("className={ADMIN_CARD_GRID}");
+    expect(cardList?.source).toContain(
+      "wide ? ADMIN_WIDE_CARD_GRID : ADMIN_CARD_GRID",
+    );
+  });
+
+  it("keeps cards with a row of actions two to a laptop row, so the actions stay on one line", () => {
+    const classes = ADMIN_WIDE_CARD_GRID.split(" ");
+    expect(classes).toContain("grid-cols-1");
+    expect(classes).toContain("lg:grid-cols-2");
+    expect(classes).toContain("min-[1760px]:grid-cols-3");
+    expect(classes.filter((name) => /^(xl|2xl):/.test(name))).toEqual([]);
   });
 
   it("leaves no main form as a bare narrow column", () => {

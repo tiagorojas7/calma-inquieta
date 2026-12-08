@@ -1,4 +1,4 @@
-import { ADMIN_CARD_GRID } from "./admin-sections";
+import { ADMIN_WIDE_CARD_GRID } from "./admin-sections";
 import { Heading } from "../atoms/heading";
 import { AdminButton as Button } from "./admin-button";
 import { adminCopy } from "./copy";
@@ -245,7 +245,7 @@ export function StudioSection({
         </p>
       ) : (
         <>
-          <ul aria-label={copy.listLabel} className={ADMIN_CARD_GRID}>
+          <ul aria-label={copy.listLabel} className={ADMIN_WIDE_CARD_GRID}>
             {cards.map((card) => (
               <MaterialCard
                 key={card.id}

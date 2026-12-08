@@ -669,13 +669,20 @@ describe("MaterialsScreen desktop width", () => {
     const { container } = render(<MaterialsScreen {...base} />);
     expect(container.querySelector("[data-columns]")).toBeNull();
     const studio = screen.getByRole("region", { name: /En el estudio/ });
-    expect(
-      within(studio).getByRole("list", { name: "Materiales en el estudio" }),
-    ).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    // A stock card ends in a quantity, Llegaron and Editar: two to a laptop row.
+    const stock = within(studio).getByRole("list", {
+      name: "Materiales en el estudio",
+    });
+    expect(stock).toHaveClass(
+      "grid",
+      "lg:grid-cols-2",
+      "min-[1760px]:grid-cols-3",
+    );
+    expect(stock).not.toHaveClass("xl:grid-cols-3");
     expect(container.querySelector(".max-w-3xl, .max-w-4xl")).toBeNull();
   });
 
-  it("flows the deliveries and the catalog results into the shared grid", () => {
+  it("flows the catalog results into the shared grid and the deliveries into the wide one", () => {
     render(
       <MaterialsScreen
         {...base}
@@ -690,10 +697,15 @@ describe("MaterialsScreen desktop width", () => {
     const results = within(
       screen.getByRole("region", { name: "Catálogo" }),
     ).getByRole("list", { name: "Resultados" });
-    expect(results).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    expect(results).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
     const deliver = within(
       screen.getByRole("region", { name: /Para entregar/ }),
     ).getAllByRole("list")[0] as HTMLElement;
-    expect(deliver).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    expect(deliver).toHaveClass(
+      "grid",
+      "lg:grid-cols-2",
+      "min-[1760px]:grid-cols-3",
+    );
+    expect(deliver).not.toHaveClass("xl:grid-cols-3");
   });
 });

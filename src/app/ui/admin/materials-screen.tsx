@@ -1,4 +1,5 @@
 import { AdminPageHeader } from "./admin-page";
+import { adminFilterClasses } from "./admin-sections";
 import { adminCopy } from "./copy";
 import { AdminButton as Button } from "./admin-button";
 import { FormError, TextField } from "./form-fields";
@@ -91,6 +92,29 @@ function Tools({ period, estado }: { period: string; estado: string }) {
   );
 }
 
+/** Every section and its count, so none has to be found by scrolling. */
+function Sections({ props }: { props: MaterialsScreenProps }) {
+  const sections = [
+    ["para-entregar", copy.deliver.title, props.toDeliver.length],
+    ["para-pedir", copy.order.title, props.suppliers.length],
+    ["en-el-estudio", copy.stock.title, props.studioTotal],
+    ["catalogo", copy.catalog.title, props.catalog.total],
+  ] as const;
+  return (
+    <nav aria-label={copy.sections}>
+      <ul className="flex flex-wrap gap-2">
+        {sections.map(([id, title, count]) => (
+          <li key={id}>
+            <a href={`#${id}`} className={adminFilterClasses(false)}>
+              {title} <span className="tabular-nums">{count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 /**
  * One Materiales screen, in this order: what to hand over, what to order, what
  * is in the studio, and the catalog behind a search.
@@ -100,6 +124,7 @@ export function MaterialsScreen(props: MaterialsScreenProps) {
     <div className="flex flex-col gap-8">
       <AdminPageHeader title={copy.title} />
       <SavedBanner message={props.saved} />
+      <Sections props={props} />
       <div className="flex flex-col gap-3">
         <p className="text-lg font-semibold text-ink-900">
           {copy.month.showing(props.periodLabel)}
@@ -132,6 +157,7 @@ export function MaterialsScreen(props: MaterialsScreenProps) {
             </Button>
           </form>
         </MoreOptions>
+        <Tools period={props.period} estado={props.estado} />
       </div>
       <FormError message={props.formError} />
       <DeliverSection
@@ -167,7 +193,6 @@ export function MaterialsScreen(props: MaterialsScreenProps) {
         returnTo={props.returnTo}
         highlightId={props.highlightId}
       />
-      <Tools period={props.period} estado={props.estado} />
     </div>
   );
 }

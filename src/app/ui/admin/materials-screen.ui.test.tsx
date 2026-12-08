@@ -709,3 +709,36 @@ describe("MaterialsScreen desktop width", () => {
     expect(deliver).not.toHaveClass("xl:grid-cols-3");
   });
 });
+
+describe("MaterialsScreen: everything within reach", () => {
+  it("links to each section from the top, with its count", () => {
+    render(<MaterialsScreen {...base} />);
+
+    const nav = screen.getByRole("navigation", {
+      name: "Secciones de materiales",
+    });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.getAttribute("href"))).toEqual([
+      "#para-entregar",
+      "#para-pedir",
+      "#en-el-estudio",
+      "#catalogo",
+    ]);
+    expect(links[0]).toHaveTextContent(
+      `Para entregar ${String(base.toDeliver.length)}`,
+    );
+    expect(links[3]).toHaveTextContent(
+      `Catálogo ${String(base.catalog.total)}`,
+    );
+  });
+
+  it("offers the tools above the sections, not after the whole page", () => {
+    const { container } = render(<MaterialsScreen {...base} />);
+
+    const tools = screen.getByText("Herramientas");
+    const first = container.querySelector("#para-entregar") as HTMLElement;
+    expect(
+      tools.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+});

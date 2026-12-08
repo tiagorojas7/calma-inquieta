@@ -1,6 +1,6 @@
 import { Text } from "../atoms/heading";
 import { AdminButton as Button } from "./admin-button";
-import { ADMIN_CARD_GRID, AdminSection } from "./admin-sections";
+import { ADMIN_WIDE_CARD_GRID, AdminSection } from "./admin-sections";
 import { ConfirmedSubmit } from "./confirmed-submit";
 import {
   CheckboxField,
@@ -197,7 +197,7 @@ export function IntensiveProjects({
       ) : (
         <ul
           aria-label={copy.title}
-          className={`${ADMIN_CARD_GRID} lg:items-start`}
+          className={`${ADMIN_WIDE_CARD_GRID} lg:items-start`}
         >
           {projects.map((project, index) => {
             const refused = rejected?.target === project.id ? rejected : null;

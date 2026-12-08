@@ -92,6 +92,12 @@ describe("RemindersList", () => {
     ).toHaveAttribute("href", expect.stringMatching(/^https:\/\/wa\.me\//));
     expect(screen.getByText(/no se envía automáticamente/i)).toBeVisible();
     expect(screen.queryByRole("table")).toBeNull();
+    // Three cards to a laptop row, one on a phone.
+    expect(
+      screen
+        .getByRole("link", { name: "Abrir WhatsApp para Ana Pérez" })
+        .closest("ul"),
+    ).toHaveClass("grid", "grid-cols-1", "lg:grid-cols-2", "xl:grid-cols-3");
     await expectNoAxeViolations(container);
   });
 });

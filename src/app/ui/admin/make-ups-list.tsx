@@ -1,6 +1,7 @@
 import { AdminButton as Button } from "./admin-button";
 import { Heading, Text } from "../atoms/heading";
 import { AdminFeedback, AdminPageHeader } from "./admin-page";
+import { ADMIN_CARD_GRID } from "./admin-sections";
 import { adminCopy } from "./copy";
 import { ReturnToFields } from "./form-fields";
 import { SavedBanner } from "./saved-banner";
@@ -118,7 +119,7 @@ function Cards({
 }) {
   if (rows.length === 0) return <Text tone="muted">{emptyText}</Text>;
   return (
-    <ul aria-label={label} className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+    <ul aria-label={label} className={ADMIN_CARD_GRID}>
       {rows.map((row) => (
         <li
           key={row.id}

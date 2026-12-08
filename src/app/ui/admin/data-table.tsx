@@ -11,9 +11,12 @@ export interface DataTableColumn<Row> {
   readonly cell: (row: Row) => ReactNode;
 }
 
-function cellClasses<Row>(column: DataTableColumn<Row>): string {
+function cellClasses<Row>(
+  column: DataTableColumn<Row>,
+  padding: string,
+): string {
   return [
-    "px-4 py-3",
+    padding,
     column.align === "right" ? "text-right tabular-nums" : "",
     column.nowrap === true ? "whitespace-nowrap" : "",
   ]
@@ -33,6 +36,7 @@ export function DataTable<Row>({
   rowKey,
   rowClassName,
   empty,
+  compact = false,
 }: {
   caption: string;
   columns: readonly DataTableColumn<Row>[];
@@ -40,6 +44,8 @@ export function DataTable<Row>({
   rowKey: (row: Row) => string;
   /** Sets one row apart, such as a totals row. */
   rowClassName?: ((row: Row) => string) | undefined;
+  /** For many columns: tighter cells, and headings that may take two lines. */
+  compact?: boolean;
   empty: {
     title: string;
     message: string;
@@ -51,6 +57,8 @@ export function DataTable<Row>({
   };
 }) {
   if (rows.length === 0) return <AdminEmptyState {...empty} />;
+  const padding = compact ? "px-2 py-2" : "px-4 py-3";
+  const heading = compact ? "align-bottom" : "whitespace-nowrap";
   return (
     <div
       role="region"
@@ -66,7 +74,7 @@ export function DataTable<Row>({
               <th
                 key={column.key}
                 scope="col"
-                className={`whitespace-nowrap px-4 py-3 font-semibold ${column.align === "right" ? "text-right" : ""}`}
+                className={`${heading} ${padding} font-semibold ${column.align === "right" ? "text-right" : ""}`}
               >
                 {column.header}
               </th>
@@ -80,7 +88,7 @@ export function DataTable<Row>({
               className={`border-t border-sand-200 ${rowClassName?.(row) ?? ""}`}
             >
               {columns.map((column) => (
-                <td key={column.key} className={cellClasses(column)}>
+                <td key={column.key} className={cellClasses(column, padding)}>
                   {column.cell(row)}
                 </td>
               ))}

@@ -10,9 +10,20 @@ import { AdminEmptyState } from "./empty-state";
 export const ADMIN_SHEET =
   "flex w-full flex-col gap-4 rounded-md bg-surface p-5 shadow-card lg:p-6";
 
-/** The cards of a list: one column on a phone, two on a desktop, three wide. */
+/**
+ * The cards of a list: one column on a phone, two on a tablet, three on a
+ * laptop and four on a wide screen, so a list fills the desktop width.
+ */
 export const ADMIN_CARD_GRID =
-  "grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-3";
+  "grid grid-cols-1 gap-3 lg:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4";
+
+/**
+ * Cards that end in a row of actions (pay, another amount, cancel) need about
+ * 480 px to keep that row on one line: two to a laptop row, three only on a
+ * wide screen.
+ */
+export const ADMIN_WIDE_CARD_GRID =
+  "grid grid-cols-1 gap-3 lg:grid-cols-2 3xl:grid-cols-3";
 
 /**
  * Two balanced columns on a desktop, one after the other below it. The start
@@ -97,12 +108,15 @@ export function AdminCardList<Row>({
   card,
   empty,
   href,
+  wide = false,
 }: {
   label: string;
   rows: readonly Row[];
   rowKey: (row: Row) => string;
   card: (row: Row) => ReactNode;
   href?: ((row: Row) => string | undefined) | undefined;
+  /** Cards that end in a row of actions: see `ADMIN_WIDE_CARD_GRID`. */
+  wide?: boolean;
   empty: {
     title: string;
     message: string;
@@ -115,7 +129,10 @@ export function AdminCardList<Row>({
 }) {
   if (rows.length === 0) return <AdminEmptyState {...empty} />;
   return (
-    <ul aria-label={label} className={ADMIN_CARD_GRID}>
+    <ul
+      aria-label={label}
+      className={wide ? ADMIN_WIDE_CARD_GRID : ADMIN_CARD_GRID}
+    >
       {rows.map((row) => {
         const destination = href?.(row);
         return (

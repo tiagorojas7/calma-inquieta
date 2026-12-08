@@ -51,7 +51,9 @@ describe("IntensiveProjects", () => {
     render(<IntensiveProjects projects={[taza, plato]} />);
 
     const list = screen.getByRole("list", { name: "Proyectos" });
-    expect(list).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    // Each card ends in Subir, Bajar and Eliminar: two to a laptop row.
+    expect(list).toHaveClass("grid", "lg:grid-cols-2", "3xl:grid-cols-3");
+    expect(list).not.toHaveClass("xl:grid-cols-3");
   });
 
   it("lists the projects in order with name, price, deposit and image", () => {

@@ -211,6 +211,40 @@ describe("AdminClassesScreen", () => {
     expect(hidden("anchor")).toBe("reserva-pending-1");
   });
 
+  it("gives the open card the whole row and lays its people three to a laptop row", () => {
+    render(
+      <AdminClassesScreen
+        data={{
+          ...base,
+          openId: FAKE_INTENSIVE_ID,
+          dated: [
+            {
+              ...dated,
+              reservations: {
+                today: "2026-10-28",
+                groups: reservations.groups,
+                browse: DEFAULT_BROWSE,
+              },
+            },
+            { ...dated, id: "closed-1", name: "Cestería de fin de año" },
+          ],
+        }}
+      />,
+    );
+
+    const open = screen.getByRole("article", { name: "Intensivo de cerámica" });
+    expect(open).toHaveClass("lg:col-span-full");
+    expect(
+      screen.getByRole("article", { name: "Cestería de fin de año" }),
+    ).not.toHaveClass("lg:col-span-full");
+    const person = within(open).getByRole("article", { name: "Ana Pérez" });
+    expect(person.parentElement).toHaveClass(
+      "grid",
+      "lg:grid-cols-2",
+      "xl:grid-cols-3",
+    );
+  });
+
   it("shows an owed reservation balance once, ahead of its details", () => {
     const group = reservations.groups[0];
     const pending = group?.rows[0];
@@ -385,7 +419,7 @@ describe("AdminClassesScreen desktop width", () => {
     render(<AdminClassesScreen data={base} />);
     const section = screen.getByRole("region", { name: "Talleres del mes" });
     const grid = section.querySelector("div.grid") as HTMLElement;
-    expect(grid).toHaveClass("grid", "lg:grid-cols-2", "2xl:grid-cols-3");
+    expect(grid).toHaveClass("grid", "lg:grid-cols-2", "xl:grid-cols-3");
     expect(grid.className).toContain("only-child");
   });
 });

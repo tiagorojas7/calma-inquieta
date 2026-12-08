@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Heading } from "../atoms/heading";
 import { AdminButton as Button } from "./admin-button";
-import { ADMIN_CARD_GRID } from "./admin-sections";
+import { ADMIN_WIDE_CARD_GRID } from "./admin-sections";
 import { adminCopy } from "./copy";
 import { ReturnToFields, TextAreaField } from "./form-fields";
 import { MaterialsSectionTitle } from "./materials-section-title";
@@ -343,7 +343,7 @@ export function DeliverSection({
       {toDeliver.length === 0 ? (
         <p className="text-lg text-ink-700">{copy.deliver.empty}</p>
       ) : (
-        <ul className={ADMIN_CARD_GRID}>
+        <ul className={ADMIN_WIDE_CARD_GRID}>
           {toDeliver.map((delivery) => (
             <DeliveryCard
               key={delivery.id}
@@ -358,7 +358,7 @@ export function DeliverSection({
         <MoreOptions label={copy.deliver.delivered(delivered.length)}>
           <ul
             aria-label={copy.deliver.deliveredLabel}
-            className={ADMIN_CARD_GRID}
+            className={ADMIN_WIDE_CARD_GRID}
           >
             {delivered.map((delivery) => (
               <DeliveryCard

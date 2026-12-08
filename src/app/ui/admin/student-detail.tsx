@@ -3,7 +3,7 @@ import { Heading } from "../atoms/heading";
 import { AdminButton as Button, adminButtonClasses } from "./admin-button";
 import { AdminButtonLink } from "./admin-button-link";
 import { AdminPageHeader } from "./admin-page";
-import { ADMIN_CARD_GRID, AdminColumns } from "./admin-sections";
+import { ADMIN_WIDE_CARD_GRID, AdminColumns } from "./admin-sections";
 import { ConfirmDialog } from "./confirm-dialog";
 import { adminCopy } from "./copy";
 import {
@@ -590,7 +590,7 @@ export function StudentDetail({
           <div
             className={
               student.records.length > 1
-                ? `${ADMIN_CARD_GRID} lg:items-start`
+                ? `${ADMIN_WIDE_CARD_GRID} lg:items-start`
                 : "grid gap-4"
             }
           >

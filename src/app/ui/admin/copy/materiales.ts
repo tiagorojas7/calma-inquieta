@@ -112,6 +112,7 @@ export const materialesCopy = {
     apply: "Ver mes",
     showing: (month: string) => `Mostrando ${month}`,
   },
+  sections: "Secciones de materiales",
   tools: {
     title: "Herramientas",
     import: "Importar lista de precios",

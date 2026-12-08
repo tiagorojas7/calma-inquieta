@@ -440,3 +440,29 @@ describe("StatisticsScreen", () => {
     expect(within(record).queryByRole("link")).toBeNull();
   });
 });
+
+describe("StatisticsScreen on a laptop", () => {
+  it("fits the activities table: headings wrap, amounts never do", () => {
+    render(<StatisticsScreen {...props} />);
+
+    const table = screen.getByRole("table", { name: "Por taller y workshop" });
+    for (const heading of within(table).getAllByRole("columnheader")) {
+      expect(heading).not.toHaveClass("whitespace-nowrap");
+      expect(heading).toHaveClass("px-2");
+    }
+    const cells = within(
+      within(table).getAllByRole("row")[1] as HTMLElement,
+    ).getAllByRole("cell");
+    expect(cells[3]).toHaveClass("whitespace-nowrap", "px-2");
+    expect(cells[7]).toHaveClass("whitespace-nowrap");
+    expect(cells[0]).not.toHaveClass("whitespace-nowrap");
+  });
+
+  it("keeps each summary figure on one line", () => {
+    render(<StatisticsScreen {...props} />);
+
+    const list = screen.getByRole("list", { name: "octubre 2026" });
+    for (const item of within(list).getAllByRole("listitem"))
+      expect(item.querySelectorAll("p")[1]).toHaveClass("whitespace-nowrap");
+  });
+});

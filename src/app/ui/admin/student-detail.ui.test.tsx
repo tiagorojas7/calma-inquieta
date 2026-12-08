@@ -233,6 +233,8 @@ describe("StudentDetail", () => {
 
     const grid = card("Acuarela").parentElement;
     expect(grid?.className).toMatch(/lg:grid-cols-2/);
+    // A record holds its payment forms and sales: two to a laptop row.
+    expect(grid).not.toHaveClass("xl:grid-cols-3");
     expect(grid?.closest("section.max-w-3xl")).toBeNull();
   });
 

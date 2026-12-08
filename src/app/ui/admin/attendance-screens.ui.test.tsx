@@ -375,7 +375,7 @@ describe("AttendanceSheet desktop width", () => {
     expect(screen.getByRole("list", { name: "Alumnas" })).toHaveClass(
       "grid",
       "lg:grid-cols-2",
-      "2xl:grid-cols-3",
+      "xl:grid-cols-3",
     );
   });
 });

@@ -167,6 +167,7 @@ function DatedCard({
   return (
     <AdminActionCard
       id={datedAnchor(card.id)}
+      fullRow={open}
       title={card.name}
       area="intensives"
       summary={d.seats(card.taken, card.capacity)}

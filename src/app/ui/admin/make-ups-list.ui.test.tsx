@@ -31,6 +31,12 @@ describe("MakeUpsList", () => {
       screen.getByRole("heading", { level: 1, name: "Recuperaciones" }),
     ).toBeVisible();
     const pending = screen.getByRole("list", { name: "Por tomar" });
+    expect(pending).toHaveClass(
+      "grid",
+      "grid-cols-1",
+      "lg:grid-cols-2",
+      "xl:grid-cols-3",
+    );
     expect(
       within(pending).getByRole("link", { name: "Ana Pérez" }),
     ).toHaveAttribute("href", "/admin/alumnas/ana%40example.com");

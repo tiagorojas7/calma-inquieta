@@ -470,6 +470,7 @@ export function EnrollmentsList({
           rows={rows}
           rowKey={(row) => row.id}
           empty={empty}
+          wide
           card={(row) => (
             <PayableCard
               row={row}

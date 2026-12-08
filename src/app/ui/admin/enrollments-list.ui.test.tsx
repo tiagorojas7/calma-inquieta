@@ -54,6 +54,11 @@ describe("EnrollmentsList hierarchy", () => {
   it("leads each card with the student, and keeps the actions on one row", () => {
     render(<EnrollmentsList {...props} />);
 
+    // Two cards to a laptop row: a third column would break the actions in two.
+    const list = screen.getByRole("list", { name: "Inscripciones" });
+    expect(list).toHaveClass("lg:grid-cols-2");
+    expect(list).not.toHaveClass("xl:grid-cols-3");
+
     expect(screen.getByText(pending.studentName)).toHaveClass("font-display");
     const button = screen.getByRole("button", { name: "Marcar pagado" });
     expect(button.closest("[data-card-actions]")).toContainElement(

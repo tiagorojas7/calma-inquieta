@@ -154,7 +154,7 @@ describe("TallerCard", () => {
     renderCard(tallerCardFixture);
 
     expect(screen.getByText(tallerCardFixture.teacher)).toHaveClass(
-      "font-display",
+      "font-body",
       "italic",
     );
     expect(screen.getByText("18:00 a 19:30 h")).toHaveClass(

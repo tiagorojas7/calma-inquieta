@@ -112,7 +112,7 @@ describe("EnrollmentPage", () => {
     );
 
     expect(screen.getByText("noviembre 2026")).toHaveClass(
-      "font-display",
+      "font-body",
       "italic",
     );
     expect(screen.queryByText("2026-11")).toBeNull();

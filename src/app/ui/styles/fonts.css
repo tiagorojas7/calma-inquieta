@@ -1,19 +1,69 @@
 /*
- * Self-hosted typography stand-ins (design §3.3, DS12): Cormorant Garamond
- * for display, Montserrat for body. Latin subset (covers Spanish),
- * font-display: swap, every url() same-origin under /fonts/. The Fallback
- * faces are metric-adjusted local fonts (Georgia, Arial) so the swap causes
- * no layout shift; the override percentages were computed from the fonts'
- * hhea and head tables with fonttools (F0 scratchpad; recorded in the F0
- * PR body). Swapping the brand fonts means editing this file plus the
- * binaries in public/fonts/ and the manifest rows.
+ * Self-hosted brand typography (branding 2026-12, option 2). Roles:
+ * Títulos 1 Italiana (the OFL stand-in for Atteron until the owners buy its
+ * licence), Títulos 2 and interface Poppins, body Cormorant Garamond, details
+ * Qwitcher Grypen. Latin subset (covers Spanish), font-display: swap, every
+ * url() same-origin under /fonts/. The Fallback faces are metric-adjusted
+ * local fonts (Georgia, Arial) so the swap causes little layout shift; their
+ * overrides come from the fonts' hhea and hmtx tables (fonttools). Swapping a
+ * brand font means editing this file plus the binaries in public/fonts/ and
+ * the manifest rows.
  */
 
+/* Títulos 1: one weight, set in capitals for the page and section titles. */
+@font-face {
+  font-family: "Italiana";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/italiana-latin-400-normal.woff2") format("woff2");
+}
+
+/* Títulos 2 and the interface: card titles, figures, buttons, navigation. */
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-600-normal.woff2") format("woff2");
+}
+
+/* 700: the panel's figures, totals and active navigation. */
+@font-face {
+  font-family: "Poppins";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+}
+
+/*
+ * Body. Cormorant's x-height is about 0.4 em, so every face is scaled by
+ * size-adjust: 120% to read like a 16 px sans at the same font-size token;
+ * the line-height tokens stay as they are.
+ */
 @font-face {
   font-family: "Cormorant Garamond";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
+  size-adjust: 120%;
   src: url("/fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");
 }
 
@@ -22,6 +72,7 @@
   font-style: italic;
   font-weight: 400;
   font-display: swap;
+  size-adjust: 120%;
   src: url("/fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");
 }
 
@@ -30,6 +81,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
+  size-adjust: 120%;
   src: url("/fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2");
 }
 
@@ -38,71 +90,81 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
+  size-adjust: 120%;
   src: url("/fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");
 }
 
-/* Handwritten accent (S3): one weight, notes and highlights only. */
+/* Details: handwritten accents, sticker words and the accent word of a title. */
 @font-face {
-  font-family: "Caveat";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/caveat-latin-600-normal.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Montserrat";
+  font-family: "Qwitcher Grypen";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/fonts/montserrat-latin-400-normal.woff2") format("woff2");
+  src: url("/fonts/qwitcher-grypen-latin-400-normal.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: "Montserrat";
+  font-family: "Qwitcher Grypen";
   font-style: normal;
-  font-weight: 600;
+  font-weight: 700;
   font-display: swap;
-  src: url("/fonts/montserrat-latin-600-normal.woff2") format("woff2");
+  src: url("/fonts/qwitcher-grypen-latin-700-normal.woff2") format("woff2");
 }
 
 /*
- * Metric fallbacks: Georgia and Arial scaled to the webfont metrics
- * (Cormorant: ascent 0.924 em, descent 0.287 em, line gap 0;
- * Montserrat: ascent 0.968 em, descent 0.251 em, line gap 0).
+ * Metric fallbacks. Italiana: ascent 0.928 em, descent 0.25 em, no line gap,
+ * 0.984 of Georgia's advance. Poppins: ascent 1.05 em, descent 0.35 em, line
+ * gap 0.1 em, 1.127 of Arial's advance. Cormorant: ascent 0.924 em, descent
+ * 0.287 em, no line gap; its size-adjust carries the 120% body scale.
  */
+@font-face {
+  font-family: "Italiana Fallback";
+  font-style: normal;
+  font-weight: 400;
+  src: local("Georgia");
+  size-adjust: 98.39%;
+  ascent-override: 94.32%;
+  descent-override: 25.41%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Poppins Fallback";
+  font-style: normal;
+  font-weight: 400 700;
+  src: local("Arial");
+  size-adjust: 112.7%;
+  ascent-override: 93.16%;
+  descent-override: 31.05%;
+  line-gap-override: 8.87%;
+}
+
 @font-face {
   font-family: "Cormorant Fallback";
   font-style: normal;
   font-weight: 400 700;
   src: local("Georgia");
-  size-adjust: 106.58%;
+  size-adjust: 127.9%;
   ascent-override: 86.7%;
   descent-override: 26.93%;
   line-gap-override: 0%;
 }
 
-@font-face {
-  font-family: "Montserrat Fallback";
-  font-style: normal;
-  font-weight: 400;
-  src: local("Arial");
-  size-adjust: 109.11%;
-  ascent-override: 88.72%;
-  descent-override: 23%;
-  line-gap-override: 0%;
-}
-
 /*
- * Caveat has no metric fallback on purpose: no font installed by default
- * resembles its narrow handwriting, so a size-adjusted local() face would
- * only be a different mismatch. It only sets short accent notes (24 px or
- * larger), so a generic cursive stack and font-display: swap are enough.
+ * Qwitcher Grypen has no metric fallback on purpose: no font installed by
+ * default resembles its narrow handwriting, so a size-adjusted local() face
+ * would only be a different mismatch. It only sets short accents at large
+ * sizes, so a generic cursive stack and font-display: swap are enough.
  */
 
-/* Family tokens (§3.3): the one place a brand font swap touches. */
+/* Family tokens: the one place a brand font swap touches. */
 @theme {
-  --font-display: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif;
-  --font-script: "Caveat", cursive;
-  --font-body: "Montserrat", "Montserrat Fallback", Arial, sans-serif;
+  /* Títulos 1 (Atteron in the branding; Italiana until it is licensed). */
+  --font-headline: "Italiana", "Italiana Fallback", Georgia, serif;
+  /* Títulos 2: card titles, figures and secondary headings. */
+  --font-display: "Poppins", "Poppins Fallback", Arial, sans-serif;
+  /* Interface: buttons, navigation, labels, the panel. */
+  --font-sans: "Poppins", "Poppins Fallback", Arial, sans-serif;
+  --font-body: "Cormorant Garamond", "Cormorant Fallback", Georgia, serif;
+  --font-script: "Qwitcher Grypen", cursive;
 }

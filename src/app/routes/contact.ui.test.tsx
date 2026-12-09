@@ -119,7 +119,7 @@ describe("Contacto route photo", () => {
     await expectNoAxeViolations(container, { page: true });
   });
 
-  it("the page is a full-bleed sand band whose photo is warmed and bleeds", async () => {
+  it("the page is a full-bleed warm sand band whose photo is warmed and bleeds", async () => {
     const { container } = renderContact();
     await screen.findByRole("img", { name: "Frente del local" });
     const band = container.querySelector("main > section");

@@ -90,4 +90,12 @@ describe("ErrorPage", () => {
       "true",
     );
   });
+
+  it("decorates the page with a paper note of the status, not a butterfly", () => {
+    const { container } = renderError(404);
+    const art = container.querySelector("[data-error-art]");
+
+    expect(art?.querySelector(".paper-note")).toHaveTextContent("404");
+    expect(container.querySelector(".motif-flight")).toBeNull();
+  });
 });

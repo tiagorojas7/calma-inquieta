@@ -21,12 +21,28 @@ const profile = {
   provisional: true,
 };
 
-function renderPage(path = "/") {
+const logo = (name: string) => ({
+  src: `/media/brand/${name}-56.0a1b2c3d.webp`,
+  width: 56,
+  height: 59,
+});
+
+function renderPage(
+  path = "/",
+  brand?: {
+    logo?: ReturnType<typeof logo>;
+    logoLight?: ReturnType<typeof logo>;
+  },
+) {
   const Stub = createRoutesStub([
     {
       path: "*",
       Component: () => (
-        <PublicPage pages={PUBLIC_PAGES} profile={profile}>
+        <PublicPage
+          pages={PUBLIC_PAGES}
+          profile={profile}
+          {...(brand ? { brand } : {})}
+        >
           <h1>Inicio</h1>
           <p>Contenido principal</p>
         </PublicPage>
@@ -37,6 +53,20 @@ function renderPage(path = "/") {
 }
 
 describe("PublicPage", () => {
+  it("gives the deep brown footer the light monogram, and no monogram when only the dark one is published", () => {
+    const { unmount } = renderPage("/", {
+      logo: logo("brand-logo"),
+      logoLight: logo("brand-logo-light"),
+    });
+    expect(
+      screen.getByRole("contentinfo").querySelector("img"),
+    ).toHaveAttribute("src", logo("brand-logo-light").src);
+    unmount();
+
+    renderPage("/", { logo: logo("brand-logo") });
+    expect(screen.getByRole("contentinfo").querySelector("img")).toBeNull();
+  });
+
   it("renders accessible landmarks, skip link and page axe contract", async () => {
     const { container } = renderPage();
     expect(

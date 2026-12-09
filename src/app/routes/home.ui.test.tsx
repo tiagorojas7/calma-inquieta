@@ -554,7 +554,7 @@ describe("Inicio bands and motifs", () => {
       band.getAttribute("data-tone"),
     );
 
-    expect(tones).toEqual(["canvas", "canvas", "white", "sand", "cocoa"]);
+    expect(tones).toEqual(["sand", "canvas", "white", "sand", "cocoa"]);
     expect(container.querySelectorAll("[data-bleed='true']")).toHaveLength(5);
   });
 
@@ -578,7 +578,7 @@ describe("Inicio bands and motifs", () => {
 
     expect(
       bands(container).map((band) => band.getAttribute("data-tone")),
-    ).toEqual(["canvas", "canvas", "sand", "cocoa"]);
+    ).toEqual(["sand", "canvas", "sand", "cocoa"]);
     expect(
       screen.getByRole("heading", { name: "Tu lugar para crear" }),
     ).toBeInTheDocument();
@@ -602,29 +602,19 @@ describe("Inicio bands and motifs", () => {
     expect(hero?.nextElementSibling).toBe(trust);
   });
 
-  it("shows a big butterfly in the hero and a bigger one in the contact band", async () => {
+  it("shows no butterfly anywhere on Inicio", async () => {
     const { container } = await renderInicio({});
-    const hero = screen.getByRole("heading", { level: 1 }).closest("section");
-    const contact = screen
-      .getByRole("heading", { name: "Hablemos" })
-      .closest("section");
 
-    expect(container.querySelectorAll(".motif-flight")).toHaveLength(2);
-    expect(hero?.querySelector('[data-size="lg"].motif-flight')).not.toBeNull();
-    expect(
-      contact?.querySelector('[data-size="xl"].motif-flight'),
-    ).not.toBeNull();
+    expect(container.querySelectorAll(".motif-flight")).toHaveLength(0);
   });
 
-  it("scatters sprigs over the hero, the catalog edge, the teaser and the contact band", async () => {
+  it("draws no sketch sprig anywhere on Inicio: tape, prints and paper carry the detail", async () => {
     const { container } = await renderInicio({});
 
-    expect(
-      container.querySelectorAll("[data-variant]").length,
-    ).toBeGreaterThanOrEqual(5);
-    for (const sprig of container.querySelectorAll("[data-variant]")) {
-      expect(sprig).toHaveAttribute("aria-hidden", "true");
-    }
+    expect(container.querySelectorAll("[data-variant]")).toHaveLength(0);
+    expect(container.querySelectorAll(".tape").length).toBeGreaterThanOrEqual(
+      5,
+    );
   });
 
   it("reveals the below-the-fold blocks and never the hero", async () => {

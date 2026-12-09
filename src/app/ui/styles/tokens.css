@@ -8,30 +8,39 @@
 @theme {
   --color-*: initial;
 
-  /* Palette (§3.1). */
-  --color-canvas: #f9f6f1; /* page background */
+  /* Palette (§3.1), brand palette option 2 of the 2026-12 branding: clay
+     brown #a28067 is the primary colour (ink, details, the deep footer),
+     sage #5b6751 the secondary, worn by every button and pill (owner
+     choice: lighter than the forest #2d3a28). The grounds are warm creams
+     chosen on the rendered page (sand #ccbeb1, paper #f3f2ee and #e9e3dc
+     read grey): ivory paper, linen bands and a honey kraft for the notes.
+     The token names predate it and keep their roles; each value is a brand
+     colour or the darker or lighter step its role needs to pass its pair. */
+  --color-canvas: #f9f5ef; /* ivory paper: page background */
   --color-surface: #ffffff; /* cards */
-  --color-sand-100: #f0e7dd; /* soft band */
-  --color-sand-200: #e6d7c4; /* brand base: header, footer, contact band */
-  --color-sand-300: #d5c1a9; /* tonal fills, icon circles (decorative) */
-  --color-ink-900: #1f1b18; /* headings, nav text */
-  --color-ink-700: #5e5b57; /* body text */
-  --color-ink-600: #6b645e; /* muted text and eyebrows, light backgrounds only */
-  --color-clay-600: #8a654c; /* primary: button fill, outline border */
-  --color-clay-700: #7a5a44; /* primary hover/pressed */
-  --color-clay-800: #6e4f3b; /* clay-colored text, links, focus ring */
-  --color-terracotta-700: #8c4a2a; /* accent text */
-  --color-sage-200: #ced2c1; /* pill background */
-  --color-olive-800: #42483c; /* text on sage */
-  --color-tan-400: #a1876d; /* restricted: decorative rules and ornaments only */
+  --color-sand-100: #f0e6d8; /* linen cream: the hero, intros and soft bands (#e9e3dc read grey) */
+  --color-sand-200: #ded5cb; /* light sand: header, footer, contact band */
+  --color-sand-300: #d8c3a5; /* honey kraft: notes, tonal fills, rules (decorative) */
+  --color-ink-900: #3a2a1f; /* deep brown: headings, nav text */
+  --color-ink-700: #5a4333; /* brown: body text */
+  --color-ink-600: #6b5242; /* muted brown text, light backgrounds only */
+  --color-clay-600: #5b6751; /* secondary sage: button fill, outline button, selected states */
+  --color-clay-700: #4a5843; /* button hover/pressed: a step darker */
+  --color-clay-800: #6b4f3c; /* brown links, focus ring */
+  --color-terracotta-700: #6e503c; /* brown accent text */
+  --color-sage-200: #d6dacd; /* secondary: pill background, sage on paper */
+  --color-olive-800: #36412f; /* secondary: text on sage */
+  --color-tan-400: #a28067; /* brand clay; restricted: decorative rules and ornaments only */
+  --color-caramel-400: #a28067; /* brand clay, the primary brown: footer discs, photo warmth, tag holes */
+  --color-espresso-950: #1f160f; /* text on the caramel band */
   --color-white: #ffffff; /* on-primary text */
-  --color-cocoa-900: #35241b; /* chocolate: the deep closing band and its ground */
-  --color-apricot-300: #efb48f; /* light terracotta: accent text on cocoa only */
+  --color-cocoa-900: #4f3b2d; /* primary deep brown: the deep bands */
+  --color-apricot-300: #dcc3ad; /* light clay: accent text on forest only */
   --color-moss-600: #46633a; /* success: create, add, confirm buttons (white label) */
   --color-moss-700: #365530; /* success hover/pressed */
   --color-berry-600: #a32020; /* destructive: remove buttons (white label) */
   --color-berry-700: #7f1818; /* destructive hover/pressed */
-  --color-blush-100: #f7e6da; /* warm terracotta tint: highlight fills and quote panels */
+  --color-blush-100: #eee7df; /* warm clay tint: highlight fills and quote panels */
 
   /* Type scale (§3.3). Body stays at or above 1rem at every viewport. */
   --text-display: clamp(
@@ -39,22 +48,30 @@
     2rem + 3.33vw,
     5rem
   ); /* h1: 44 px at 360, 80 px at 1440 */
-  --text-display--line-height: 1.04;
-  --text-display--letter-spacing: -0.015em;
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: 0.01em;
   --text-h2: clamp(2.25rem, 1.5rem + 2.4vw, 3.5rem);
-  --text-h2--line-height: 1.06;
-  --text-h2--letter-spacing: -0.012em;
-  --text-h3: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
-  --text-h3--line-height: 1.2;
-  /* Handwritten accent (Caveat 600): notes and highlighted phrases, never below 24 px. */
-  --text-script: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  --text-script--line-height: 1.15;
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: 0.01em;
+  /* Títulos 2 (Poppins 500): card and subsection titles. */
+  --text-h3: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  /* Handwritten accent (Qwitcher Grypen): notes, stickers and highlighted
+     phrases. Its x-height is tiny, so it never goes below 36 px. */
+  --text-script: clamp(2.25rem, 1.9rem + 1.2vw, 3rem);
+  --text-script--line-height: 1;
   --text-lead: 1.25rem;
   --text-lead--line-height: 1.6;
   /* Pull quote: display italic, between h3 and h2. */
   --text-quote: clamp(1.625rem, 1.3rem + 1.3vw, 2.5rem);
   --text-quote--line-height: 1.2;
   --text-base: 1rem;
+  /* Running text in the body face (Cormorant): its x-height is small, so it
+     reads at 18 px what a common serif reads at 16. The panel already sets
+     its text-base to the same 1.125rem. */
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
   --text-sm: 0.875rem; /* meta labels only */
   --text-eyebrow: 0.75rem; /* uppercase, .18em tracking, weight 600 */
   --tracking-eyebrow: 0.18em;
@@ -77,18 +94,18 @@
   --radius-pill: 9999px; /* CTAs, pills */
 
   /* Elevation (§3.3): rest for inset details, raised for cards, floating for chrome. */
-  --shadow-rest: 0 1px 2px rgb(31 27 24 / 0.04);
+  --shadow-rest: 0 1px 2px rgb(58 42 31 / 0.05);
   --shadow-raised:
-    0 1px 2px rgb(31 27 24 / 0.04), 0 6px 20px rgb(31 27 24 / 0.06);
-  --shadow-floating: 0 6px 24px rgb(31 27 24 / 0.08);
+    0 1px 2px rgb(58 42 31 / 0.05), 0 6px 20px rgb(58 42 31 / 0.08);
+  --shadow-floating: 0 6px 24px rgb(58 42 31 / 0.1);
   /* Buttons: a top highlight and a warm two-layer drop give the fill body. */
   --shadow-button:
-    inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 4px rgb(110 79 59 / 0.22),
-    0 10px 22px rgb(110 79 59 / 0.2);
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(45 58 40 / 0.22),
+    0 10px 22px rgb(45 58 40 / 0.18);
   /* Legacy utility aliases preserve existing component treatment. */
   --shadow-card: var(--shadow-raised);
   --shadow-lift:
-    0 2px 4px rgb(31 27 24 / 0.05), 0 16px 36px rgb(31 27 24 / 0.12);
+    0 2px 4px rgb(58 42 31 / 0.06), 0 16px 36px rgb(58 42 31 / 0.16);
   --shadow-header: var(--shadow-floating);
 
   /* Motion (§3.3). app.css reduces durations under prefers-reduced-motion. */

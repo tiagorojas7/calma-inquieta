@@ -8,7 +8,7 @@ import { FaqList } from "./faq-list";
 import { ValuesRow } from "./values-row";
 
 describe("about organisms", () => {
-  it("marks each value with a calm sage chip in a full-bleed sand band", () => {
+  it("marks each value with a calm sage chip in a full-bleed white band, apart from the sand intro above", () => {
     const { container } = render(
       <ValuesRow
         heading="Valores"
@@ -19,7 +19,7 @@ describe("about organisms", () => {
       />,
     );
     const band = container.querySelector("section");
-    expect(band).toHaveAttribute("data-tone", "sand");
+    expect(band).toHaveAttribute("data-tone", "white");
     expect(band).toHaveAttribute("data-bleed", "true");
     const marks = [...container.querySelectorAll("[data-value-mark]")];
     expect(marks).toHaveLength(3);

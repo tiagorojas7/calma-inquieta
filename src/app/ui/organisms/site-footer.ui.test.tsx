@@ -192,13 +192,39 @@ describe("SiteFooter", () => {
     expect(screen.getByRole("link", { name: /instagram/i })).toBeVisible();
   });
 
-  it("decorates the booking panel with one sprig that assistive technology skips", () => {
+  it("closes the page on the deep brown with light text, and sets the booking panel on the warm sand with brown ink", () => {
+    renderFooter();
+    const footer = screen.getByRole("contentinfo");
+    const panel = footer.querySelector(".site-footer-cta");
+
+    expect(footer).toHaveClass("bg-cocoa-900", "text-canvas", "tone-cocoa");
+    expect(footer).not.toHaveClass("bg-sand-200");
+    expect(panel).toHaveClass("bg-sand-100", "text-ink-900");
+    expect(panel?.className).not.toMatch(/caramel/);
+    expect(screen.getByRole("link", { name: /ver talleres/i })).toHaveClass(
+      "bg-clay-600",
+    );
+  });
+
+  it("puts the social glyphs on caramel discs with espresso ink and keeps a light focus ring", () => {
     renderFooter();
 
-    const sprigs = screen
+    for (const link of screen
       .getByRole("contentinfo")
-      .querySelectorAll(".site-footer-cta [data-variant]");
-    expect(sprigs).toHaveLength(1);
-    expect(sprigs[0]).toHaveAttribute("aria-hidden", "true");
+      .querySelectorAll("[data-footer-social]")) {
+      expect(link.querySelector(".footer-social-icon")).toHaveClass(
+        "bg-caramel-400",
+        "text-espresso-950",
+      );
+      expect(link).toHaveClass("focus-visible:outline-canvas");
+    }
+  });
+
+  it("draws no sprig", () => {
+    renderFooter();
+
+    expect(
+      screen.getByRole("contentinfo").querySelector("[data-variant]"),
+    ).toBeNull();
   });
 });

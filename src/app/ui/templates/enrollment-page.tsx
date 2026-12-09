@@ -76,7 +76,7 @@ export function EnrollmentPage(props: EnrollmentPageProps) {
       <StepIndicator steps={steps} current={1} />
       <header className="flex flex-col gap-2">
         <Heading level={1}>{offer.workshopName}</Heading>
-        <p className="font-display text-xl italic text-ink-900 first-letter:uppercase">
+        <p className="font-body text-xl italic text-ink-900 first-letter:uppercase">
           {offer.periodLabel}
         </p>
         <Text className="font-semibold tabular-nums">Cuota: {offer.fee}</Text>

@@ -59,7 +59,7 @@ describe("HomeCatalogLead", () => {
     expect(container.textContent).not.toMatch(/whatsapp/iu);
   });
 
-  it("layers two lazy photos of different ratios, the second in a white frame", () => {
+  it("layers two lazy photos of different ratios as taped white prints, with no sprig", () => {
     const { container } = renderLead();
     const first = screen.getByAltText(primary.alt);
     const second = screen.getByAltText(secondary.alt);
@@ -73,12 +73,12 @@ describe("HomeCatalogLead", () => {
       expect(img).toHaveAttribute("width");
       expect(img).toHaveAttribute("height");
     }
-    expect(second.closest(".bg-surface")).not.toBeNull();
+    for (const img of [first, second]) {
+      expect(img.closest(".bg-surface")).toHaveClass("tape");
+    }
     expect(first.closest(".photo-pair")).toBe(second.closest(".photo-pair"));
-    expect(container.querySelector("[data-variant]")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    expect(first.closest(".photo-pair")).toHaveAttribute("data-side", "right");
+    expect(container.querySelector("[data-variant]")).toBeNull();
   });
 
   it("reveals the copy and the photos with a stagger", () => {

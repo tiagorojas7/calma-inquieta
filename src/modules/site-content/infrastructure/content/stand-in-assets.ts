@@ -15,7 +15,7 @@ const FONT_SOURCE = "@fontsource 5.3.0 (latin subset, WOFF2)";
 const FONT_LICENCE =
   "SIL Open Font License 1.1 (licence text ships next to the font files)";
 const FONT_REPLACE_WITH =
-  "The brand typefaces and their licences, once the client confirms them";
+  "Atteron (Din Studio), the Títulos 1 face of the branding, once the owners buy its web licence";
 
 export const STAND_IN_ASSETS = [
   {
@@ -27,56 +27,8 @@ export const STAND_IN_ASSETS = [
     replaceWith: "A client gallery photograph with image permission",
   },
   {
-    id: "font-cormorant-garamond-400-normal",
-    path: "/fonts/cormorant-garamond-latin-400-normal.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-cormorant-garamond-400-italic",
-    path: "/fonts/cormorant-garamond-latin-400-italic.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-montserrat-400-normal",
-    path: "/fonts/montserrat-latin-400-normal.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-montserrat-600-normal",
-    path: "/fonts/montserrat-latin-600-normal.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-cormorant-garamond-500-normal",
-    path: "/fonts/cormorant-garamond-latin-500-normal.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-cormorant-garamond-600-normal",
-    path: "/fonts/cormorant-garamond-latin-600-normal.woff2",
-    kind: "font",
-    source: FONT_SOURCE,
-    licence: FONT_LICENCE,
-    replaceWith: FONT_REPLACE_WITH,
-  },
-  {
-    id: "font-caveat-600-normal",
-    path: "/fonts/caveat-latin-600-normal.woff2",
+    id: "font-italiana-400-normal",
+    path: "/fonts/italiana-latin-400-normal.woff2",
     kind: "font",
     source: FONT_SOURCE,
     licence: FONT_LICENCE,

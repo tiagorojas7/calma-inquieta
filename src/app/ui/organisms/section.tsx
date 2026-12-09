@@ -6,9 +6,12 @@ import type { HTMLAttributes, PropsWithChildren } from "react";
  * (`max-w-page` plus gutters). Boxed bands stay inside the page grid with
  * rounded corners.
  *
- * Tones: canvas (page colour), sand (sand-100), cocoa (chocolate, the closing band), clay (deep clay-800 with
- * light text; headings, paragraphs and eyebrows inherit the light colour and
- * `<em>` turns sand-200), white (surface). All text pairs are AA.
+ * Tones: canvas (page colour), sand (the warm sand cream sand-100 with brown
+ * ink: the Inicio hero, interior intros, Quiénes somos and Contacto), cocoa
+ * (chocolate, the closing band), clay (deep clay-800 with light text;
+ * headings, paragraphs and eyebrows inherit the light colour and `<em>`
+ * turns sand-200), white (surface). Brown never sits under dark text: the
+ * owners found it hard to read (brand refresh L10). All text pairs are AA.
  */
 const toneClasses = {
   canvas: "bg-canvas text-ink-700",
@@ -25,6 +28,8 @@ const spacingClasses = {
   lg: "py-16 lg:py-28",
   /** The first band of a page: close to the navbar, the usual space below. */
   page: "pt-page-top pb-16 lg:pb-28",
+  /** An interior page's intro band: close to the navbar, a short tail. */
+  intro: "pt-page-top pb-12 lg:pb-16",
 } as const;
 
 export type SectionTone = keyof typeof toneClasses;

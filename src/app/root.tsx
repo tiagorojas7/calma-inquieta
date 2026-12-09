@@ -14,7 +14,7 @@ import { ErrorPage } from "./ui/templates/error-page";
 type RouteHandle = { readonly hydrate?: boolean };
 
 // The sand-200 token value (tokens.css); root.test.ts asserts it matches.
-const THEME_COLOR = "#e6d7c4";
+const THEME_COLOR = "#ded5cb";
 
 const preloadFont = (file: string) => ({
   rel: "preload",

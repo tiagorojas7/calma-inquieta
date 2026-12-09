@@ -23,15 +23,15 @@ export const homeContent = {
       "Talleres de encordado y cestería, workshops y eventos privados. Un lugar para hacer con las manos y compartir.",
     primaryCtaLabel: "Ver talleres",
     secondaryCtaLabel: "Ver workshops",
-    backdrop: imageRef("home-hero-backdrop"),
+    backdrop: imageRef("home-hero-hands"),
     collage: [
-      imageRef("home-hero-desktop"),
-      imageRef("home-collage-wide"),
-      imageRef("home-collage-square"),
+      imageRef("home-hero-hands"),
+      imageRef("home-hero-nativity"),
+      imageRef("home-hero-basket"),
     ],
     note: "Crear también es una forma de volver a vos",
     keywords: ["Arte", "Manos", "Encuentro", "Bienestar"],
-    loop: loopRef("home-loop"),
+    loop: loopRef("home-loop-fan"),
   },
   trustClaims: [
     {
@@ -73,8 +73,8 @@ export const homeContent = {
       approved: false,
       text: "Somos un multiespacio de arte en Argüello. Nos gusta crear con las manos, aprender juntas y que cada persona se lleve algo hecho por ella.",
     },
-    image: imageRef("home-teaser"),
-    accentImage: imageRef("about-jarrones"),
+    image: imageRef("home-clay-tray"),
+    accentImage: imageRef("home-chair-frame"),
     pull: "Hecho a mano, compartido entre todas",
     linkLabel: "Conocenos",
   },
@@ -85,12 +85,12 @@ export const homeContent = {
   catalogBand: {
     heading: "Tu lugar para crear con las manos",
     body: "Sumate a un taller mensual o a un workshop y llevate algo hecho por vos. Elegí el tuyo y reservá tu lugar desde la web.",
-    primary: imageRef("home-catalog-weaving"),
-    secondary: imageRef("home-catalog-looms"),
+    primary: imageRef("home-hands-mat"),
+    secondary: imageRef("home-mirror-baskets"),
   },
   contactBand: {
     heading: "¿Querés sumarte?",
     body: "Elegí tu taller o tu workshop y reservá tu lugar desde la web.",
-    image: imageRef("home-band-hands"),
+    image: imageRef("home-basket-throw"),
   },
 } as const satisfies HomePageContent;

@@ -1,5 +1,3 @@
-import { BotanicalSprig } from "../atoms/botanical-sprig";
-import { Butterfly } from "../atoms/butterfly";
 import { Frame } from "../atoms/frame";
 import { Image } from "../atoms/image";
 import { Picture } from "../atoms/picture";
@@ -21,21 +19,21 @@ export type CollageLoop = {
   height: number;
 };
 
-/** The desktop viewport, where the collage sits beside the copy. */
+/** The desktop viewport, where the wings flank the copy. */
 export const HERO_DESKTOP_MEDIA = "(min-width: 64rem)";
 /** The exact complement of the desktop media; the route preload needs it too. */
 export const HERO_MOBILE_MEDIA = "not all and (min-width: 64rem)";
-/** Layout width of the collage lead: about 26 % of the viewport (motifs.css `.collage-lead`). */
-export const HERO_LEAD_SIZES = "30vw";
-/** Layout width of the collage lead on phones, where the board spans the page. */
-export const HERO_LEAD_MOBILE_SIZES = "60vw";
+/** Layout width of the tall print from lg: about 18 % of the viewport. */
+export const HERO_LEAD_SIZES = "18vw";
+/** Layout width of the tall print on phones, where the two wings share the page. */
+export const HERO_LEAD_MOBILE_SIZES = "40vw";
 /** The lead `sizes` attribute; the route preload uses the same string. */
 export const HERO_LEAD_RESPONSIVE_SIZES = `${HERO_DESKTOP_MEDIA} ${HERO_LEAD_SIZES}, ${HERO_LEAD_MOBILE_SIZES}`;
-/** Layout width of a secondary collage photo: about 22 % of the viewport. */
-const COLLAGE_TILE_SIZES = "22vw";
+/** Layout width of a square print. */
+const SQUARE_SIZES = `${HERO_DESKTOP_MEDIA} 11vw, 24vw`;
 
 type Props = {
-  /** Slot order: the large lead, the framed photo, the torn photo. */
+  /** Slot order: the tall print, the left square, the right square. */
   photos: readonly CollageImg[];
   note: string;
   keywords: readonly string[];
@@ -43,80 +41,74 @@ type Props = {
 };
 
 /**
- * The image5 collage (S2, S7). From lg it lays out overlapping photos of
- * different ratios on a coordinate board (motifs.css `.hero-collage`): the
- * lead bleeds past the page edge, the second photo sits in a white frame,
- * the third has a torn-paper edge, the ambient loop is one more tile, and a
- * kraft note, sprigs, a big butterfly and a tracked word list are laid on
- * top. On phones the same board follows the copy, scaled to the page width.
+ * The hero collage (S2, S3): two mirrored wings on the warm sand, so the
+ * band reads as one symmetric board. The left wing holds the tall photo and a
+ * square print, the right wing the fan loop and the other square; every print
+ * is white paper held by a strip of tape and turned away from the axis
+ * (motifs.css `.hero-wing`). The kraft note and the keyword tags are paper
+ * stickers laid over the wings. The collage div only groups the pieces: it is
+ * `display: contents`, so each piece takes its own area of the hero grid.
  */
 export function HeroCollage({ photos, note, keywords, loop }: Props) {
-  const [lead, framed, torn] = photos;
+  const [tall, leftSquare, rightSquare] = photos;
   return (
     <div className="hero-collage">
-      {lead ? (
-        <div className="collage-lead">
-          <Picture
-            {...lead}
-            className="aspect-3/4 h-auto w-full object-cover"
-            aboveTheFold
-            fetchPriority="high"
-            sizes={HERO_LEAD_RESPONSIVE_SIZES}
-            sources={[]}
-          />
-        </div>
-      ) : null}
-      {torn ? (
-        <div className="collage-torn">
-          <div className="photo-torn">
+      <div className="hero-wing" data-side="left">
+        {tall ? (
+          <Frame className="wing-tall tape">
+            <Picture
+              {...tall}
+              className="aspect-9/16 h-auto w-full object-cover"
+              aboveTheFold
+              fetchPriority="high"
+              sizes={HERO_LEAD_RESPONSIVE_SIZES}
+              sources={[]}
+            />
+          </Frame>
+        ) : null}
+        {leftSquare ? (
+          <Frame className="wing-square tape">
             <Image
-              {...torn}
+              {...leftSquare}
               intrinsicRatio={false}
-              sizes={COLLAGE_TILE_SIZES}
+              sizes={SQUARE_SIZES}
               className="aspect-square h-auto w-full object-cover"
             />
-          </div>
-        </div>
-      ) : null}
-      {framed ? (
-        <Frame tilt="left" className="collage-framed">
-          <Image
-            {...framed}
-            intrinsicRatio={false}
-            sizes={COLLAGE_TILE_SIZES}
-            className="aspect-4/3 h-auto w-full object-cover"
-          />
-        </Frame>
-      ) : null}
-      {loop ? (
-        <div className="collage-loop">
-          <VideoLoop
-            poster={loop.poster}
-            sizes={COLLAGE_TILE_SIZES}
-            sources={loop.sources}
-            width={loop.width}
-            height={loop.height}
-            className="w-full"
-          />
-        </div>
-      ) : null}
+          </Frame>
+        ) : null}
+      </div>
+      <div className="hero-wing" data-side="right">
+        {loop ? (
+          <Frame className="wing-tall tape">
+            <VideoLoop
+              poster={loop.poster}
+              sizes={HERO_LEAD_RESPONSIVE_SIZES}
+              sources={loop.sources}
+              width={loop.width}
+              height={loop.height}
+              className="w-full"
+            />
+          </Frame>
+        ) : null}
+        {rightSquare ? (
+          <Frame className="wing-square tape">
+            <Image
+              {...rightSquare}
+              intrinsicRatio={false}
+              sizes={SQUARE_SIZES}
+              className="aspect-square h-auto w-full object-cover"
+            />
+          </Frame>
+        ) : null}
+      </div>
       <PaperNote tilt="left" className="hero-note">
         {note}
       </PaperNote>
-      <BotanicalSprig
-        size="lg"
-        variant="olive"
-        className="hero-sprig hero-sprig-a"
-      />
-      <BotanicalSprig
-        size="md"
-        variant="wheat"
-        className="hero-sprig hero-sprig-b"
-      />
-      <Butterfly size="lg" className="hero-butterfly" />
-      <ul className="hero-keywords max-lg:hidden">
+      <ul className="hero-tags" aria-label="Lo que encontrás">
         {keywords.map((word) => (
-          <li key={word}>{word}</li>
+          <li key={word} className="paper-tag">
+            {word}
+          </li>
         ))}
       </ul>
     </div>

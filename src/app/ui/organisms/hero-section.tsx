@@ -28,11 +28,11 @@ type Props = {
   eyebrow: string;
   title: ReactNode;
   subtitle: string;
-  /** The collage photos in slot order (lead, framed, torn). */
+  /** The collage photos in slot order (tall, left square, right square). */
   collage: readonly CollageImg[];
   note: string;
   keywords: readonly string[];
-  /** The optional decorative loop: a collage tile from lg. */
+  /** The optional decorative loop: the tall print of the right wing. */
   loop?: CollageLoop | undefined;
   bajada: string;
   /** The next open intensivo, so the first screen already holds a date to book. */
@@ -47,10 +47,11 @@ type Props = {
 };
 
 /**
- * Inicio hero (S2, S16). It fills the viewport (100svh, header included) and
- * looks the same on every width: the copy on the light canvas and the image5
- * collage. From lg they sit side by side; on phones the collage follows the
- * copy as one scaled board (owner decision 2026-10-20).
+ * Inicio hero (S2, S16; brand refresh S4, S7). A full-bleed band on the warm
+ * sand cream with brown ink (owner choice, L10: clean, warm, easy to read),
+ * built on one axis: the copy is centred, and
+ * the collage is two mirrored wings, beside the copy from lg and below it on
+ * phones. The band fills the viewport under the header.
  */
 export function HeroSection({
   eyebrow,
@@ -67,16 +68,16 @@ export function HeroSection({
     <Section
       bleed
       spacing="none"
-      tone="canvas"
+      tone="sand"
       aria-labelledby="hero-title"
-      className="hero-stage"
+      className="hero-stage band-torn"
     >
       <div className="hero-copy">
         <Heading level={1} id="hero-title">
           {title}
         </Heading>
         <Text className="hero-subtitle max-w-prose text-lead">{subtitle}</Text>
-        <div className="flex flex-wrap gap-4">
+        <div className="hero-ctas">
           <ButtonLink href="/talleres" className="hero-cta">
             Ver talleres
           </ButtonLink>
@@ -120,22 +121,6 @@ export function HeroSection({
             />
           </Link>
         ) : null}
-        <div className="mt-4 flex w-full max-w-prose flex-col gap-2 border-t border-tan-400 pt-6">
-          <p
-            data-hero-location
-            className="flex items-center gap-2 font-medium text-ink-900"
-          >
-            <Icon
-              name="pin"
-              aria-hidden="true"
-              className="size-5 shrink-0 text-clay-800"
-            />
-            <span>{eyebrow}</span>
-          </p>
-          <Text tone="muted" className="hero-bajada">
-            {bajada}
-          </Text>
-        </div>
       </div>
       <HeroCollage
         photos={collage}
@@ -143,6 +128,22 @@ export function HeroSection({
         keywords={keywords}
         loop={loop}
       />
+      <div className="hero-location">
+        <p
+          data-hero-location
+          className="flex items-center justify-center gap-2 font-sans text-sm font-medium uppercase tracking-wide"
+        >
+          <Icon
+            name="pin"
+            aria-hidden="true"
+            className="size-5 shrink-0 text-clay-600"
+          />
+          <span>{eyebrow}</span>
+        </p>
+        <p className="hero-bajada font-script text-script font-bold text-terracotta-700">
+          {bajada}
+        </p>
+      </div>
     </Section>
   );
 }

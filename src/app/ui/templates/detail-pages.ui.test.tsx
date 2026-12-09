@@ -52,6 +52,21 @@ function inRouter(node: React.ReactNode) {
 }
 
 describe("TallerDetailPage", () => {
+  it("opens on the warm sand intro band with the breadcrumb and the h1, and prints the photo with tape", () => {
+    const { container } = inRouter(<TallerDetailPage {...taller} />);
+    const band = screen.getByRole("heading", { level: 1 }).closest("section");
+
+    expect(band).toHaveAttribute("data-tone", "sand");
+    expect(band).toHaveClass("band-torn");
+    expect(band).toContainElement(
+      screen.getByRole("navigation", { name: "Migas" }),
+    );
+    const print = container.querySelector(`img[src="${image.src}"]`)
+      ?.parentElement as HTMLElement;
+    expect(print).toHaveClass("bg-surface", "tape", "shadow-lift");
+    expect(band).not.toContainElement(print);
+  });
+
   it("puts the booking summary with the action before the description", () => {
     inRouter(<TallerDetailPage {...taller} />);
     const summary = screen.getByRole("complementary");
@@ -151,12 +166,30 @@ describe("IntensivoDetailPage", () => {
     ).toHaveAttribute("href", "/reserva");
   });
 
+  it("opens on the warm sand intro band with the breadcrumb, the h1, the date and the pills, and prints the photo with tape", () => {
+    const { container } = inRouter(<IntensivoDetailPage {...intensivo} />);
+    const band = screen.getByRole("heading", { level: 1 }).closest("section");
+
+    expect(band).toHaveAttribute("data-tone", "sand");
+    expect(band).toHaveClass("band-torn");
+    for (const text of ["Sábado 4 de abril", "10:00 a 14:00", "4 h"]) {
+      expect(band).toContainElement(screen.getByText(text));
+    }
+    expect(band).toContainElement(
+      screen.getByRole("navigation", { name: "Migas" }),
+    );
+    const print = container.querySelector(`img[src="${image.src}"]`)
+      ?.parentElement as HTMLElement;
+    expect(print).toHaveClass("bg-surface", "tape", "shadow-lift");
+  });
+
   it("says what a workshop is in the header, after the hours", () => {
     inRouter(<IntensivoDetailPage {...intensivo} />);
     const line = screen.getByText(intensivo.oneDay);
 
     expect(line.closest("header")).not.toBeNull();
-    expect(line).toHaveClass("text-ink-700");
+    // It takes the band's brown ink, not a brown of its own.
+    expect(line.className).not.toMatch(/\btext-ink-/);
     expect(
       screen.getByText("4 h").compareDocumentPosition(line) &
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -168,7 +201,7 @@ describe("IntensivoDetailPage", () => {
 
     // The date is the italic subtitle under the title.
     expect(screen.getByText("Sábado 4 de abril")).toHaveClass(
-      "font-display",
+      "font-body",
       "italic",
     );
     // The hours and the duration are pills, not one line of plain text.

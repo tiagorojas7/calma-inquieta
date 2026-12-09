@@ -37,17 +37,20 @@ describe("typography atoms", () => {
   });
 
   it.each([
-    ["display", "font-semibold"],
-    ["h1", "font-semibold"],
-    ["h2", "font-semibold"],
-    ["h3", "font-semibold"],
-  ] as const)("gives heading size %s the weight %s", (size, weight) => {
+    ["display", "font-headline", "font-normal uppercase"],
+    ["h1", "font-headline", "font-normal uppercase"],
+    ["h2", "font-headline", "font-normal uppercase"],
+    ["h3", "font-display", "font-medium"],
+  ] as const)("sets heading size %s in %s", (size, face, treatment) => {
     render(
       <Heading level={2} size={size}>
         Título
       </Heading>,
     );
-    expect(screen.getByRole("heading")).toHaveClass("font-display", weight);
+    expect(screen.getByRole("heading")).toHaveClass(
+      face,
+      ...treatment.split(" "),
+    );
     expect(screen.getByRole("heading")).not.toHaveClass("leading-tight");
   });
 
@@ -66,7 +69,7 @@ describe("typography atoms", () => {
     ["accent", "text-clay-800"],
   ] as const)("maps text tone %s to the authoritative color", (tone, token) => {
     render(<Text tone={tone}>Texto</Text>);
-    expect(screen.getByText("Texto")).toHaveClass("text-base", token);
+    expect(screen.getByText("Texto")).toHaveClass("text-body", token);
   });
 
   it("renders text tones and eyebrow", () => {
@@ -79,7 +82,7 @@ describe("typography atoms", () => {
       </>,
     );
     expect(screen.getByText("Texto")).toHaveAttribute("data-tone", "muted");
-    expect(screen.getByText("Texto")).toHaveClass("text-base");
+    expect(screen.getByText("Texto")).toHaveClass("text-body");
     expect(screen.getByText("Sección")).toHaveAttribute("data-eyebrow", "true");
     expect(screen.getByText("Sección")).toHaveClass(
       "text-eyebrow",

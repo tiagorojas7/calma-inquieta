@@ -12,12 +12,12 @@ const tokens = parseColorTokens(
 const color = (name: string) => tokens.get(name) ?? `missing ${name}`;
 
 describe("ScriptText", () => {
-  it("sets the handwritten accent face at the 24 px minimum scale", () => {
+  it("sets the handwritten accent face at the 36 px minimum scale", () => {
     render(<ScriptText>Con calma</ScriptText>);
 
     const note = screen.getByText("Con calma");
     expect(note.tagName).toBe("SPAN");
-    expect(note).toHaveClass("font-script", "text-script", "font-semibold");
+    expect(note).toHaveClass("font-script", "text-script", "font-bold");
     expect(note).toHaveAttribute("data-script", "true");
   });
 

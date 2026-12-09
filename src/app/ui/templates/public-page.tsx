@@ -110,7 +110,7 @@ export function PublicPage({
       <SiteFooter
         pages={pages}
         profile={profile}
-        {...(brand?.logo ? { brand: { logo: brand.logo } } : {})}
+        {...(brand?.logoLight ? { brand: { logo: brand.logoLight } } : {})}
         inert={menuOpen}
       />
     </>

@@ -3,6 +3,7 @@ import { EmphasizedLastWord } from "../atoms/emphasis";
 import { Icon } from "../atoms/icons";
 import { Heading, Text } from "../atoms/heading";
 import { TextAreaField, TextField } from "../admin/form-fields";
+import { PageIntro } from "../organisms/page-intro";
 
 type Field =
   | "fullName"
@@ -85,14 +86,12 @@ export function PrivateEventPage(props: PrivateEventPageProps) {
 
   const { values, errors, minDate } = props;
   return (
-    <main className="flex max-w-prose flex-col gap-10 pt-page-top pb-section">
-      <header className="flex flex-col gap-4">
-        <Heading level={1}>
-          <EmphasizedLastWord text={copy.title} />
-        </Heading>
-        <Text className="text-lead">{copy.intro}</Text>
-      </header>
-      <div data-form-card className={cardClasses}>
+    <main className="flex flex-col gap-10 pb-section">
+      <PageIntro
+        heading={<EmphasizedLastWord text={copy.title} />}
+        intro={copy.intro}
+      />
+      <div data-form-card className={`${cardClasses} max-w-prose`}>
         <form
           method="post"
           aria-label={copy.form.label}

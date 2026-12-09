@@ -17,21 +17,26 @@ const STYLES_DIR = new URL("./styles/", import.meta.url);
 const UI_DIR = new URL("./", import.meta.url);
 const FONTS_DIR = new URL("../../../public/fonts/", import.meta.url);
 
-// Fixed by design §3.3 and the B2 stand-in manifest rows.
+// The branding typography, option 2 (2026-12), and its stand-in manifest rows.
 const WEBFONT_FILES = [
+  "italiana-latin-400-normal.woff2",
+  "poppins-latin-400-normal.woff2",
+  "poppins-latin-500-normal.woff2",
+  "poppins-latin-600-normal.woff2",
+  "poppins-latin-700-normal.woff2",
   "cormorant-garamond-latin-400-normal.woff2",
   "cormorant-garamond-latin-400-italic.woff2",
-  "montserrat-latin-400-normal.woff2",
-  "montserrat-latin-600-normal.woff2",
   "cormorant-garamond-latin-500-normal.woff2",
   "cormorant-garamond-latin-600-normal.woff2",
-  "caveat-latin-600-normal.woff2",
+  "qwitcher-grypen-latin-400-normal.woff2",
+  "qwitcher-grypen-latin-700-normal.woff2",
 ] as const;
 
 const FONT_LICENCES = [
+  { family: "Italiana", file: "OFL-italiana.txt" },
+  { family: "Poppins", file: "OFL-poppins.txt" },
   { family: "Cormorant Garamond", file: "OFL-cormorant-garamond.txt" },
-  { family: "Montserrat", file: "OFL-montserrat.txt" },
-  { family: "Caveat", file: "OFL-caveat.txt" },
+  { family: "Qwitcher Grypen", file: "OFL-qwitcher-grypen.txt" },
 ] as const;
 
 // Design §3.3 static checks: no literal that bypasses the tokens.
@@ -118,7 +123,7 @@ describe("self-hosted fonts", () => {
       face.body.includes("url("),
     );
 
-    expect(webfontFaces.length).toBe(7);
+    expect(webfontFaces.length).toBe(WEBFONT_FILES.length);
     for (const face of webfontFaces) {
       expect(
         face.body,
@@ -127,7 +132,7 @@ describe("self-hosted fonts", () => {
     }
   });
 
-  it("declares Cormorant 500 and 600 and the Caveat 600 script face", () => {
+  it("declares one face per brand role and weight", () => {
     const faces = fontFaces(readStyles("fonts.css"));
     const has = (family: string, weight: string, file: string) =>
       faces.some(
@@ -137,26 +142,49 @@ describe("self-hosted fonts", () => {
           face.body.includes(`url("/fonts/${file}")`),
       );
 
-    expect(
-      has(
-        "Cormorant Garamond",
-        "500",
-        "cormorant-garamond-latin-500-normal.woff2",
-      ),
-    ).toBe(true);
-    expect(
-      has(
-        "Cormorant Garamond",
-        "600",
-        "cormorant-garamond-latin-600-normal.woff2",
-      ),
-    ).toBe(true);
-    expect(has("Caveat", "600", "caveat-latin-600-normal.woff2")).toBe(true);
+    expect(has("Italiana", "400", "italiana-latin-400-normal.woff2")).toBe(
+      true,
+    );
+    for (const weight of ["400", "500", "600", "700"]) {
+      expect(
+        has("Poppins", weight, `poppins-latin-${weight}-normal.woff2`),
+        `Poppins ${weight}`,
+      ).toBe(true);
+    }
+    for (const weight of ["500", "600"]) {
+      expect(
+        has(
+          "Cormorant Garamond",
+          weight,
+          `cormorant-garamond-latin-${weight}-normal.woff2`,
+        ),
+        `Cormorant Garamond ${weight}`,
+      ).toBe(true);
+    }
+    for (const weight of ["400", "700"]) {
+      expect(
+        has(
+          "Qwitcher Grypen",
+          weight,
+          `qwitcher-grypen-latin-${weight}-normal.woff2`,
+        ),
+        `Qwitcher Grypen ${weight}`,
+      ).toBe(true);
+    }
+  });
+
+  it("wires each brand role to its family token", () => {
+    const css = readStyles("fonts.css");
+
+    expect(css).toMatch(/--font-headline:\s*"Italiana",[^;]*serif;/);
+    expect(css).toMatch(/--font-display:\s*"Poppins",[^;]*sans-serif;/);
+    expect(css).toMatch(/--font-sans:\s*"Poppins",[^;]*sans-serif;/);
+    expect(css).toMatch(/--font-body:\s*"Cormorant Garamond",[^;]*serif;/);
   });
 
   it("wires the --font-script family token", () => {
     expect(readStyles("fonts.css")).toMatch(
-      /--font-script:\s*"Caveat",[^;]*cursive;/,
+      /--font-script:\s*"Qwitcher Grypen",[^;]*cursive;/,
     );
   });
 
@@ -167,7 +195,8 @@ describe("self-hosted fonts", () => {
 
     expect(fallbacks.map((face) => face.family).sort()).toEqual([
       "Cormorant Fallback",
-      "Montserrat Fallback",
+      "Italiana Fallback",
+      "Poppins Fallback",
     ]);
     for (const face of fallbacks) {
       for (const descriptor of [
@@ -190,6 +219,15 @@ describe("global base styles", () => {
 
     expect(match, "--text-base is not a fixed rem value").not.toBeNull();
     expect(parseFloat(match?.[1] ?? "0")).toBeGreaterThanOrEqual(1);
+  });
+
+  it("sets running text in the body face at 1.125rem, because Cormorant's small x-height reads small at 1rem", () => {
+    const match = readStyles("tokens.css").match(/--text-body:\s*([0-9.]+)rem/);
+
+    expect(parseFloat(match?.[1] ?? "0")).toBe(1.125);
+    expect(readStyles("tokens.css")).toMatch(
+      /--text-body--line-height:\s*1\.6/,
+    );
   });
 
   it("the H1 is fluid from 2.75rem on phones to 5rem on wide screens", () => {
@@ -216,7 +254,10 @@ describe("global base styles", () => {
 
     expect(css).toMatch(/\n\s*h1 em,\s*\n\s*h2 em,\s*\n\s*h3 em\s*\{/);
     expect(css).not.toMatch(/\.public-main h1 em/);
-    expect(css).toMatch(/font-style:\s*italic/);
+    expect(css).toMatch(
+      /h3 em\s*\{[^}]*font-family:\s*var\(--font-script\)[^}]*\}/,
+    );
+    expect(css).toMatch(/h3 em\s*\{[^}]*text-transform:\s*none/);
     expect(css).toMatch(/--em-color/);
   });
 
@@ -576,6 +617,17 @@ describe("layout stylesheet", () => {
     );
   });
 
+  it("keeps no brown ground under dark text: the caramel and toffee bands are gone", () => {
+    expect(css).not.toMatch(/\.tone-(caramel|toffee)\b/);
+    expect(readStyles("tokens.css")).not.toMatch(/--color-caramel-300:/);
+  });
+
+  it("lets the deep brown footer meet the closing band with no paper strip between them", () => {
+    expect(css).toMatch(
+      /:has\(\.closing-band\)\s+\.site-footer\s*\{[^}]*margin-top:\s*0/,
+    );
+  });
+
   it("app.css clips the horizontal overshoot of full-bleed bands", () => {
     expect(readStyles("app.css")).toMatch(/html\s*\{[^}]*overflow-x:\s*clip/);
   });
@@ -616,27 +668,21 @@ describe("hero collage stylesheet", () => {
     }
   });
 
-  it("the phone band slides under the sticky header and fills the first viewport", () => {
-    const stage = rule(".hero-stage")?.body ?? "";
-
-    expect(css).toMatch(/--hero-header:\s*[0-9.]+rem/);
-    expect(stage).toMatch(/margin-top:\s*calc\(var\(--hero-header\) \* -1\)/);
-    expect(stage).toMatch(/padding-top:\s*var\(--hero-header\)/);
-    expect(stage).toMatch(/min-height:\s*100svh/);
-  });
-
-  it("the hero fills the viewport on phones and desktop, with a vh fallback before svh", () => {
+  it("the band starts under the sticky header and fills the rest of the first viewport, with a vh fallback before svh", () => {
     const phone = rule(".hero-stage")?.body ?? "";
     const desktop = rule(".hero-stage", fromLg)?.body ?? "";
     const heights = [...phone.matchAll(/min-height:\s*([^;]+);/g)].map(
       (match) => match[1],
     );
 
-    expect(heights).toEqual(["100vh", "100svh"]);
-    // From lg the band keeps the phone height and its slide under the header.
+    expect(css).toMatch(/--hero-header:\s*[0-9.]+rem/);
+    expect(heights).toEqual([
+      "calc(100vh - var(--hero-header))",
+      "calc(100svh - var(--hero-header))",
+    ]);
+    expect(phone).not.toMatch(/margin-top:/);
     expect(desktop).not.toMatch(/min-height:/);
     expect(desktop).not.toMatch(/margin-top:/);
-    expect(desktop).not.toMatch(/padding-top:/);
   });
 
   it("has no phone backdrop, scrim or dark-ground restyle any more", () => {
@@ -649,28 +695,26 @@ describe("hero collage stylesheet", () => {
     }
   });
 
-  it("the collage board lays out its tiles on every width and moves beside the copy from lg", () => {
-    expect(rule(".hero-collage")?.body).toMatch(/position:\s*relative/);
-    expect(rule(".hero-collage")?.body).toMatch(/aspect-ratio:/);
-    expect(rule(".hero-collage", fromLg)?.body).toMatch(/position:\s*absolute/);
+  it("lays the wings on the hero grid: the collage is only a group, each square hangs off its wing", () => {
+    expect(rule(".hero-collage")?.body).toMatch(/display:\s*contents/);
+    expect(rule(".hero-wing")?.body).toMatch(/position:\s*relative/);
+    expect(rule(".wing-square")?.body).toMatch(/position:\s*absolute/);
+    expect(rule(".wing-tall")?.body).toMatch(
+      /rotate:\s*calc\(var\(--wing-dir\)/,
+    );
     for (const selector of [
       ".collage-lead",
       ".collage-torn",
-      ".collage-framed",
-      ".collage-loop",
+      ".hero-keywords",
     ]) {
-      expect(rule(selector)?.body, selector).toMatch(/position:\s*absolute/);
+      expect(css, selector).not.toContain(selector);
     }
-    expect(rule(".hero-keywords")?.body).toMatch(/display:\s*none/);
-    expect(rule(".hero-keywords", fromLg)?.body).toMatch(/display:\s*grid/);
   });
 
-  it("the lead bleeds past the right edge of the board", () => {
-    expect(rule(".collage-lead")?.body).toMatch(/right:\s*-\d+%/);
-  });
-
-  it("the torn photo keeps its shadow on the wrapper, not on the clipped element", () => {
-    expect(rule(".collage-torn")?.body).toMatch(/drop-shadow\(/);
+  it("clipped paper keeps its shadow on the wrapper, not on the clipped element", () => {
+    expect(rule(".hero-tags")?.body).toMatch(/drop-shadow\(/);
+    expect(rule(".paper-tag")?.body).toMatch(/clip-path:\s*polygon\(/);
+    expect(rule(".paper-tag")?.body).not.toMatch(/shadow/);
     expect(rule(".photo-torn")?.body).not.toMatch(/shadow/);
   });
 });
@@ -796,14 +840,48 @@ describe("T7 home stylesheet", () => {
     }
   });
 
+  it("anchors the tape inside the components layer, so a position utility on a taped card still wins", () => {
+    expect(css).toMatch(
+      /@layer components\s*\{\s*:where\(\.paper-note, \.tape\)\s*\{\s*position:\s*relative;\s*\}\s*\}/,
+    );
+  });
+
   it("the paper note has a tape strip and no sheen layer", () => {
     expect(rule(".paper-note::before")?.body).toMatch(/content:/);
     expect(rule(".paper-note-sheet")).toBeUndefined();
   });
 });
 
+describe("warm grounds", () => {
+  it("sets the light bands on the linen cream, warm enough not to read grey", () => {
+    expect(readStyles("tokens.css")).toMatch(/--color-sand-100:\s*#f0e6d8;/);
+  });
+
+  it("sets the page on a warm ivory paper and the notes on a honey kraft, so nothing reads grey", () => {
+    const tokens = readStyles("tokens.css");
+
+    expect(tokens).toMatch(/--color-canvas:\s*#f9f5ef;/);
+    expect(tokens).toMatch(/--color-sand-300:\s*#d8c3a5;/);
+  });
+});
+
+describe("button greens", () => {
+  it("fills every button with the brand sage and darkens it to the medium green on hover", () => {
+    const tokens = readStyles("tokens.css");
+
+    expect(tokens).toMatch(/--color-clay-600:\s*#5b6751;/);
+    expect(tokens).toMatch(/--color-clay-700:\s*#4a5843;/);
+  });
+});
+
 describe("identity stylesheet", () => {
   const css = readStyles("identity.css");
+
+  it("sets the pull quote on the white surface, so it stands apart from the warm sand intro", () => {
+    expect(css).toMatch(
+      /\.pull-quote\s*\{[^}]*background-color:\s*var\(--color-surface\)/,
+    );
+  });
 
   it("is imported by the global entry", () => {
     expect(readStyles("app.css")).toContain('@import "./identity.css"');

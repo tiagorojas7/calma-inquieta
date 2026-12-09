@@ -21,7 +21,7 @@ describe("panel type scale", () => {
   it("sets subsection titles in the sans face, so they read apart from section titles", () => {
     const h3 = rule(".admin-root h3");
 
-    expect(h3).toMatch(/font-family:\s*var\(--font-body\)/);
+    expect(h3).toMatch(/font-family:\s*var\(--font-sans\)/);
     expect(h3).toMatch(/font-weight:\s*700/);
   });
 

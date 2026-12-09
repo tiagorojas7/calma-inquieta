@@ -83,7 +83,7 @@ export function SiteHeader({
           to="/"
           viewTransition
           inert={menuOpen || undefined}
-          className="brand-link relative z-50 inline-flex shrink-0 items-center gap-3 whitespace-nowrap font-display font-semibold text-current"
+          className="brand-link relative z-50 inline-flex shrink-0 items-center gap-3 whitespace-nowrap font-headline font-normal uppercase tracking-wide text-current"
           aria-label="Calma Inquieta"
         >
           <BrandLogo
@@ -108,7 +108,7 @@ export function SiteHeader({
                 <li key={page.id} className="menu-item" style={stagger(index)}>
                   <NavLink
                     href={page.path}
-                    className="text-ink-900 lg:whitespace-nowrap max-lg:font-display max-lg:text-4xl max-lg:font-medium"
+                    className="text-ink-900 lg:whitespace-nowrap max-lg:font-headline max-lg:text-4xl max-lg:uppercase"
                     onNavigate={() => {
                       onMenuOpenChange(false);
                     }}

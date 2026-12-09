@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { requestConditions } from "./conditions";
+import { intensiveRequestCopy } from "./copy";
 
 describe("requestConditions", () => {
   it("names the minimum-seat cancellation, the refund and the no-show policy", () => {
@@ -16,11 +17,16 @@ describe("requestConditions", () => {
     });
   });
 
-  it("falls back to a pointer when the owner left the policy blank", () => {
+  it("falls back to the general conditions when the owner left the policy blank", () => {
     const conditions = requestConditions({ policyText: "  ", minSeats: 1 });
 
     expect(conditions.policyText).toBe(
-      "El detalle de la seña, la devolución y la inasistencia te lo confirmamos por WhatsApp.",
+      intensiveRequestCopy.conditions.noPolicy,
     );
+    expect(conditions.policyText).toMatch(/^En Calma Inquieta queremos/u);
+    expect(conditions.policyText).toContain(
+      "deberás abonar una seña del 50% del valor total. En caso de no poder asistir, la misma no se reembolsará.",
+    );
+    expect(conditions.policyText).toMatch(/Calma Inquieta 🦋$/u);
   });
 });

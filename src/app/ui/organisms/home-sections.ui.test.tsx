@@ -62,6 +62,26 @@ describe("home organisms", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("sets a line under the ActivityShowcase heading only when there is one", () => {
+    const action = { href: "https://wa.me/5493510000000", label: "Escribinos" };
+    const { rerender } = render(
+      <ActivityShowcase
+        items={[]}
+        subtitle="Un mundo de posibilidades"
+        emptyAction={action}
+      />,
+    );
+
+    const heading = screen.getByRole("heading", { level: 2 });
+    const line = screen.getByText("Un mundo de posibilidades");
+    expect(line).toHaveClass("uppercase");
+    expect(heading.nextElementSibling).toBe(line);
+
+    rerender(<ActivityShowcase items={[]} emptyAction={action} />);
+    expect(heading.nextElementSibling).not.toBe(line);
+    expect(screen.queryByText("Un mundo de posibilidades")).toBeNull();
+  });
+
   it("renders ActivityShowcase empty state with its external action", async () => {
     const { container } = render(
       <ActivityShowcase

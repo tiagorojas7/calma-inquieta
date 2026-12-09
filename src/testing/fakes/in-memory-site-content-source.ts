@@ -158,7 +158,11 @@ export function buildRawSiteContent(
           appliesTo: "all",
         },
       ],
-      monthly: { heading: "Talleres mensuales", emptyMessage: "Pronto." },
+      monthly: {
+        heading: "Talleres mensuales",
+        subtitle: "Un mundo de posibilidades",
+        emptyMessage: "Pronto.",
+      },
       intensivos: { heading: "Próximos intensivos", emptyMessage: "Pronto." },
       teaser: {
         heading: "Quiénes somos",

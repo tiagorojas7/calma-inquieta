@@ -110,7 +110,12 @@ export interface HomePageContent {
   };
   /** The reader returns approved claims only. */
   readonly trustClaims: readonly TrustClaim[];
-  readonly monthly: { readonly heading: string; readonly emptyMessage: string };
+  readonly monthly: {
+    readonly heading: string;
+    /** The line under the heading. */
+    readonly subtitle: string;
+    readonly emptyMessage: string;
+  };
   readonly intensivos: {
     readonly heading: string;
     readonly emptyMessage: string;

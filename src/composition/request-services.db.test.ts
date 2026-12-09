@@ -53,7 +53,7 @@ describe("createRequestServices", () => {
       ok: true,
       value: {
         status: "ok",
-        latestMigration: "0021_drop_intensive_materials",
+        latestMigration: "0022_conditions_general_text",
         buildCommit: "abc",
       },
     });
@@ -393,11 +393,12 @@ describe("createRequestServices", () => {
     });
 
     const current = await services.policies.current();
-    expect(current.ok && current.value.conditions.version).toBe(1);
+    // 0018 seeds version 1; migration 0022 publishes the general conditions as 2.
+    expect(current.ok && current.value.conditions.version).toBe(2);
     await services.policies.publish(actor, "conditions", "Condiciones nuevas.");
 
     const accepted = await services.publicEnrollments.requestEnrollment(
-      enrollment(1, { conditionsVersion: 2, privacyVersion: 1 }),
+      enrollment(1, { conditionsVersion: 3, privacyVersion: 1 }),
     );
     const stale = await services.publicEnrollments.requestEnrollment(
       enrollment(2, { conditionsVersion: 9, privacyVersion: 1 }),
@@ -436,7 +437,7 @@ describe("createRequestServices", () => {
     // Only the two stored orders exist; the refused ones left nothing behind.
     expect([...byName.keys()].sort()).toEqual(["Alumna 1", "Alumna 4"]);
     expect(byName.get("Alumna 1")).toEqual({
-      conditionsVersion: 2,
+      conditionsVersion: 3,
       privacyVersion: 1,
     });
     expect(byName.get("Alumna 4")).toBeUndefined();

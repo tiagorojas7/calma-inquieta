@@ -33,7 +33,7 @@ describe("policy_version", () => {
     await (await database).drop();
   });
 
-  it("seeds exactly one first version of each document, published by the migration", async () => {
+  it("seeds a first version of each document, and the general conditions as the second of the conditions", async () => {
     const { rows } = await client.query<{
       kind: string;
       version: number;
@@ -44,13 +44,14 @@ describe("policy_version", () => {
 
     expect(rows).toEqual([
       { kind: "conditions", version: 1, published_by: "migration 0018" },
+      { kind: "conditions", version: 2, published_by: "migration 0022" },
       { kind: "privacy", version: 1, published_by: "migration 0018" },
     ]);
   });
 
   it("seeds the privacy text exactly and a conditions text built from what the site already says", async () => {
     const { rows } = await client.query<{ kind: string; body: string }>(
-      "SELECT kind, body FROM policy_version ORDER BY kind",
+      "SELECT kind, body FROM policy_version WHERE version = 1 ORDER BY kind",
     );
     const bodies = Object.fromEntries(rows.map((row) => [row.kind, row.body]));
 
@@ -79,7 +80,7 @@ describe("policy_version", () => {
       constraint: "policy_version_version_check",
     });
     await expect(
-      client.query(INSERT_VERSION, ["conditions", 2, "   \n "]),
+      client.query(INSERT_VERSION, ["conditions", 3, "   \n "]),
     ).rejects.toMatchObject({
       code: "23514",
       constraint: "policy_version_body_check",
@@ -96,7 +97,7 @@ describe("policy_version", () => {
 
     await client.query(INSERT_VERSION, [
       "conditions",
-      2,
+      3,
       "Nuevas condiciones.",
     ]);
     await client.query(INSERT_VERSION, ["privacy", 2, "Nueva privacidad."]);
@@ -106,6 +107,7 @@ describe("policy_version", () => {
     expect(rows).toEqual([
       { kind: "conditions", version: 1 },
       { kind: "conditions", version: 2 },
+      { kind: "conditions", version: 3 },
       { kind: "privacy", version: 1 },
       { kind: "privacy", version: 2 },
     ]);

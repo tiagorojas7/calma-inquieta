@@ -32,7 +32,7 @@ async function fresh() {
 runPolicyRepositoryContract(fresh);
 
 describe("the seeded versions", () => {
-  it("are the first version of each document, readable through the repository", async () => {
+  it("are the owners' general conditions as version 2 and the first privacy version, readable through the repository", async () => {
     const database = await createTestDatabase();
     created.push(database);
     const repository = createDrizzlePolicyRepository(
@@ -44,8 +44,8 @@ describe("the seeded versions", () => {
 
     expect(conditions).toMatchObject({
       kind: "conditions",
-      version: 1,
-      publishedBy: "migration 0018",
+      version: 2,
+      publishedBy: "migration 0022",
     });
     expect(privacy).toMatchObject({ kind: "privacy", version: 1 });
     expect(conditions?.publishedAt).toBeInstanceOf(Date);

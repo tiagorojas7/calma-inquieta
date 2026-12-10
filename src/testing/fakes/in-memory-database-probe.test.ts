@@ -9,7 +9,7 @@ import { inMemoryDatabaseProbe } from "./in-memory-database-probe";
 const results: Record<ProbeScenario, DatabaseProbeResult> = {
   migrated: {
     reachable: true,
-    latestMigration: "0021_drop_intensive_materials",
+    latestMigration: "0022_conditions_general_text",
   },
   empty: { reachable: true, latestMigration: null },
   unreachable: { reachable: false },

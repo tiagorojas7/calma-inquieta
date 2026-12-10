@@ -165,11 +165,12 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       "SELECT created_at FROM drizzle.__drizzle_migrations ORDER BY created_at",
     );
     expect(rows).toHaveLength(entries.length);
-    expect(entries.map((entry) => entry.tag).slice(-4)).toEqual([
+    expect(entries.map((entry) => entry.tag).slice(-5)).toEqual([
       "0018_durable_student_identity",
       "0019_project_description",
       "0020_materials_requested_before_payment",
       "0021_drop_intensive_materials",
+      "0022_conditions_general_text",
     ]);
     expect(rows.map((row) => Number(row.created_at))).toEqual(
       entries.map((entry) => entry.when),
@@ -308,7 +309,8 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       student: new Set(dataset.orders.map((order) => normalize(order.email)))
         .size,
       project: dataset.intensives.length,
-      policy: 2,
+      // Two seeded by 0018, plus the general conditions 0022 publishes.
+      policy: 3,
       variant_stock: 0,
       stock_adjustment: 0,
       correction: 0,
@@ -357,7 +359,7 @@ describe("migration 0018 rehearsal over staging-shaped legacy data", () => {
       has_body: boolean;
     }>(
       `SELECT kind, version, published_by, body ~ '[^[:space:]]' AS has_body
-         FROM policy_version ORDER BY kind`,
+         FROM policy_version WHERE published_by = 'migration 0018' ORDER BY kind`,
     );
     expect(rows).toEqual([
       {

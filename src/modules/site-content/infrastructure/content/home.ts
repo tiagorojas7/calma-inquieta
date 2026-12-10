@@ -20,7 +20,7 @@ export const homeContent = {
       trail: "y un poquito de inquietud",
     },
     subtitle:
-      "Talleres de encordado y cestería, workshops y eventos privados. Un lugar para hacer con las manos y compartir.",
+      "Hay momentos que merecen ser solo tuyos.\nTe esperamos para compartir esta experiencia.\n¡Bienvenida a Calma Inquieta!",
     primaryCtaLabel: "Ver talleres",
     secondaryCtaLabel: "Ver workshops",
     backdrop: imageRef("home-hero-hands"),
@@ -58,6 +58,7 @@ export const homeContent = {
   ],
   monthly: {
     heading: "Talleres mensuales",
+    subtitle: "Un mundo de posibilidades",
     emptyMessage:
       "Estamos preparando la información de los talleres mensuales. Pronto vas a poder inscribirte desde acá.",
   },
@@ -71,11 +72,11 @@ export const homeContent = {
     body: {
       id: "home-teaser-body",
       approved: false,
-      text: "Somos un multiespacio de arte en Argüello. Nos gusta crear con las manos, aprender juntas y que cada persona se lleve algo hecho por ella.",
+      text: "Somos un multiespacio de arte en Argüello, donde encontrarás diferentes talleres mensuales y encuentros especiales, propuestas para explorar tu creatividad. Cada taller tiene su magia, sus materiales y sus proyectos. Vos elegís qué crear y nosotros te acompañamos en cada paso. Porque crear también es una forma de desconectar de la rutina y conectar con una misma.",
     },
     image: imageRef("home-clay-tray"),
     accentImage: imageRef("home-chair-frame"),
-    pull: "Hecho a mano, compartido entre todas",
+    pull: "Crear con las manos, desconectar la mente, conectar con vos.",
     linkLabel: "Conocenos",
   },
   testimonials: {

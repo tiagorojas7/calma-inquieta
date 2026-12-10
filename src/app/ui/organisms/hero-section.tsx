@@ -76,7 +76,13 @@ export function HeroSection({
         <Heading level={1} id="hero-title">
           {title}
         </Heading>
-        <Text className="hero-subtitle max-w-prose text-lead">{subtitle}</Text>
+        <Text className="hero-subtitle max-w-prose text-lead">
+          {subtitle.split("\n").map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </Text>
         <div className="hero-ctas">
           <ButtonLink href="/talleres" className="hero-cta">
             Ver talleres

@@ -44,7 +44,12 @@ const loop = {
 function renderHero({
   withLoop,
   photos = collage,
-}: { withLoop?: typeof loop; photos?: typeof collage } = {}) {
+  subtitle = "Un espacio para encontrarnos.",
+}: {
+  withLoop?: typeof loop;
+  photos?: typeof collage;
+  subtitle?: string;
+} = {}) {
   return render(
     <MemoryRouter>
       <HeroSection
@@ -54,7 +59,7 @@ function renderHero({
             Crear con <em>calma</em>
           </>
         }
-        subtitle="Un espacio para encontrarnos."
+        subtitle={subtitle}
         collage={photos}
         note="Crear también es una forma de volver a vos"
         keywords={["Arte", "Manos", "Encuentro", "Bienestar"]}
@@ -109,6 +114,20 @@ describe("HeroSection structure", () => {
     expect(
       cta.compareDocumentPosition(place) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("sets each line of a multi-line subtitle on its own row", () => {
+    const { container } = renderHero({
+      subtitle: "Una línea.\nOtra línea.\n¡Bienvenida!",
+    });
+
+    const lines = container.querySelectorAll(".hero-subtitle > span");
+    expect([...lines].map((line) => line.textContent)).toEqual([
+      "Una línea.",
+      "Otra línea.",
+      "¡Bienvenida!",
+    ]);
+    for (const line of lines) expect(line).toHaveClass("block");
   });
 
   it("keeps subtitle, bajada and the two CTAs", () => {

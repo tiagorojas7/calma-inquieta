@@ -65,6 +65,7 @@ export async function loader({ context }: Route.LoaderArgs) {
       tallerToActivityCard(taller, catalogContent),
     ),
     monthlyHeading: content.monthly.heading,
+    monthlySubtitle: content.monthly.subtitle,
     monthlyMessage: content.monthly.emptyMessage,
     intensivos: intensivos.map((intensivo) =>
       intensivoToUpcomingItem(intensivo, catalogContent),
@@ -155,6 +156,7 @@ function HomePage({ data }: { data: Awaited<ReturnType<typeof loader>> }) {
           <Reveal className="mt-12 lg:mt-16">
             <ActivityShowcase
               title={data.monthlyHeading}
+              subtitle={data.monthlySubtitle}
               items={data.monthly}
               emptyMessage={data.monthlyMessage}
               emptyAction={{

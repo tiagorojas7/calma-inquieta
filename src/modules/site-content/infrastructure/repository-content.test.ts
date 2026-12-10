@@ -229,7 +229,7 @@ describe("the drafted page content", () => {
     for (const image of about.gallery) {
       expect(image.alt.trim(), image.id).not.toBe("");
     }
-    expect(about.heading).toBe("Quiénes somos");
+    expect(about.heading).toBe("Detrás de Calma Inquieta estamos Fer y Cari");
   });
 
   it("lists every drafted prose item as unapproved for the launch checklist", async () => {

@@ -13,34 +13,39 @@ export const aboutContent = {
     description:
       "Conocé Calma Inquieta, un multiespacio de arte en Argüello, Córdoba, donde se aprende y se comparte creando con las manos.",
   },
-  heading: "Quiénes somos",
+  heading: "Detrás de Calma Inquieta estamos Fer y Cari",
   history: [
     {
       id: "about-history-1",
       approved: false,
-      text: "Somos Calma Inquieta, un multiespacio de arte en Argüello, Córdoba. Nuestro nombre y nuestra bajada, «Equilibrio entre serenidad y movimiento», cuentan lo que queremos que pase acá: crear con calma y con ganas de movernos.",
+      text: "Dos amigas que creamos Calma Inquieta con un deseo: construir algo más que un espacio de talleres: un lugar de encuentro, de inspiración y de conexión.",
     },
     {
       id: "about-history-2",
       approved: false,
-      text: "En el espacio damos talleres mensuales de encordado y cestería, workshops con instructoras invitadas y eventos privados para grupos. También hacemos pedidos a medida.",
+      text: "Soñamos con un espacio donde cada persona pueda hacer una pausa, dejar por un ratito las obligaciones de lado, animarse a aprender algo nuevo y disfrutar del placer de crear.",
     },
     {
       id: "about-history-3",
       approved: false,
-      text: "Lo que más cuidamos es la comunidad: se aprende, se charla y se comparte, y cada una se lleva una pieza hecha por ella.",
+      text: "Calma Inquieta es un lugar de encuentro donde conviven distintas disciplinas, ideas, colores y materiales; donde cada persona puede elegir qué crear, aprender a su propio ritmo y disfrutar del proceso.",
+    },
+    {
+      id: "about-history-4",
+      approved: false,
+      text: "Nos inspira lo artesanal, lo hecho con dedicación, los pequeños detalles y, sobre todo, la posibilidad de compartir lo que nos apasiona, la magia de transformar materiales en algo propio.",
     },
   ],
   valueProposition: {
     id: "about-value-proposition",
     approved: false,
-    text: "Te ofrecemos un lugar para aprender una técnica manual sin apuro, acompañada por instructoras, y llevarte una pieza hecha por vos.",
+    text: "Queremos que cuando llegues sientas que encontraste un lugar para vos, un espacio para crear con las manos, desconectar la mente y conectar con lo que te hace bien.",
   },
-  /** The brand caption already in circulation (DMR rule R14: no invented tagline). */
+  /** The owners' sign-off, in the handwritten face. */
   pullQuote: {
     id: "about-pull-quote",
     approved: false,
-    text: "Calma, creatividad y un poquito de inquietud.",
+    text: "Calma Inquieta 🦋",
   },
   /** The intro collage: a portrait, a wide group shot and a near-square detail. */
   introImages: [

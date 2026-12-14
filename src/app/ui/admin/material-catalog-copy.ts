@@ -36,7 +36,7 @@ export const materialCatalogCopy = {
   import: {
     title: "Importar catálogo",
     intro:
-      "Cargá el archivo CSV del proveedor (Categoría; Producto; Medida; Precio, separado por punto y coma). Primero ves un resumen y después confirmás con Importar. Si volvés a importar, se actualizan los precios y se agregan las filas nuevas sin duplicar nada. Lo que no esté en el archivo queda como está.",
+      "Cargá el archivo CSV del proveedor (Categoría; Producto; Medida; Precio y, si querés cargar el costo, Costo; separado por punto y coma). Un costo vacío deja el que ya estaba. Primero ves un resumen y después confirmás con Importar. Si volvés a importar, se actualizan los precios y se agregan las filas nuevas sin duplicar nada. Lo que no esté en el archivo queda como está.",
     back: "Volver a materiales",
     supplier: "Proveedor",
     supplierPlaceholder: "Elegí un proveedor",
@@ -51,6 +51,7 @@ export const materialCatalogCopy = {
     newMaterials: (count: number) => `${String(count)} materiales nuevos`,
     newVariants: (count: number) => `${String(count)} medidas nuevas`,
     priceChanges: (count: number) => `${String(count)} precios que cambian`,
+    costChanges: (count: number) => `${String(count)} costos que cambian`,
     unchanged: (count: number) => `${String(count)} sin cambios`,
     errorsTitle: "Hay filas para corregir",
     errorsIntro:
@@ -68,6 +69,7 @@ export const materialCatalogCopy = {
       "new-material": "Material nuevo",
       "new-variant": "Medida nueva",
       "price-change": "Cambia el precio",
+      "cost-change": "Cambia el costo",
       unchanged: "Sin cambios",
     },
     consult: "Consultar precio",
@@ -75,19 +77,21 @@ export const materialCatalogCopy = {
     apply: "Importar",
     codes: {
       "wrong-columns":
-        "tiene que tener cuatro columnas separadas por punto y coma.",
+        "tiene que tener las mismas columnas que la primera línea, separadas por punto y coma.",
       "missing-category": "falta la categoría.",
       "missing-product": "falta el producto.",
       "missing-measure": "falta la medida.",
       "invalid-price":
         "el precio tiene que ser un número entero mayor a cero, o quedar vacío para consultar precio.",
+      "invalid-cost":
+        "el costo tiene que ser un número entero mayor a cero, o quedar vacío.",
       "duplicate-row": "repite un producto con la misma medida de otra línea.",
       "other-supplier": "ese producto ya está cargado con otro proveedor.",
     },
     fileErrors: {
       empty: "El archivo está vacío.",
       "bad-header":
-        "La primera línea tiene que ser: Categoría;Producto;Medida;Precio.",
+        "La primera línea tiene que ser: Categoría;Producto;Medida;Precio (con ;Costo al final si querés cargarlo).",
       "too-large": "El archivo es demasiado grande. El máximo es 1 MB.",
       "too-many-rows": "El archivo tiene demasiadas filas. El máximo es 2000.",
     },

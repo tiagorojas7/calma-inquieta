@@ -85,6 +85,7 @@ export function createCatalogTools(deps: CatalogToolsDeps) {
     let newMaterials = 0;
     let newVariants = 0;
     let priceChanges = 0;
+    let costChanges = 0;
     let unchanged = 0;
 
     const known = await repository.findActiveByNames(
@@ -125,16 +126,32 @@ export function createCatalogTools(deps: CatalogToolsDeps) {
         };
         if (current) {
           const from = pesosOf(current.price);
-          if (from === row.price) {
-            unchanged += 1;
-            items.push({ ...item, kind: "unchanged", from, to: row.price });
-          } else {
-            priceChanges += 1;
+          const fromCost = pesosOf(current.cost);
+          const newPrice = from !== row.price;
+          // An empty cost cell keeps the stored cost.
+          const newCost = row.cost !== null && fromCost !== row.cost;
+          if (newPrice || newCost)
             edited.set(current.id, {
               ...current,
-              price: row.price === null ? null : toMoney(row.price),
+              ...(newPrice
+                ? { price: row.price === null ? null : toMoney(row.price) }
+                : {}),
+              ...(newCost ? { cost: toMoney(row.cost) } : {}),
             });
+          if (newPrice) {
+            priceChanges += 1;
             items.push({ ...item, kind: "price-change", from, to: row.price });
+          } else if (newCost) {
+            costChanges += 1;
+            items.push({
+              ...item,
+              kind: "cost-change",
+              from: fromCost,
+              to: row.cost,
+            });
+          } else {
+            unchanged += 1;
+            items.push({ ...item, kind: "unchanged", from, to: row.price });
           }
           continue;
         }
@@ -144,7 +161,7 @@ export function createCatalogTools(deps: CatalogToolsDeps) {
           id: deps.newVariantId(),
           label: row.measure,
           price: row.price === null ? null : toMoney(row.price),
-          cost: null,
+          cost: row.cost === null ? null : toMoney(row.cost),
           available: true,
           used: false,
           position,
@@ -200,6 +217,7 @@ export function createCatalogTools(deps: CatalogToolsDeps) {
         newMaterials,
         newVariants,
         priceChanges,
+        costChanges,
         unchanged,
         errors,
         items: items

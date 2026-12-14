@@ -19,6 +19,7 @@ export interface CatalogPlanView {
   readonly newMaterials: number;
   readonly newVariants: number;
   readonly priceChanges: number;
+  readonly costChanges: number;
   readonly unchanged: number;
   readonly errors: readonly CatalogIssueView[];
   readonly items: readonly {
@@ -67,7 +68,11 @@ export function MaterialImport({
   const canApply =
     plan !== null &&
     plan.errors.length === 0 &&
-    plan.newMaterials + plan.newVariants + plan.priceChanges > 0;
+    plan.newMaterials +
+      plan.newVariants +
+      plan.priceChanges +
+      plan.costChanges >
+      0;
   return (
     <section className="flex flex-col gap-6">
       <AdminPageHeader
@@ -156,6 +161,7 @@ export function MaterialImport({
             <li>{copy.newMaterials(plan.newMaterials)}</li>
             <li>{copy.newVariants(plan.newVariants)}</li>
             <li>{copy.priceChanges(plan.priceChanges)}</li>
+            <li>{copy.costChanges(plan.costChanges)}</li>
             <li>{copy.unchanged(plan.unchanged)}</li>
           </ul>
           {plan.errors.length > 0 ? (
@@ -195,7 +201,8 @@ export function MaterialImport({
                         <td>{item.measure}</td>
                         <td>
                           {copy.kinds[item.kind]}
-                          {item.kind === "price-change"
+                          {item.kind === "price-change" ||
+                          item.kind === "cost-change"
                             ? `: ${money(item.from)} → ${money(item.to)}`
                             : `: ${money(item.to)}`}
                         </td>

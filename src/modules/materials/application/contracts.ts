@@ -140,8 +140,16 @@ export interface CatalogImportItem {
   readonly line: number;
   readonly product: string;
   readonly measure: string;
-  readonly kind: "new-material" | "new-variant" | "price-change" | "unchanged";
-  /** Whole pesos; null means "consultar precio" or no previous variant. */
+  readonly kind:
+    | "new-material"
+    | "new-variant"
+    | "price-change"
+    | "cost-change"
+    | "unchanged";
+  /**
+   * Whole pesos of what changes: the cost for "cost-change", else the price.
+   * Null means "consultar precio", no previous variant or no previous cost.
+   */
   readonly from: number | null;
   readonly to: number | null;
 }
@@ -151,6 +159,8 @@ export interface CatalogImportPlan {
   readonly newMaterials: number;
   readonly newVariants: number;
   readonly priceChanges: number;
+  /** Variants whose cost changes while the price stays. */
+  readonly costChanges: number;
   readonly unchanged: number;
   readonly errors: readonly CatalogImportIssue[];
   readonly items: readonly CatalogImportItem[];

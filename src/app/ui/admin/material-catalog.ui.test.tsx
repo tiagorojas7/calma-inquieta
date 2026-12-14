@@ -19,6 +19,7 @@ const plan = (overrides: Partial<CatalogPlanView> = {}): CatalogPlanView => ({
   newMaterials: 1,
   newVariants: 2,
   priceChanges: 1,
+  costChanges: 0,
   unchanged: 0,
   errors: [],
   items: [
@@ -81,6 +82,7 @@ describe("MaterialImport", () => {
           newMaterials: 0,
           newVariants: 0,
           priceChanges: 0,
+          costChanges: 0,
           unchanged: 3,
           items: [],
         })}

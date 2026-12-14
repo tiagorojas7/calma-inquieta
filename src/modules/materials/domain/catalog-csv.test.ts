@@ -21,6 +21,7 @@ describe("parseCatalogCsv", () => {
           product: "Canasto rectangular",
           measure: "40 × 20 × 10 alto",
           price: 34600,
+          cost: null,
         },
       ],
       errors: [],
@@ -98,5 +99,33 @@ describe("parseCatalogCsv", () => {
       ok: false,
       error: "too-many-rows",
     });
+  });
+});
+
+describe("parseCatalogCsv with a Costo column", () => {
+  const WITH_COST = `${HEADER};Costo`;
+
+  it("reads the cost, and treats an empty one as not given", () => {
+    const parsed = parseCatalogCsv(
+      `${WITH_COST}\nA;Taza;Chica;1000;$ 1.600\nA;Taza;Grande;2000;\n`,
+    );
+    expect(parsed.ok && parsed.rows.map((row) => row.cost)).toEqual([
+      1600,
+      null,
+    ]);
+  });
+
+  it.each(["abc", "0"])("rejects the cost %s", (cost) => {
+    const parsed = parseCatalogCsv(`${WITH_COST}\nA;B;C;10;${cost}\n`);
+    expect(parsed.ok && parsed.errors).toEqual([
+      { line: 2, code: "invalid-cost" },
+    ]);
+  });
+
+  it("requires five columns on every row once the header has Costo", () => {
+    const parsed = parseCatalogCsv(`${WITH_COST}\nA;B;C;10\n`);
+    expect(parsed.ok && parsed.errors).toEqual([
+      { line: 2, code: "wrong-columns" },
+    ]);
   });
 });

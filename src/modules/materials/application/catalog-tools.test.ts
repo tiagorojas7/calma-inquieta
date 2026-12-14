@@ -423,3 +423,75 @@ describe("bulk writes use batched repository calls", () => {
     expect(calls.update).toBe(0);
   });
 });
+
+describe("catalog import with a Costo column", () => {
+  const WITH_COST = `${HEADER};Costo`;
+
+  async function loaded(row: string) {
+    const context = await setup();
+    unwrap(
+      await context.service.importCatalog(
+        actor,
+        supplier.id,
+        `${WITH_COST}\n${row}\n`,
+      ),
+    );
+    return context;
+  }
+  const variantsOf = (repository: InMemoryMaterialRepository) =>
+    [...repository.materials.values()]
+      .flatMap((material) => material.variants)
+      .map((variant) => [
+        variant.price?.toCentavos() ?? null,
+        variant.cost?.toCentavos() ?? null,
+      ]);
+
+  it("loads the cost of a new measure", async () => {
+    const { repository } = await loaded("Tazas;Taza;Chica;1000;600");
+    expect(variantsOf(repository)).toEqual([[100_000, 60_000]]);
+  });
+
+  it("updates a cost whose price did not change and reports it", async () => {
+    const { service, repository } = await loaded("Tazas;Taza;Chica;1000;600");
+    const plan = unwrap(
+      await service.importCatalog(
+        actor,
+        supplier.id,
+        `${WITH_COST}\nTazas;Taza;Chica;1000;700\n`,
+      ),
+    );
+    expect(plan).toMatchObject({
+      costChanges: 1,
+      priceChanges: 0,
+      unchanged: 0,
+      items: [{ kind: "cost-change", from: 600, to: 700 }],
+    });
+    expect(variantsOf(repository)).toEqual([[100_000, 70_000]]);
+  });
+
+  it("changes price and cost together", async () => {
+    const { service, repository } = await loaded("Tazas;Taza;Chica;1000;600");
+    const plan = unwrap(
+      await service.importCatalog(
+        actor,
+        supplier.id,
+        `${WITH_COST}\nTazas;Taza;Chica;1500;900\n`,
+      ),
+    );
+    expect(plan).toMatchObject({ priceChanges: 1, costChanges: 0 });
+    expect(variantsOf(repository)).toEqual([[150_000, 90_000]]);
+  });
+
+  it("keeps the stored cost when the cell is empty", async () => {
+    const { service, repository } = await loaded("Tazas;Taza;Chica;1000;600");
+    const plan = unwrap(
+      await service.importCatalog(
+        actor,
+        supplier.id,
+        `${WITH_COST}\nTazas;Taza;Chica;1000;\n`,
+      ),
+    );
+    expect(plan).toMatchObject({ costChanges: 0, unchanged: 1 });
+    expect(variantsOf(repository)).toEqual([[100_000, 60_000]]);
+  });
+});

@@ -10,6 +10,7 @@ export type CatalogRowCode =
   | "missing-product"
   | "missing-measure"
   | "invalid-price"
+  | "invalid-cost"
   | "duplicate-row";
 
 export interface CatalogRow {
@@ -19,6 +20,8 @@ export interface CatalogRow {
   readonly measure: string;
   /** Whole pesos; null means "consultar precio". */
   readonly price: number | null;
+  /** Whole pesos; null means the file does not give it. */
+  readonly cost: number | null;
 }
 
 export interface CatalogRowIssue {
@@ -38,6 +41,7 @@ export type CatalogParse =
   | { readonly ok: false; readonly error: CatalogFileError };
 
 const HEADER = ["categoria", "producto", "medida", "precio"];
+const COST_HEADER = "costo";
 const DELIMITER = ";";
 
 const fold = (text: string): string =>
@@ -98,6 +102,14 @@ function splitRecords(
   return records;
 }
 
+/** Whole pesos greater than zero; null when the text is anything else. */
+function wholePesos(text: string): number | null {
+  const parsed = parseWholePesos(text);
+  return parsed.ok && !parsed.value.isZero()
+    ? parsed.value.toCentavos() / 100
+    : null;
+}
+
 /** Parses the supplier catalog CSV; row problems are values, never throws. */
 export function parseCatalogCsv(input: string): CatalogParse {
   const text = input.replace(/^\uFEFF/, "");
@@ -115,29 +127,34 @@ export function parseCatalogCsv(input: string): CatalogParse {
   if (records.length > CATALOG_MAX_ROWS)
     return { ok: false, error: "too-many-rows" };
 
+  const width =
+    fold(header.fields[HEADER.length] ?? "") === COST_HEADER
+      ? HEADER.length + 1
+      : HEADER.length;
+
   const rows: CatalogRow[] = [];
   const errors: CatalogRowIssue[] = [];
   const seen = new Set<string>();
   for (const { line, fields } of records) {
-    if (fields.length !== HEADER.length) {
+    if (fields.length !== width) {
       errors.push({ line, code: "wrong-columns" });
       continue;
     }
-    const [category = "", product = "", measure = "", price = ""] = fields.map(
-      (value) => value.normalize("NFC").trim(),
-    );
+    const [category = "", product = "", measure = "", price = "", cost = ""] =
+      fields.map((value) => value.normalize("NFC").trim());
     if (!category) errors.push({ line, code: "missing-category" });
     else if (!product) errors.push({ line, code: "missing-product" });
     else if (!measure) errors.push({ line, code: "missing-measure" });
     else {
-      let pesos: number | null = null;
-      if (price !== "") {
-        const parsed = parseWholePesos(price);
-        if (!parsed.ok || parsed.value.isZero()) {
-          errors.push({ line, code: "invalid-price" });
-          continue;
-        }
-        pesos = parsed.value.toCentavos() / 100;
+      const pricePesos = price === "" ? null : wholePesos(price);
+      if (price !== "" && pricePesos === null) {
+        errors.push({ line, code: "invalid-price" });
+        continue;
+      }
+      const costPesos = cost === "" ? null : wholePesos(cost);
+      if (cost !== "" && costPesos === null) {
+        errors.push({ line, code: "invalid-cost" });
+        continue;
       }
       const key = `${materialNameKey(product)}\u0000${variantLabelKey(measure)}`;
       if (seen.has(key)) {
@@ -145,7 +162,14 @@ export function parseCatalogCsv(input: string): CatalogParse {
         continue;
       }
       seen.add(key);
-      rows.push({ line, category, product, measure, price: pesos });
+      rows.push({
+        line,
+        category,
+        product,
+        measure,
+        price: pricePesos,
+        cost: costPesos,
+      });
     }
   }
   return { ok: true, rows, errors };

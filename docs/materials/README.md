@@ -16,6 +16,8 @@ Canastos;Canasto rectangular;40 × 20 × 10 alto;34600
 Pinturas;Acrílico;250 cc;
 ```
 
+- An optional fifth column `Costo` loads the supplier cost (whole pesos, `0` is an error). An empty cost keeps the stored one, and without the column costs are never touched.
+
 - `;` separator, UTF-8, optional BOM, Windows or Unix line endings, quoted fields allowed (`"a;b"`, `""` for a quote).
 - Price in whole pesos (`34600`, `$ 34.600`); empty means "Consultar precio"; `0` is an error.
 - A product is a material, a measure is one of its variants. A product is matched by its name and a measure by its label, ignoring upper and lower case (accents are significant).

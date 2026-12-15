@@ -193,6 +193,7 @@ describe("materials screen loader: En el estudio and Catálogo", () => {
         variants: env.cinta.variants.map(({ id, label }) => ({
           id,
           label,
+          cost: "Sin cargar",
           price: "$ 1.000",
         })),
       },
@@ -201,6 +202,26 @@ describe("materials screen loader: En el estudio and Catálogo", () => {
     expect(kept.catalog.rows.map((row) => [row.name, row.kept])).toEqual([
       ["Pincel plano", true],
     ]);
+  });
+
+  it("lists the whole catalog by category only when asked, and a search wins over it", async () => {
+    const env = await seeded();
+    const all = await load(env, "?todos=1&mes=2026-11");
+    expect(
+      all.catalog.groups?.map((group) => [
+        group.category,
+        group.rows.map((row) => row.name),
+      ]),
+    ).toEqual([
+      ["Bastidores", ["Bastidor"]],
+      ["Papelería", ["Cinta"]],
+      ["Pinceles", ["Pincel plano"]],
+    ]);
+    expect(all.returnTo).toBe("/admin/materiales?mes=2026-11&todos=1");
+    const searched = await load(env, "?todos=1&q=cinta&mes=2026-11");
+    expect(searched.catalog.groups).toBeUndefined();
+    expect(searched.catalog.found).toBe(1);
+    expect(searched.returnTo).toBe("/admin/materiales?q=cinta&mes=2026-11");
   });
 
   it("ignores the old stock filter", async () => {

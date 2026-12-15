@@ -42,9 +42,6 @@ const stateOf = (onHand: number): StockState => (onHand > 0 ? "hay" : "sin");
 const pesos = (amount: number): string =>
   `$ ${String(amount).replace(/\B(?=(\d{3})+$)/g, ".")}`;
 
-const priceText = (price: number | null): string =>
-  price === null ? "Precio a consultar" : pesos(price);
-
 function priceOf(row: MaterialStockRow): string {
   const prices = row.variants.flatMap((variant) =>
     variant.price === null ? [] : [variant.price],
@@ -106,9 +103,29 @@ export interface CatalogRowView {
   readonly kept: boolean;
   readonly category: string;
   readonly supplierName: string;
-  /** Every variant with its price, so the list needs no edit screen. */
-  readonly variants: readonly { id: string; label: string; price: string }[];
+  /** Every variant with its cost and price, so the list needs no edit screen. */
+  readonly variants: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly cost: string;
+    readonly price: string;
+  }[];
 }
+
+const catalogRow = (row: MaterialStockRow): CatalogRowView => ({
+  id: row.id,
+  anchor: catalogAnchor(row.id),
+  name: row.name,
+  kept: row.keptInStudio,
+  category: row.category,
+  supplierName: row.supplierName,
+  variants: row.variants.map((variant) => ({
+    id: variant.id,
+    label: variant.label,
+    cost: variant.cost === null ? "Sin cargar" : pesos(variant.cost),
+    price: variant.price === null ? "A consultar" : pesos(variant.price),
+  })),
+});
 
 /**
  * The catalog behind a search: nothing until the owner types, then the
@@ -126,19 +143,31 @@ export function catalogSearch(
     return words.every((word) => text.includes(word));
   });
   return {
-    rows: matching.slice(0, CATALOG_RESULTS).map((row) => ({
-      id: row.id,
-      anchor: catalogAnchor(row.id),
-      name: row.name,
-      kept: row.keptInStudio,
-      category: row.category,
-      supplierName: row.supplierName,
-      variants: row.variants.map((variant) => ({
-        id: variant.id,
-        label: variant.label,
-        price: priceText(variant.price),
-      })),
-    })),
+    rows: matching.slice(0, CATALOG_RESULTS).map(catalogRow),
     found: matching.length,
   };
+}
+
+export interface CatalogGroupView {
+  readonly category: string;
+  readonly rows: readonly CatalogRowView[];
+}
+
+/** The whole catalog by category, for an owner who does not recall a name. */
+export function catalogGroups(
+  rows: readonly MaterialStockRow[],
+): CatalogGroupView[] {
+  const groups = new Map<
+    string,
+    { category: string; rows: CatalogRowView[] }
+  >();
+  for (const row of rows) {
+    const key = plain(row.category.trim());
+    const group = groups.get(key) ?? { category: row.category, rows: [] };
+    group.rows.push(catalogRow(row));
+    groups.set(key, group);
+  }
+  return [...groups.values()].sort((a, b) =>
+    a.category.localeCompare(b.category, "es"),
+  );
 }

@@ -122,8 +122,8 @@ const catalogRows = [
     category: "Bastidores",
     supplierName: "Casa Pincel",
     variants: [
-      { id: "v1", label: "20X20", price: "$ 3.250" },
-      { id: "v2", label: "30X30", price: "Precio a consultar" },
+      { id: "v1", label: "20X20", cost: "$ 1.800", price: "$ 3.250" },
+      { id: "v2", label: "30X30", cost: "Sin cargar", price: "A consultar" },
     ],
   },
   {
@@ -133,7 +133,7 @@ const catalogRows = [
     kept: false,
     category: "Arcillas",
     supplierName: "Álamo",
-    variants: [{ id: "v3", label: "Única", price: "$ 1.500" }],
+    variants: [{ id: "v3", label: "Única", cost: "$ 900", price: "$ 1.500" }],
   },
 ];
 
@@ -357,7 +357,7 @@ describe("Materiales screen: Catálogo", () => {
     ).toHaveAttribute("href", `/admin/materiales/${ID_B}`);
   });
 
-  it("says what each result belongs to and every measure with its price", () => {
+  it("says what each result belongs to and every measure with its cost and price", () => {
     view({
       query: "a",
       catalog: { rows: catalogRows, found: 2, total: 99 },
@@ -367,13 +367,14 @@ describe("Materiales screen: Catálogo", () => {
     const card = within(first as HTMLElement);
     expect(card.getByText("Categoría: Bastidores")).toBeVisible();
     expect(card.getByText("Proveedor: Casa Pincel")).toBeVisible();
-    expect(card.getAllByRole("term").map((t) => t.textContent)).toEqual([
-      "20X20",
-      "30X30",
-    ]);
-    expect(card.getAllByRole("definition").map((d) => d.textContent)).toEqual([
-      "$ 3.250",
-      "Precio a consultar",
+    const table = card.getByRole("table", { name: "Medidas de Bastidor" });
+    const cells = within(table)
+      .getAllByRole("row")
+      .map((row) => [...row.children].map((cell) => cell.textContent));
+    expect(cells).toEqual([
+      ["Medida", "Costo", "Venta"],
+      ["20X20", "$ 1.800", "$ 3.250"],
+      ["30X30", "Sin cargar", "A consultar"],
     ]);
   });
 
@@ -428,9 +429,54 @@ describe("Materiales screen: Catálogo", () => {
     ).toBeVisible();
   });
 
+  it("offers the whole catalog, keeping the rest of the view", () => {
+    view({ studioQuery: "torno", estado: "inactivos" });
+    expect(
+      screen.getByRole("link", { name: "Ver todos los materiales" }),
+    ).toHaveAttribute(
+      "href",
+      "/admin/materiales?estudio=torno&mes=2026-11&estado=inactivos&todos=1#catalogo",
+    );
+  });
+
+  it("lists the whole catalog in one closed group per category", () => {
+    const [bastidor, arcilla] = catalogRows;
+    if (!bastidor || !arcilla) throw new Error("expected rows");
+    view({
+      highlightId: ID_B,
+      catalog: {
+        rows: [],
+        found: 0,
+        total: 2,
+        groups: [
+          { category: "Bastidores", rows: [bastidor] },
+          { category: "Arcillas", rows: [arcilla] },
+        ],
+      },
+    });
+    const section = screen.getByRole("region", { name: "Catálogo" });
+    const closed = within(section).getByText("Bastidores (1)");
+    const open = within(section).getByText("Arcillas (1)");
+    expect(closed.closest("details")).not.toHaveAttribute("open");
+    // The group of the material that was just marked stays open.
+    expect(open.closest("details")).toHaveAttribute("open");
+    expect(
+      within(section).getByRole("table", { name: "Medidas de Arcilla blanca" }),
+    ).toBeVisible();
+    expect(
+      within(section).getByRole("link", { name: "Ocultar la lista" }),
+    ).toHaveAttribute("href", "/admin/materiales?mes=2026-11#catalogo");
+    expect(
+      within(section).queryByRole("link", { name: "Ver todos los materiales" }),
+    ).toBeNull();
+  });
+
   it("says there are no materials when the catalog is empty", () => {
     view({ studio: [], catalog: { rows: [], found: 0, total: 0 } });
     expect(screen.getByText("Todavía no hay materiales.")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Ver todos los materiales" }),
+    ).toBeNull();
   });
 
   it("highlights a result that was just marked", () => {

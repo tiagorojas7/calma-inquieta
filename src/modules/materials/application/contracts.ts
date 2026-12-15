@@ -97,12 +97,14 @@ export interface MaterialSummary {
   readonly active: boolean;
   readonly available: boolean;
 }
-/** One variant of a stock overview row: its price in whole pesos and its units. */
+/** One variant of a stock overview row: its price and cost in whole pesos and its units. */
 export interface MaterialStockVariant {
   readonly id: string;
   readonly label: string;
   /** Whole pesos; null means "consultar precio". */
   readonly price: number | null;
+  /** Whole pesos; null until the owner loads the supplier cost. */
+  readonly cost: number | null;
   readonly available: boolean;
   /** Units the studio holds; no stock row reads 0. */
   readonly onHand: number;

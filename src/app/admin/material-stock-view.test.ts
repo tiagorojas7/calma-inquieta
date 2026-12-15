@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { MaterialStockRow } from "~/modules/materials";
 import {
   catalogAnchor,
+  catalogGroups,
   catalogSearch,
   materialAnchor,
   parseSearchText,
@@ -19,7 +20,14 @@ const row = (overrides: Partial<MaterialStockRow> = {}): MaterialStockRow => ({
   keptInStudio: true,
   onHand: 3,
   variants: [
-    { id: "v1", label: "Única", price: 1500, available: true, onHand: 3 },
+    {
+      id: "v1",
+      label: "Única",
+      price: 1500,
+      cost: null,
+      available: true,
+      onHand: 3,
+    },
   ],
   ...overrides,
 });
@@ -83,6 +91,7 @@ describe("studio cards", () => {
             id: "v1",
             label: "Única",
             price: 1500,
+            cost: null,
             available: true,
             onHand: 0,
           },
@@ -101,6 +110,7 @@ describe("studio cards", () => {
             id: "v1",
             label: "Rojo",
             price: 1800,
+            cost: null,
             available: true,
             onHand: 2,
           },
@@ -108,6 +118,7 @@ describe("studio cards", () => {
             id: "v2",
             label: "Azul",
             price: 1500,
+            cost: null,
             available: true,
             onHand: 0,
           },
@@ -130,6 +141,7 @@ describe("studio cards", () => {
             id: "v1",
             label: "Única",
             price: null,
+            cost: null,
             available: true,
             onHand: 1,
           },
@@ -147,7 +159,14 @@ describe("studio cards", () => {
         name: "Se acabó",
         onHand: 0,
         variants: [
-          { id: "v2", label: "Única", price: 1, available: true, onHand: 0 },
+          {
+            id: "v2",
+            label: "Única",
+            price: 1,
+            cost: null,
+            available: true,
+            onHand: 0,
+          },
         ],
       }),
       row({ id: "c", name: "Se pide", keptInStudio: false }),
@@ -218,7 +237,7 @@ describe("catalog search", () => {
     ]);
   });
 
-  it("lists every variant of a result with its price, so nobody opens the edit screen", () => {
+  it("lists every variant of a result with its cost and its price, so nobody opens the edit screen", () => {
     const [result] = catalogSearch(
       [
         row({
@@ -228,6 +247,7 @@ describe("catalog search", () => {
               id: "v1",
               label: "50 MTS",
               price: 3250,
+              cost: 1800,
               available: true,
               onHand: 0,
             },
@@ -235,6 +255,7 @@ describe("catalog search", () => {
               id: "v2",
               label: "100 MTS",
               price: null,
+              cost: null,
               available: true,
               onHand: 0,
             },
@@ -244,8 +265,8 @@ describe("catalog search", () => {
       "hilo",
     ).rows;
     expect(result?.variants).toEqual([
-      { id: "v1", label: "50 MTS", price: "$ 3.250" },
-      { id: "v2", label: "100 MTS", price: "Precio a consultar" },
+      { id: "v1", label: "50 MTS", cost: "$ 1.800", price: "$ 3.250" },
+      { id: "v2", label: "100 MTS", cost: "Sin cargar", price: "A consultar" },
     ]);
   });
 
@@ -256,5 +277,37 @@ describe("catalog search", () => {
     const result = catalogSearch(many, "hilo");
     expect(result.rows).toHaveLength(12);
     expect(result.found).toBe(30);
+  });
+});
+
+describe("the whole catalog", () => {
+  it("groups every material by category, in order, with no limit", () => {
+    const lamps = Array.from({ length: 20 }, (_, index) =>
+      row({
+        id: `l${String(index)}`,
+        name: `Lámpara ${String(index)}`,
+        category: index === 0 ? "lamparas" : "Lámparas",
+      }),
+    );
+    const groups = catalogGroups([
+      ...lamps,
+      row({ id: "z", name: "Aro", category: "Ámbar", keptInStudio: false }),
+    ]);
+    expect(groups.map((g) => [g.category, g.rows.length])).toEqual([
+      ["Ámbar", 1],
+      ["lamparas", 20],
+    ]);
+    expect(groups[0]?.rows[0]).toEqual({
+      id: "z",
+      anchor: catalogAnchor("z"),
+      name: "Aro",
+      kept: false,
+      category: "Ámbar",
+      supplierName: "Casa Pincel",
+      variants: [
+        { id: "v1", label: "Única", cost: "Sin cargar", price: "$ 1.500" },
+      ],
+    });
+    expect(catalogGroups([])).toEqual([]);
   });
 });

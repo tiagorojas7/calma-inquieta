@@ -155,6 +155,7 @@ export function createMaterialsService(
       id: variant.id,
       label: variant.label,
       price: variant.price ? variant.price.toCentavos() / 100 : null,
+      cost: variant.cost ? variant.cost.toCentavos() / 100 : null,
       available: variant.available,
       onHand: onHand.get(variant.id) ?? 0,
     }));

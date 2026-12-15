@@ -63,6 +63,11 @@ export const materialesCopy = {
     searchAction: "Buscar",
     hint: "Buscá un material por su nombre, categoría o proveedor.",
     listLabel: "Resultados",
+    showAll: "Ver todos los materiales",
+    hideAll: "Ocultar la lista",
+    group: (category: string, count: number) =>
+      `${category} (${String(count)})`,
+    groupLabel: (category: string) => `Materiales de ${category}`,
     empty: "Todavía no hay materiales.",
     emptyFound: "No encontramos nada.",
     more: (shown: number, found: number) =>
@@ -72,6 +77,9 @@ export const materialesCopy = {
     category: (name: string) => `Categoría: ${name}`,
     supplier: (name: string) => `Proveedor: ${name}`,
     variantsOf: (name: string) => `Medidas de ${name}`,
+    measure: "Medida",
+    cost: "Costo",
+    price: "Venta",
     keep: "Lo tenemos en el estudio",
     keepOf: (name: string) => `Lo tenemos en el estudio: ${name}`,
     unkeep: "Ya no lo tenemos",

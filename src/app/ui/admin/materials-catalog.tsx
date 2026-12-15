@@ -8,6 +8,7 @@ import {
   MATERIALS_SEARCH_LABEL,
   MaterialsSectionTitle,
 } from "./materials-section-title";
+import { MoreOptions } from "./more-options";
 import { StatusChip } from "./status-chip";
 
 const copy = adminCopy.materiales.catalog;
@@ -25,8 +26,15 @@ export interface CatalogRow {
   readonly variants: readonly {
     readonly id: string;
     readonly label: string;
+    readonly cost: string;
     readonly price: string;
   }[];
+}
+
+/** The materials of one category. */
+export interface CatalogGroup {
+  readonly category: string;
+  readonly rows: readonly CatalogRow[];
 }
 
 function CatalogResult({
@@ -55,21 +63,42 @@ function CatalogResult({
           <p>{copy.supplier(row.supplierName)}</p>
         </div>
       </div>
-      <dl
+      <table
         aria-label={copy.variantsOf(row.name)}
-        className="flex w-full flex-col gap-1 border-t border-sand-200 pt-3 text-base"
+        className="w-full border-t border-sand-200 text-base text-ink-700"
       >
-        {row.variants.map((variant) => (
-          <div key={variant.id} className="flex justify-between gap-4">
-            <dt className="min-w-0 break-words text-ink-700">
-              {variant.label}
-            </dt>
-            <dd className="shrink-0 font-semibold text-ink-900">
-              {variant.price}
-            </dd>
-          </div>
-        ))}
-      </dl>
+        <thead>
+          <tr>
+            <th scope="col" className="pt-3 pb-1 text-left font-semibold">
+              {copy.measure}
+            </th>
+            <th scope="col" className="pt-3 pb-1 pl-3 text-right font-semibold">
+              {copy.cost}
+            </th>
+            <th scope="col" className="pt-3 pb-1 pl-3 text-right font-semibold">
+              {copy.price}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {row.variants.map((variant) => (
+            <tr key={variant.id} className="align-top">
+              <th
+                scope="row"
+                className="py-0.5 text-left font-normal [overflow-wrap:anywhere]"
+              >
+                {variant.label}
+              </th>
+              <td className="py-0.5 pl-3 text-right whitespace-nowrap">
+                {variant.cost}
+              </td>
+              <td className="py-0.5 pl-3 text-right font-semibold whitespace-nowrap text-ink-900">
+                {variant.price}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <div className="mt-auto flex flex-wrap items-center gap-2">
         <a
           href={`${BASE}/${row.id}`}
@@ -98,15 +127,42 @@ function CatalogResult({
   );
 }
 
+function CatalogList({
+  label,
+  rows,
+  returnTo,
+  highlightId,
+}: {
+  label: string;
+  rows: readonly CatalogRow[];
+  returnTo: string;
+  highlightId: string | undefined;
+}) {
+  return (
+    <ul aria-label={label} className={ADMIN_CARD_GRID}>
+      {rows.map((row) => (
+        <CatalogResult
+          key={row.id}
+          row={row}
+          returnTo={returnTo}
+          highlighted={row.id === highlightId}
+        />
+      ))}
+    </ul>
+  );
+}
+
 /**
- * "Catálogo": a search and nothing else until the owner searches. Each result
- * says its category, its supplier and every measure with its price, next to
+ * "Catálogo": a search, and the whole catalog by category for an owner who does
+ * not recall a name. Nothing else until one of them is asked for. Each result
+ * says its category, its supplier and every measure with its cost and price, next to
  * Editar and the yes or no "Lo tenemos en el estudio".
  */
 export function CatalogSection({
   rows,
   found,
   total,
+  groups,
   query,
   studioQuery,
   period,
@@ -119,6 +175,8 @@ export function CatalogSection({
   found: number;
   /** How many materials the catalog holds. */
   total: number;
+  /** The whole catalog by category, only when the owner asks for it. */
+  groups?: readonly CatalogGroup[] | undefined;
   query: string;
   studioQuery: string;
   period: string;
@@ -126,6 +184,11 @@ export function CatalogSection({
   returnTo: string;
   highlightId?: string | undefined;
 }) {
+  const address = new URLSearchParams();
+  if (studioQuery) address.set("estudio", studioQuery);
+  address.set("mes", period);
+  if (estado !== "activos") address.set("estado", estado);
+  if (!groups) address.set("todos", "1");
   return (
     <section
       id="catalogo"
@@ -169,8 +232,35 @@ export function CatalogSection({
         <Button type="submit" variant="outline">
           {copy.searchAction}
         </Button>
+        {total === 0 ? null : (
+          <AdminButtonLink
+            href={`${BASE}?${address.toString()}#catalogo`}
+            variant="outline"
+          >
+            {groups ? copy.hideAll : copy.showAll}
+          </AdminButtonLink>
+        )}
       </form>
-      {query === "" ? (
+      {groups && total > 0 ? (
+        <div className="flex flex-col">
+          {groups.map((group) => (
+            <MoreOptions
+              key={group.category}
+              label={copy.group(group.category, group.rows.length)}
+              defaultOpen={group.rows.some((row) => row.id === highlightId)}
+            >
+              <div className="pb-4">
+                <CatalogList
+                  label={copy.groupLabel(group.category)}
+                  rows={group.rows}
+                  returnTo={returnTo}
+                  highlightId={highlightId}
+                />
+              </div>
+            </MoreOptions>
+          ))}
+        </div>
+      ) : query === "" ? (
         <p className="text-lg text-ink-700">
           {total === 0 ? copy.empty : copy.hint}
         </p>
@@ -178,16 +268,12 @@ export function CatalogSection({
         <p className="text-lg text-ink-700">{copy.emptyFound}</p>
       ) : (
         <>
-          <ul aria-label={copy.listLabel} className={ADMIN_CARD_GRID}>
-            {rows.map((row) => (
-              <CatalogResult
-                key={row.id}
-                row={row}
-                returnTo={returnTo}
-                highlighted={row.id === highlightId}
-              />
-            ))}
-          </ul>
+          <CatalogList
+            label={copy.listLabel}
+            rows={rows}
+            returnTo={returnTo}
+            highlightId={highlightId}
+          />
           {found > rows.length ? (
             <p className="text-lg text-ink-700">
               {copy.more(rows.length, found)}

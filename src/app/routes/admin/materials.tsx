@@ -11,6 +11,7 @@ import { feedbackCode } from "~/app/admin/feedback-code";
 import { parseMaterialFilterKey } from "~/app/admin/material-list-query";
 import {
   catalogAnchor,
+  catalogGroups,
   catalogSearch,
   materialAnchor,
   parseSearchText,
@@ -53,6 +54,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const estado = parseMaterialFilterKey(params.get("estado"));
   const query = parseSearchText(params.get("q"));
   const studioQuery = parseSearchText(params.get("estudio"));
+  const showAll = query === "" && params.get("todos") === "1";
   const services = context.get(servicesContext);
   const [listed, consolidation] = await Promise.all([
     services.materials.listWithStock(actor, {
@@ -85,6 +87,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   if (studioQuery !== "") view.set("estudio", studioQuery);
   view.set("mes", month.period);
   if (estado !== "activos") view.set("estado", estado);
+  if (showAll) view.set("todos", "1");
 
   const studio = studioCards(listed.value);
   return {
@@ -95,6 +98,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
     catalog: {
       ...catalogSearch(listed.value, query),
       total: listed.value.length,
+      ...(showAll ? { groups: catalogGroups(listed.value) } : {}),
     },
     query,
     estado,

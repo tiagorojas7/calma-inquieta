@@ -10,7 +10,11 @@ import {
   type DeliveryCardView,
   type OrderSupplierView,
 } from "./materials-orders";
-import { CatalogSection, type CatalogRow } from "./materials-catalog";
+import {
+  CatalogSection,
+  type CatalogGroup,
+  type CatalogRow,
+} from "./materials-catalog";
 import { StudioSection, type StockCard } from "./materials-stock";
 import { SavedBanner } from "./saved-banner";
 
@@ -27,6 +31,8 @@ export interface MaterialsScreenProps {
     readonly rows: readonly CatalogRow[];
     readonly found: number;
     readonly total: number;
+    /** The whole catalog by category, only when the owner asks for it. */
+    readonly groups?: readonly CatalogGroup[] | undefined;
   };
   /** What the owner searched in the catalog. */
   readonly query: string;
@@ -186,6 +192,7 @@ export function MaterialsScreen(props: MaterialsScreenProps) {
         rows={props.catalog.rows}
         found={props.catalog.found}
         total={props.catalog.total}
+        groups={props.catalog.groups}
         query={props.query}
         studioQuery={props.studioQuery}
         period={props.period}

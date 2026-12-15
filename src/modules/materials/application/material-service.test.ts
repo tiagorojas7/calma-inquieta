@@ -880,6 +880,29 @@ describe("material stock overview and creation with starting stock", () => {
     ).toEqual([archived.id]);
   });
 
+  it("carries the supplier cost of each variant on the stock overview, none when it is not loaded", async () => {
+    const { service } = await setup();
+    const variant = { price: "1500", available: true, swatch: "" };
+    valueOf(
+      await service.create(
+        actor,
+        draft({
+          variants: [
+            { ...variant, label: "Rojo", cost: "800" },
+            { ...variant, label: "Azul" },
+          ],
+        }),
+      ),
+    );
+    const [row] = valueOf(
+      await service.listWithStock(actor, { state: "active" }),
+    );
+    expect(row?.variants.map(({ label, cost }) => [label, cost])).toEqual([
+      ["Rojo", 800],
+      ["Azul", null],
+    ]);
+  });
+
   it("shows a price on request as no price", async () => {
     const { service } = await setup();
     valueOf(

@@ -2,7 +2,7 @@ import type { MaterialStockRow } from "~/modules/materials";
 
 const SEARCH_MAX = 80;
 /** Catalog results shown at once, so a broad word never floods the page. */
-const CATALOG_RESULTS = 4;
+const CATALOG_RESULTS = 12;
 const STUDIO_RESULTS = 4;
 
 export function parseSearchText(value: string | null): string {
@@ -41,6 +41,9 @@ const stateOf = (onHand: number): StockState => (onHand > 0 ? "hay" : "sin");
 
 const pesos = (amount: number): string =>
   `$ ${String(amount).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+
+const priceText = (price: number | null): string =>
+  price === null ? "Precio a consultar" : pesos(price);
 
 function priceOf(row: MaterialStockRow): string {
   const prices = row.variants.flatMap((variant) =>
@@ -101,28 +104,40 @@ export interface CatalogRowView {
   readonly name: string;
   /** "Lo tenemos en el estudio". */
   readonly kept: boolean;
+  readonly category: string;
+  readonly supplierName: string;
+  /** Every variant with its price, so the list needs no edit screen. */
+  readonly variants: readonly { id: string; label: string; price: string }[];
 }
 
 /**
  * The catalog behind a search: nothing until the owner types, then the
- * materials whose name, category or supplier match (a few at once, with how
- * many matched in all).
+ * materials that hold every typed word, in any order, across their name,
+ * category and supplier (a few at once, with how many matched in all).
  */
 export function catalogSearch(
   rows: readonly MaterialStockRow[],
   query: string,
 ): { rows: CatalogRowView[]; found: number } {
-  const needle = plain(query.trim());
-  if (needle === "") return { rows: [], found: 0 };
-  const matching = rows.filter((row) =>
-    plain(`${row.name} ${row.category} ${row.supplierName}`).includes(needle),
-  );
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return { rows: [], found: 0 };
+  const matching = rows.filter((row) => {
+    const text = plain(`${row.name} ${row.category} ${row.supplierName}`);
+    return words.every((word) => text.includes(word));
+  });
   return {
     rows: matching.slice(0, CATALOG_RESULTS).map((row) => ({
       id: row.id,
       anchor: catalogAnchor(row.id),
       name: row.name,
       kept: row.keptInStudio,
+      category: row.category,
+      supplierName: row.supplierName,
+      variants: row.variants.map((variant) => ({
+        id: variant.id,
+        label: variant.label,
+        price: priceText(variant.price),
+      })),
     })),
     found: matching.length,
   };

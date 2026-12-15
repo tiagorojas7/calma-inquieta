@@ -185,10 +185,67 @@ describe("catalog search", () => {
     expect(find("zzz")).toEqual([]);
   });
 
+  it("finds a material by several words in any order, across name, category and supplier", () => {
+    expect(find("plano pincel")).toEqual(["Pincel plano"]);
+    expect(find("barro arcilla")).toEqual(["Arcilla"]);
+    expect(find("álamo  ARCILLA barro")).toEqual(["Arcilla"]);
+    expect(find("arcilla pinceles")).toEqual([]);
+  });
+
   it("gives each result its own anchor and whether the studio keeps it", () => {
-    expect(catalogSearch(rows, "a").rows).toEqual([
+    expect(
+      catalogSearch(rows, "a").rows.map(({ id, anchor, name, kept }) => ({
+        id,
+        anchor,
+        name,
+        kept,
+      })),
+    ).toEqual([
       { id: "a", anchor: catalogAnchor("a"), name: "Pincel plano", kept: true },
       { id: "b", anchor: catalogAnchor("b"), name: "Arcilla", kept: false },
+    ]);
+  });
+
+  it("tells what each result belongs to: its category and supplier", () => {
+    const [first, second] = catalogSearch(rows, "a").rows;
+    expect([first?.category, first?.supplierName]).toEqual([
+      "Pinceles",
+      "Casa Pincel",
+    ]);
+    expect([second?.category, second?.supplierName]).toEqual([
+      "Barro",
+      "Álamo",
+    ]);
+  });
+
+  it("lists every variant of a result with its price, so nobody opens the edit screen", () => {
+    const [result] = catalogSearch(
+      [
+        row({
+          name: "Hilo",
+          variants: [
+            {
+              id: "v1",
+              label: "50 MTS",
+              price: 3250,
+              available: true,
+              onHand: 0,
+            },
+            {
+              id: "v2",
+              label: "100 MTS",
+              price: null,
+              available: true,
+              onHand: 0,
+            },
+          ],
+        }),
+      ],
+      "hilo",
+    ).rows;
+    expect(result?.variants).toEqual([
+      { id: "v1", label: "50 MTS", price: "$ 3.250" },
+      { id: "v2", label: "100 MTS", price: "Precio a consultar" },
     ]);
   });
 
@@ -197,7 +254,7 @@ describe("catalog search", () => {
       row({ id: `m${String(index)}`, name: `Hilo ${String(index)}` }),
     );
     const result = catalogSearch(many, "hilo");
-    expect(result.rows).toHaveLength(4);
+    expect(result.rows).toHaveLength(12);
     expect(result.found).toBe(30);
   });
 });

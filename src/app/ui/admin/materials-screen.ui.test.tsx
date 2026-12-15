@@ -114,12 +114,26 @@ afterEach(() => {
 });
 
 const catalogRows = [
-  { id: ID_A, anchor: `catalogo-${ID_A}`, name: "Bastidor", kept: true },
+  {
+    id: ID_A,
+    anchor: `catalogo-${ID_A}`,
+    name: "Bastidor",
+    kept: true,
+    category: "Bastidores",
+    supplierName: "Casa Pincel",
+    variants: [
+      { id: "v1", label: "20X20", price: "$ 3.250" },
+      { id: "v2", label: "30X30", price: "Precio a consultar" },
+    ],
+  },
   {
     id: ID_B,
     anchor: `catalogo-${ID_B}`,
     name: "Arcilla blanca",
     kept: false,
+    category: "Arcillas",
+    supplierName: "Álamo",
+    variants: [{ id: "v3", label: "Única", price: "$ 1.500" }],
   },
 ];
 
@@ -313,7 +327,9 @@ describe("Materiales screen: Catálogo", () => {
     expect(within(section).getByLabelText("Buscar material")).toHaveValue("");
     expect(within(section).queryByRole("list")).toBeNull();
     expect(
-      within(section).getByText("Buscá un material por su nombre."),
+      within(section).getByText(
+        "Buscá un material por su nombre, categoría o proveedor.",
+      ),
     ).toBeVisible();
     expect(
       within(section).getByRole("link", { name: "Nuevo material" }),
@@ -339,6 +355,26 @@ describe("Materiales screen: Catálogo", () => {
         name: "Editar Arcilla blanca",
       }),
     ).toHaveAttribute("href", `/admin/materiales/${ID_B}`);
+  });
+
+  it("says what each result belongs to and every measure with its price", () => {
+    view({
+      query: "a",
+      catalog: { rows: catalogRows, found: 2, total: 99 },
+    });
+    const list = screen.getByRole("list", { name: "Resultados" });
+    const [first] = within(list).getAllByRole("listitem");
+    const card = within(first as HTMLElement);
+    expect(card.getByText("Categoría: Bastidores")).toBeVisible();
+    expect(card.getByText("Proveedor: Casa Pincel")).toBeVisible();
+    expect(card.getAllByRole("term").map((t) => t.textContent)).toEqual([
+      "20X20",
+      "30X30",
+    ]);
+    expect(card.getAllByRole("definition").map((d) => d.textContent)).toEqual([
+      "$ 3.250",
+      "Precio a consultar",
+    ]);
   });
 
   it("marks a material as kept with one native post that comes back to its row", () => {

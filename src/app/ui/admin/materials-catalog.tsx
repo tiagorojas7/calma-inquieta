@@ -20,6 +20,13 @@ export interface CatalogRow {
   readonly name: string;
   /** "Lo tenemos en el estudio". */
   readonly kept: boolean;
+  readonly category: string;
+  readonly supplierName: string;
+  readonly variants: readonly {
+    readonly id: string;
+    readonly label: string;
+    readonly price: string;
+  }[];
 }
 
 function CatalogResult({
@@ -35,7 +42,7 @@ function CatalogResult({
     <li
       id={row.anchor}
       data-highlight={highlighted ? "" : undefined}
-      className={`flex scroll-mt-20 flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md bg-surface p-4 shadow-card ${highlighted ? "ring-4 ring-clay-800" : ""}`}
+      className={`flex scroll-mt-20 flex-col gap-3 rounded-md bg-surface p-4 shadow-card ${highlighted ? "ring-4 ring-clay-800" : ""}`}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="text-lg font-semibold text-ink-900">{row.name}</span>
@@ -43,12 +50,31 @@ function CatalogResult({
           status={row.kept ? "active" : "requested"}
           label={row.kept ? copy.kept : copy.ordered}
         />
+        <div className="basis-full text-base text-ink-700">
+          <p>{copy.category(row.category)}</p>
+          <p>{copy.supplier(row.supplierName)}</p>
+        </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
+      <dl
+        aria-label={copy.variantsOf(row.name)}
+        className="flex w-full flex-col gap-1 border-t border-sand-200 pt-3 text-base"
+      >
+        {row.variants.map((variant) => (
+          <div key={variant.id} className="flex justify-between gap-4">
+            <dt className="min-w-0 break-words text-ink-700">
+              {variant.label}
+            </dt>
+            <dd className="shrink-0 font-semibold text-ink-900">
+              {variant.price}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-auto flex flex-wrap items-center gap-2">
         <a
           href={`${BASE}/${row.id}`}
           aria-label={copy.editOf(row.name)}
-          className="inline-flex min-h-12 items-center rounded-md px-2 text-lg font-semibold text-clay-800 underline underline-offset-4 hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-800"
+          className="-ml-2 inline-flex min-h-12 items-center rounded-md px-2 text-lg font-semibold text-clay-800 underline underline-offset-4 hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-800"
         >
           {copy.edit}
         </a>
@@ -74,7 +100,8 @@ function CatalogResult({
 
 /**
  * "Catálogo": a search and nothing else until the owner searches. Each result
- * is a simple row with Editar and the yes or no "Lo tenemos en el estudio".
+ * says its category, its supplier and every measure with its price, next to
+ * Editar and the yes or no "Lo tenemos en el estudio".
  */
 export function CatalogSection({
   rows,

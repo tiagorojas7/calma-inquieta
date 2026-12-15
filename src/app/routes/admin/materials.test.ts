@@ -188,6 +188,13 @@ describe("materials screen loader: En el estudio and Catálogo", () => {
         anchor: `catalogo-${env.cinta.id}`,
         name: "Cinta",
         kept: false,
+        category: "Papelería",
+        supplierName: env.cinta.supplier.name,
+        variants: env.cinta.variants.map(({ id, label }) => ({
+          id,
+          label,
+          price: "$ 1.000",
+        })),
       },
     ]);
     const kept = await load(env, "?q=plano");
